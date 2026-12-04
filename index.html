@@ -329,6 +329,8 @@
   }
   footer a { color: var(--ink); font-weight: 600; }
 </style>
+<link rel="stylesheet" href="./assets/liquid-glass.css">
+<script src="./assets/liquid-glass.js" defer></script>
 </head>
 <body>
 <div class="aurora-stage" aria-hidden="true">
@@ -345,7 +347,9 @@
       <span>Visual Papers</span>
     </a>
     <nav class="nav-actions" aria-label="Site links">
-      <a class="nav-link" href="#library">Library</a>
+      <a class="nav-link" href="#library">Explainers</a>
+      <a class="nav-link" href="./papers/" style="color:var(--accent-orange);background:rgba(234,88,12,0.08);border:1px solid rgba(234,88,12,0.22);">&#128274; Papers Vault</a>
+      <a class="nav-link" href="./inbox/">Roadmap</a>
       <a class="nav-link" href="https://git-siddhesh.github.io/" target="_blank" rel="noopener">Portfolio &nearr;</a>
       <a class="nav-link" href="https://github.com/git-siddhesh/visual-papers" target="_blank" rel="noopener">GitHub &nearr;</a>
       <a class="nav-link" href="./feed.xml">RSS</a>
@@ -390,6 +394,44 @@
     </div>
 
     <div class="grid" id="card-grid"></div>
+  </section>
+
+  <!-- Research Vault & Future Roadmap Portals -->
+  <section aria-label="Personal research portals" style="margin-top:36px;">
+    <div class="grid">
+      <a class="card reveal" href="./papers/">
+        <span class="card-stripe" style="background:linear-gradient(90deg, #0369a1, #ea580c);"></span>
+        <div class="card-top">
+          <span class="cat-tag" style="background:#fff1e6;color:#c2410c;border:1px solid rgba(234,88,12,0.28);">&#128274; AES-256-GCM Protected</span>
+          <span class="card-meta-mini">127 Curated Papers &bull; 39 Highlighted</span>
+        </div>
+        <h2>Personal Research Paper Vault &amp; Venn Atlas</h2>
+        <p>Password-gated private reading archive across 9 hierarchical categories, 8 overlapping Venn clusters, a live keyword word-cloud, collapsible folder explorer, and fuzzy typo-tolerant search across 10&ndash;20 keywords per paper.</p>
+        <div class="chip-row">
+          <span class="chip">Overlapping Venn Canvas</span>
+          <span class="chip">Fuzzy Search</span>
+          <span class="chip">Folder Tree</span>
+          <span class="chip">AES-256-GCM Vault</span>
+        </div>
+        <div class="card-cta" style="color:var(--accent-orange);">Unlock Papers Vault <span class="arrow">&rarr;</span></div>
+      </a>
+      <a class="card reveal" href="./inbox/">
+        <span class="card-stripe" style="background:linear-gradient(90deg, #4f46e5, #047857);"></span>
+        <div class="card-top">
+          <span class="cat-tag" style="background:#e0e7ff;color:#4338ca;border:1px solid rgba(79,70,229,0.25);">Planned Roadmap</span>
+          <span class="card-meta-mini">Future Capture Hub &bull; $0 Architecture</span>
+        </div>
+        <h2>Research Capture, Bookmarks &amp; Ideas Hub</h2>
+        <p>Blueprint for the next phase: clipping Twitter/X articles, pinning GitHub repos, one-click arXiv downloading &amp; auto-indexing, and linking personal research ideas directly into this reading graph.</p>
+        <div class="chip-row">
+          <span class="chip">X / Blog Clipper</span>
+          <span class="chip">GitHub Digest</span>
+          <span class="chip">arXiv Auto-Index</span>
+          <span class="chip">Ideas Vault</span>
+        </div>
+        <div class="card-cta" style="color:var(--accent-violet);">Explore Future Roadmap <span class="arrow">&rarr;</span></div>
+      </a>
+    </div>
   </section>
 
   <section class="principles" aria-label="Design principles">

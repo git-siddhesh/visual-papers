@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Future Roadmap: Research Capture &amp; Ideas Hub — Visual Papers</title>
+<meta name="description" content="Planned future architecture for Siddhesh Dosi's zero-cost personal Research Capture &amp; Ideas Hub: X thread clipper, GitHub repo tracker, one-click arXiv downloader &amp; encrypted vault indexer, hypothesis vault, and cross-link graph.">
+<link rel="stylesheet" href="../assets/liquid-glass.css">
+<script src="../assets/liquid-glass.js" defer></script>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --bg-warm: #f3efe6;
+    --glass: rgba(255, 255, 255, 0.74);
+    --glass-strong: rgba(255, 255, 255, 0.90);
+    --glass-border: rgba(255, 255, 255, 0.94);
+    --hairline: rgba(15, 23, 42, 0.085);
+    --hairline-strong: rgba(15, 23, 42, 0.16);
+    --ink: #141b26;
+    --ink-body: #334155;
+    --ink-muted: #5a677a;
+    --accent-orange: #c2410c;
+    --accent-orange-bright: #ea580c;
+    --accent-blue: #0369a1;
+    --accent-emerald: #047857;
+    --accent-violet: #4f46e5;
+    --accent-amber: #b45309;
+    --accent-rose: #be123c;
+    --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --ease-glass: cubic-bezier(0.22, 1, 0.36, 1);
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --shadow-glass: 0 20px 50px -20px rgba(15, 23, 42, 0.12), 0 4px 14px -4px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --shadow-hover: 0 30px 70px -22px rgba(15, 23, 42, 0.18), 0 8px 22px -6px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink-body);
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Ambient Liquid-Glass Aurora Backdrop */
+  .aurora-stage {
+    position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none;
+    background: radial-gradient(1200px 720px at 50% -10%, #f5efe2 0%, #faf9f6 64%);
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(74px); opacity: 0.40;
+    will-change: transform;
+  }
+  .orb-1 {
+    width: 520px; height: 520px; top: -150px; left: -120px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.30), rgba(3, 105, 161, 0) 70%);
+    animation: driftA 24s var(--ease-glass) infinite alternate;
+  }
+  .orb-2 {
+    width: 560px; height: 560px; top: -110px; right: -150px;
+    background: radial-gradient(circle, rgba(251, 146, 60, 0.30), rgba(234, 88, 12, 0) 70%);
+    animation: driftB 27s var(--ease-glass) infinite alternate;
+  }
+  .orb-3 {
+    width: 480px; height: 480px; bottom: -160px; left: 30%;
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.24), rgba(4, 120, 87, 0) 70%);
+    animation: driftC 29s var(--ease-glass) infinite alternate;
+  }
+  body.motion-paused .orb { animation-play-state: paused !important; }
+  @keyframes driftA { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(68px, 46px, 0) scale(1.08); } }
+  @keyframes driftB { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-76px, 56px, 0) scale(1.07); } }
+  @keyframes driftC { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(48px, -62px, 0) scale(1.10); } }
+
+  #bg-field {
+    position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
+    opacity: 0.65;
+  }
+
+  a { color: var(--accent-blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent-orange-bright); outline-offset: 2px; border-radius: 6px; }
+
+  /* Sticky Frosted Glass Nav */
+  .nav {
+    position: sticky; top: 14px; z-index: 80;
+    max-width: 1120px; margin: 14px auto 0; padding: 0 20px;
+  }
+  .nav-glass {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    padding: 10px 18px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.76);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.1), 0 0 0 1px var(--hairline);
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--ink);
+  }
+  .brand:hover { text-decoration: none; }
+  .brand-orb {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-orange-bright));
+    box-shadow: 0 0 0 4px rgba(3, 105, 161, 0.12);
+  }
+  .brand-sub {
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+    color: var(--accent-amber); background: #fef3c7; border: 1px solid rgba(180, 83, 9, 0.25);
+    padding: 2px 8px; border-radius: 999px; letter-spacing: 0.03em;
+  }
+  .nav-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .nav-link {
+    font-size: 0.84rem; font-weight: 600; color: var(--ink-muted);
+    padding: 6px 12px; border-radius: 999px; transition: all 0.22s var(--ease-glass);
+  }
+  .nav-link:hover { color: var(--ink); background: rgba(15, 23, 42, 0.05); text-decoration: none; }
+  .nav-link.active { color: var(--ink); background: rgba(15, 23, 42, 0.075); }
+  .motion-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 13px; border-radius: 999px; cursor: pointer;
+    background: rgba(255, 255, 255, 0.85); color: var(--ink);
+    border: 1px solid var(--hairline-strong); font-family: var(--font-sans);
+    font-size: 0.8rem; font-weight: 600; transition: all 0.22s var(--ease-glass);
+  }
+  .motion-btn:hover { transform: translateY(-1px); border-color: var(--accent-blue); color: var(--accent-blue); }
+  .motion-btn[aria-pressed="true"] { background: #fff1f2; color: var(--accent-rose); border-color: #fda4af; }
+
+  /* Main Wrapper */
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px 96px; }
+
+  /* Hero */
+  .hero { padding: 58px 0 32px; text-align: center; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 15px; border-radius: 999px; margin-bottom: 18px;
+    background: var(--glass-strong); backdrop-filter: blur(12px);
+    border: 1px solid rgba(180, 83, 9, 0.25);
+    box-shadow: 0 2px 10px rgba(180, 83, 9, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.8);
+    font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--accent-amber);
+  }
+  .eyebrow .status-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #d97706;
+    box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22);
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 4.9vw, 3.6rem);
+    line-height: 1.1; letter-spacing: -0.026em; font-weight: 700;
+    color: var(--ink); max-width: 880px; margin: 0 auto 16px;
+  }
+  h1 .hl {
+    background: linear-gradient(115deg, #c2410c 0%, #ea580c 44%, #0369a1 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero-lead {
+    max-width: 66ch; margin: 0 auto 24px;
+    font-size: 1.08rem; line-height: 1.7; color: var(--ink-muted);
+  }
+
+  /* Prominent Planned-Only Callout Banner */
+  .planned-banner {
+    max-width: 860px; margin: 0 auto 24px; padding: 14px 20px; border-radius: 16px;
+    display: flex; align-items: flex-start; gap: 14px; text-align: left;
+    background: linear-gradient(135deg, rgba(255, 251, 235, 0.88), rgba(255, 255, 255, 0.82));
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(217, 119, 6, 0.30);
+    box-shadow: 0 10px 28px -14px rgba(180, 83, 9, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    font-size: 0.9rem; color: var(--ink-body);
+  }
+  .planned-banner-ico {
+    flex: 0 0 auto; width: 32px; height: 32px; border-radius: 10px;
+    display: grid; place-items: center; font-family: var(--font-mono); font-weight: 800; font-size: 0.85rem;
+    background: #fef3c7; color: var(--accent-amber); border: 1px solid rgba(180, 83, 9, 0.28);
+  }
+  .planned-banner strong { color: var(--ink); }
+
+  /* Stats Glass Pill Bar */
+  .stats-row {
+    display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 8px 20px;
+    padding: 12px 24px; border-radius: 18px;
+    background: var(--glass); backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border); box-shadow: var(--shadow-glass);
+    font-size: 0.85rem; color: var(--ink-muted);
+  }
+  .stat-item strong { color: var(--ink); font-family: var(--font-mono); font-size: 0.94rem; }
+  .stat-div { width: 1px; height: 18px; background: var(--hairline-strong); }
+  @media (max-width: 680px) { .stat-div { display: none; } }
+
+  /* Controls Bar: Primary Mode Tabs + Filter Pills + Search */
+  .controls-bar {
+    margin: 30px 0 24px; padding: 14px 16px; border-radius: 18px;
+    background: var(--glass); backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border); box-shadow: var(--shadow-glass);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .controls-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .mode-switch {
+    display: inline-flex; padding: 3px; border-radius: 999px;
+    background: rgba(15, 23, 42, 0.06); border: 1px solid var(--hairline);
+  }
+  .mode-tab {
+    padding: 7px 14px; border-radius: 999px; border: 0; cursor: pointer;
+    background: transparent; color: var(--ink-muted);
+    font-family: var(--font-sans); font-size: 0.82rem; font-weight: 700;
+    transition: all 0.24s var(--ease-glass);
+  }
+  .mode-tab:hover { color: var(--ink); }
+  .mode-tab.active {
+    background: var(--ink); color: #ffffff;
+    box-shadow: 0 6px 16px -6px rgba(20, 27, 38, 0.45);
+  }
+
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .f-pill {
+    padding: 6px 13px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.78);
+    color: var(--ink-muted); font-family: var(--font-sans); font-size: 0.8rem; font-weight: 600;
+    transition: all 0.22s var(--ease-glass);
+  }
+  .f-pill:hover { color: var(--ink); transform: translateY(-1px); border-color: var(--hairline-strong); }
+  .f-pill.active {
+    background: var(--accent-blue); color: #ffffff; border-color: var(--accent-blue);
+    box-shadow: 0 6px 16px -6px rgba(3, 105, 161, 0.45);
+  }
+  .search-wrap { position: relative; min-width: 200px; flex: 0 1 250px; }
+  .search-input {
+    width: 100%; padding: 8px 14px 8px 34px; border-radius: 999px;
+    border: 1px solid var(--hairline-strong); background: rgba(255, 255, 255, 0.92);
+    font-family: var(--font-sans); font-size: 0.84rem; color: var(--ink);
+    transition: all 0.22s var(--ease-glass);
+  }
+  .search-input:focus { outline: none; border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.14); }
+  .search-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--ink-muted); pointer-events: none; font-size: 0.85rem;
+  }
+
+  /* Grid & Frosted Glass Cards */
+  .grid {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px;
+  }
+  .card {
+    grid-column: span 6;
+    position: relative; overflow: hidden; display: flex; flex-direction: column;
+    border-radius: var(--radius-lg); padding: 24px 26px 22px;
+    background: var(--glass);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-glass);
+    color: inherit;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.36s var(--ease-glass), box-shadow 0.36s var(--ease-glass), border-color 0.28s ease, opacity 0.45s var(--ease-glass);
+    will-change: transform;
+  }
+  .card.full-span { grid-column: span 12; padding: 28px 30px; }
+  @media (max-width: 860px) {
+    .card { grid-column: span 12; padding: 22px; }
+    .card.full-span { padding: 22px; }
+  }
+  .card:hover {
+    box-shadow: var(--shadow-hover);
+    border-color: rgba(255, 255, 255, 1);
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 62%);
+    opacity: 0; transition: opacity 0.35s var(--ease-glass);
+  }
+  .card:hover::before { opacity: 1; }
+
+  .card-stripe {
+    position: absolute; top: 0; left: 26px; right: 26px; height: 3px; border-radius: 0 0 4px 4px;
+    opacity: 0.9;
+  }
+  .card-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .badge-group { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .cat-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 999px; font-family: var(--font-mono);
+    font-size: 0.71rem; font-weight: 700; letter-spacing: 0.03em;
+  }
+  .planned-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 999px; font-family: var(--font-mono);
+    font-size: 0.69rem; font-weight: 700; letter-spacing: 0.02em;
+    background: rgba(254, 243, 199, 0.88); color: #92400e;
+    border: 1px dashed rgba(180, 83, 9, 0.42);
+  }
+  .phase-meta {
+    font-family: var(--font-mono); font-size: 0.73rem; color: var(--ink-muted); font-weight: 600;
+  }
+
+  .card h2 {
+    font-family: var(--font-display); font-size: 1.42rem; line-height: 1.24; letter-spacing: -0.015em;
+    color: var(--ink); margin: 0 0 10px;
+  }
+  .card.full-span h2 { font-size: clamp(1.55rem, 2.5vw, 1.95rem); }
+  .card p.summary { margin: 0 0 14px; font-size: 0.94rem; line-height: 1.62; color: var(--ink-body); }
+
+  /* Compact Pipeline Strip inside each Card */
+  .flow-strip {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+    padding: 10px 12px; margin: 0 0 14px; border-radius: 12px;
+    background: rgba(250, 249, 246, 0.88);
+    border: 1px solid var(--hairline);
+    font-family: var(--font-mono); font-size: 0.73rem; color: var(--ink);
+  }
+  .flow-node {
+    padding: 3px 8px; border-radius: 7px; background: #ffffff;
+    border: 1px solid var(--hairline-strong); font-weight: 600;
+  }
+  .flow-arrow { color: var(--ink-muted); font-weight: 700; }
+
+  .feature-list {
+    margin: 0 0 16px; padding-left: 18px; font-size: 0.88rem; color: var(--ink-body); line-height: 1.58;
+  }
+  .feature-list li { margin-bottom: 5px; }
+  .feature-list code {
+    font-family: var(--font-mono); font-size: 0.79rem; color: var(--ink);
+    background: rgba(15, 23, 42, 0.055); padding: 1px 6px; border-radius: 5px;
+  }
+
+  /* Idea Status Tag Pills */
+  .status-pills-row {
+    display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px;
+  }
+  .idea-stage {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-family: var(--font-mono);
+    font-size: 0.72rem; font-weight: 700; border: 1px solid transparent;
+  }
+  .st-spark { background: #fef3c7; color: #92400e; border-color: rgba(180, 83, 9, 0.25); }
+  .st-lit { background: #e0f2fe; color: #0369a1; border-color: rgba(3, 105, 161, 0.25); }
+  .st-proto { background: #e0e7ff; color: #4338ca; border-color: rgba(79, 70, 229, 0.25); }
+  .st-exp { background: #d1fae5; color: #047857; border-color: rgba(4, 120, 87, 0.25); }
+  .st-arch { background: #f1f5f9; color: #475569; border-color: rgba(71, 85, 105, 0.25); }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .chip {
+    font-size: 0.74rem; font-weight: 600; color: var(--ink-muted);
+    background: rgba(15, 23, 42, 0.045); border: 1px solid var(--hairline);
+    padding: 3px 9px; border-radius: 7px;
+  }
+
+  .card-footer-row {
+    margin-top: auto; padding-top: 12px; border-top: 1px solid var(--hairline);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .schema-jump-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 13px; border-radius: 999px; cursor: pointer;
+    background: rgba(255, 255, 255, 0.92); color: var(--ink);
+    border: 1px solid var(--hairline-strong); font-family: var(--font-sans);
+    font-size: 0.81rem; font-weight: 700; transition: all 0.22s var(--ease-glass);
+  }
+  .schema-jump-btn:hover {
+    transform: translateY(-1px); background: var(--ink); color: #ffffff; border-color: var(--ink);
+  }
+  .schema-jump-btn .arrow { transition: transform 0.22s var(--ease-glass); }
+  .schema-jump-btn:hover .arrow { transform: translateX(3px); }
+  .card-note { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-muted); }
+
+  /* Zero-Cost Architecture Card Specifics */
+  .arch-diagram-box {
+    margin: 16px 0 20px; padding: 16px; border-radius: 16px;
+    background: rgba(252, 251, 248, 0.94);
+    border: 1px solid var(--hairline-strong);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1);
+    overflow-x: auto;
+  }
+  .arch-diagram-box svg { display: block; width: 100%; min-width: 680px; height: auto; }
+  .arch-pillars {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px;
+  }
+  @media (max-width: 820px) { .arch-pillars { grid-template-columns: 1fr; } }
+  .arch-pillar {
+    padding: 16px 18px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.84); border: 1px solid var(--hairline);
+  }
+  .arch-pillar h3 {
+    margin: 0 0 6px; font-size: 0.95rem; color: var(--ink);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .cost-badge {
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800;
+    padding: 2px 8px; border-radius: 999px; background: #d1fae5; color: #047857;
+    border: 1px solid rgba(4, 120, 87, 0.25);
+  }
+  .arch-pillar p { margin: 0; font-size: 0.85rem; line-height: 1.56; color: var(--ink-body); }
+
+  .arch-table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.82); }
+  .arch-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; text-align: left; }
+  .arch-table th {
+    padding: 10px 14px; font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--ink-muted); background: rgba(243, 239, 230, 0.72);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .arch-table td { padding: 10px 14px; border-bottom: 1px solid var(--hairline); color: var(--ink-body); vertical-align: top; }
+  .arch-table tr:last-child td { border-bottom: 0; }
+  .arch-table td strong { color: var(--ink); }
+
+  .isolation-callout {
+    margin-top: 16px; padding: 12px 16px; border-radius: 12px;
+    background: rgba(236, 253, 245, 0.78); border: 1px solid rgba(4, 120, 87, 0.25);
+    font-size: 0.85rem; color: #065f46; display: flex; align-items: flex-start; gap: 10px;
+  }
+
+  /* Interactive Preview Capture Schema Workbench */
+  .schema-section {
+    margin-top: 38px;
+  }
+  .schema-panel {
+    border-radius: var(--radius-lg); padding: 26px 28px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-glass);
+  }
+  @media (max-width: 680px) { .schema-panel { padding: 20px 18px; } }
+
+  .schema-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .schema-head h2 {
+    font-family: var(--font-display); font-size: 1.6rem; margin: 4px 0 6px; color: var(--ink);
+  }
+  .schema-head p { margin: 0; font-size: 0.9rem; color: var(--ink-muted); max-width: 62ch; }
+
+  .schema-tabs {
+    display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px;
+  }
+  .schema-tab {
+    padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--hairline-strong); background: rgba(255, 255, 255, 0.85);
+    color: var(--ink-muted); font-family: var(--font-sans); font-size: 0.81rem; font-weight: 700;
+    transition: all 0.22s var(--ease-glass);
+  }
+  .schema-tab:hover { color: var(--ink); border-color: var(--ink); }
+  .schema-tab.active {
+    background: var(--ink); color: #ffffff; border-color: var(--ink);
+    box-shadow: 0 6px 18px -6px rgba(20, 27, 38, 0.45);
+  }
+
+  .schema-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 10px 14px; border-radius: 14px 14px 0 0;
+    background: rgba(243, 239, 230, 0.82);
+    border: 1px solid var(--hairline-strong); border-bottom: 0;
+  }
+  .schema-format-group { display: inline-flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .fmt-btn {
+    padding: 5px 11px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.72);
+    font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; color: var(--ink-muted);
+    transition: all 0.18s ease;
+  }
+  .fmt-btn.active { background: #ffffff; color: var(--ink); border-color: var(--ink); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
+  .copy-btn {
+    padding: 5px 12px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--hairline-strong); background: #ffffff;
+    font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; color: var(--ink);
+    transition: all 0.18s ease;
+  }
+  .copy-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+
+  .schema-grid {
+    display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 0;
+    border: 1px solid var(--hairline-strong); border-radius: 0 0 14px 14px; overflow: hidden;
+    background: #fcfbf8;
+  }
+  @media (max-width: 860px) { .schema-grid { grid-template-columns: 1fr; } }
+
+  .code-pane {
+    margin: 0; padding: 18px 20px; overflow-x: auto;
+    font-family: var(--font-mono); font-size: 0.79rem; line-height: 1.62; color: #1e293b;
+    background: #fcfbf8; border-right: 1px solid var(--hairline);
+  }
+  @media (max-width: 860px) { .code-pane { border-right: 0; border-bottom: 1px solid var(--hairline); } }
+  .tok-key { color: #0369a1; font-weight: 600; }
+  .tok-str { color: #047857; }
+  .tok-num { color: #c2410c; font-weight: 600; }
+  .tok-bool { color: #4f46e5; font-weight: 700; }
+  .tok-cmt { color: #64748b; font-style: italic; }
+
+  .meta-pane {
+    padding: 18px 20px; background: rgba(255, 255, 255, 0.86);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .meta-pane h3 { margin: 0; font-size: 0.96rem; color: var(--ink); }
+  .meta-kv { display: flex; flex-direction: column; gap: 8px; font-size: 0.83rem; }
+  .meta-kv-row {
+    padding: 8px 10px; border-radius: 10px; background: rgba(250, 249, 246, 0.9);
+    border: 1px solid var(--hairline);
+  }
+  .meta-kv-label {
+    font-family: var(--font-mono); font-size: 0.69rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--ink-muted); margin-bottom: 2px;
+  }
+  .meta-kv-val { color: var(--ink); font-weight: 600; word-break: break-word; }
+
+  /* Interactive Idea Stage Explorer (appears inside Idea schema tab) */
+  .stage-explorer {
+    padding: 12px; border-radius: 12px; background: rgba(254, 243, 199, 0.32);
+    border: 1px solid rgba(180, 83, 9, 0.22);
+  }
+  .stage-explorer-btns { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+  .stage-btn {
+    padding: 4px 9px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--hairline-strong); background: #ffffff;
+    font-family: var(--font-mono); font-size: 0.71rem; font-weight: 700; color: var(--ink-muted);
+    transition: all 0.16s ease;
+  }
+  .stage-btn.active { background: var(--accent-amber); color: #ffffff; border-color: var(--accent-amber); }
+  .stage-desc { font-size: 0.8rem; color: var(--ink-body); line-height: 1.5; margin: 0; }
+
+  .hidden { display: none !important; }
+
+  /* Scroll Reveal */
+  .reveal {
+    opacity: 0; transform: translate3d(0, 18px, 0);
+    transition: opacity 0.6s var(--ease-glass), transform 0.6s var(--ease-glass);
+  }
+  .reveal.in-view { opacity: 1; transform: translate3d(0, 0, 0); }
+
+  .empty-state {
+    grid-column: span 12; text-align: center; padding: 44px 20px; border-radius: var(--radius-lg);
+    background: var(--glass); border: 1px solid var(--glass-border); color: var(--ink-muted);
+  }
+
+  footer {
+    margin-top: 64px; padding: 28px 20px 84px; text-align: center;
+    border-top: 1px solid var(--hairline); font-size: 0.84rem; color: var(--ink-muted);
+  }
+  footer a { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="aurora-stage" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+<canvas id="bg-field" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <div class="nav-glass">
+    <a class="brand" href="../">
+      <span class="brand-orb" aria-hidden="true"></span>
+      <span>Visual Papers</span>
+      <span class="brand-sub">Future Roadmap</span>
+    </a>
+    <nav class="nav-actions" aria-label="Roadmap navigation">
+      <a class="nav-link" href="../">&larr; Library</a>
+      <a class="nav-link" href="../papers/">Papers Vault</a>
+      <a class="nav-link active" href="#roadmap">Capture Roadmap</a>
+      <a class="nav-link" href="#architecture">$0 Architecture</a>
+      <a class="nav-link" href="#schema-preview">Schema Preview</a>
+      <button class="motion-btn" id="motion-toggle" type="button" aria-pressed="false">
+        <span id="m-ico" aria-hidden="true">&#9646;&#9646;</span>
+        <span id="m-lbl">Pause Motion</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">
+      <span class="status-dot" aria-hidden="true"></span>
+      Planned / Future Architecture &bull; Not Active Yet
+    </div>
+    <h1>Future Roadmap: <span class="hl">Research Capture &amp; Ideas Hub</span></h1>
+    <p class="hero-lead">
+      A blueprint for Siddhesh Dosi's next-phase personal research inbox—unifying Twitter/X threads, GitHub repositories, one-click arXiv paper ingestion, and encrypted research hypotheses into a single searchable, <strong>$0/month</strong> knowledge graph.
+    </p>
+
+    <div class="planned-banner" role="note" aria-label="Planned roadmap status notice">
+      <div class="planned-banner-ico" aria-hidden="true">!</div>
+      <div>
+        <strong>Blueprint Only — Not Active Yet:</strong> Every module below is marked <em>Planned (Future Phase)</em>. No capture webhook, GitHub Action, Dropbox sync, or live form submission is wired on this page yet. Use the <strong>Preview Capture Schema</strong> tab to inspect the planned JSON records, Markdown archive templates, and zero-cost dataflows.
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-item"><strong>5</strong> Capture &amp; Graph Flows</div>
+      <div class="stat-div" aria-hidden="true"></div>
+      <div class="stat-item"><strong>$0/mo</strong> Target Infrastructure</div>
+      <div class="stat-div" aria-hidden="true"></div>
+      <div class="stat-item"><strong>10–20</strong> Auto-Tags Per Item</div>
+      <div class="stat-div" aria-hidden="true"></div>
+      <div class="stat-item"><strong>100%</strong> Personal &amp; Isolated</div>
+    </div>
+  </section>
+
+  <!-- Interactive View Switcher + Topic Filter Bar -->
+  <section aria-label="Roadmap controls">
+    <div class="controls-bar">
+      <div class="controls-left">
+        <div class="mode-switch" role="tablist" aria-label="Page view mode">
+          <button class="mode-tab active" id="view-roadmap-btn" role="tab" aria-selected="true" type="button">Roadmap &amp; Blueprint</button>
+          <button class="mode-tab" id="view-schema-btn" role="tab" aria-selected="false" type="button">Preview Capture Schema</button>
+        </div>
+        <div class="filter-pills" id="filter-pills" role="group" aria-label="Filter roadmap modules">
+          <button class="f-pill active" data-cat="all" type="button">All (6)</button>
+          <button class="f-pill" data-cat="capture" type="button">Capture Flows (3)</button>
+          <button class="f-pill" data-cat="graph" type="button">Ideas &amp; Graph (2)</button>
+          <button class="f-pill" data-cat="infra" type="button">Zero-Cost Infra (1)</button>
+        </div>
+      </div>
+      <div class="search-wrap" id="search-wrap">
+        <span class="search-icon" aria-hidden="true">&#8981;</span>
+        <input class="search-input" id="search-box" type="search" placeholder="Filter roadmap items or tags..." aria-label="Filter planned features">
+      </div>
+    </div>
+  </section>
+
+  <!-- Roadmap Cards Grid -->
+  <section id="roadmap" aria-label="Planned capture and ideas modules">
+    <div class="grid" id="roadmap-grid">
+
+      <!-- 1. Twitter / X Thread & Article Clipper -->
+      <article class="card lg-card reveal" data-glass="card" data-cat="capture" data-schema="xclipper" data-keywords="twitter x thread article clipper blog markdown diagrams keywords auto-tag">
+        <span class="card-stripe" style="background:linear-gradient(90deg, #0369a1, #38bdf866);"></span>
+        <div class="card-top">
+          <div class="badge-group">
+            <span class="cat-tag" style="background:#e0f2fe;color:#0369a1;border:1px solid #0369a133;">01 &bull; Thread &amp; Web Clipper</span>
+            <span class="planned-pill">Planned (Future Phase)</span>
+          </div>
+          <span class="phase-meta">Phase 2A</span>
+        </div>
+        <h2>Twitter / X Thread &amp; Article Clipper</h2>
+        <p class="summary">
+          Paste any X/Twitter thread URL or technical engineering blog post to preserve ephemeral insights before links rot—archived as crisp local Markdown with extracted figures and rich searchable tags.
+        </p>
+        <div class="flow-strip" aria-label="Capture pipeline">
+          <span class="flow-node">Paste X / Blog URL</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node">Clean Markdown</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node">Diagram Extract</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node">10–20 Keywords</span>
+        </div>
+        <ul class="feature-list">
+          <li>Unroll multi-tweet threads and strip web boilerplate into clean, portable <code>.md</code> archives with author, timestamp, and canonical URL.</li>
+          <li>Extract attached architecture charts, benchmark plots, and code screenshots into a local media bundle with alt-text captions.</li>
+          <li>Auto-assign <strong>10–20 structured keywords</strong> so threads surface alongside related arXiv papers and repositories.</li>
+        </ul>
+        <div class="chip-row">
+          <span class="chip">X Thread Unroller</span>
+          <span class="chip">Clean Markdown</span>
+          <span class="chip">Diagram Capture</span>
+          <span class="chip">10–20 Auto-Tags</span>
+        </div>
+        <div class="card-footer-row">
+          <button class="schema-jump-btn" type="button" data-open-schema="xclipper">Preview Capture Schema <span class="arrow">&rarr;</span></button>
+          <span class="card-note">Status: Not Active Yet</span>
+        </div>
+      </article>
+
+      <!-- 2. GitHub Repository Tracker & Architecture Digest -->
+      <article class="card lg-card reveal" data-glass="card" data-cat="capture" data-schema="github" data-keywords="github repository tracker architecture digest commit sha stars releases training configs arxiv">
+        <span class="card-stripe" style="background:linear-gradient(90deg, #4f46e5, #818cf866);"></span>
+        <div class="card-top">
+          <div class="badge-group">
+            <span class="cat-tag" style="background:#e0e7ff;color:#4338ca;border:1px solid #4f46e533;">02 &bull; Repo Intelligence</span>
+            <span class="planned-pill">Planned (Future Phase)</span>
+          </div>
+          <span class="phase-meta">Phase 2B</span>
+        </div>
+        <h2>GitHub Repository Tracker &amp; Architecture Digest</h2>
+        <p class="summary">
+          Save any open-source ML repository URL to lock down exact reproducibility metadata, track community momentum, and distill model code and training YAML configs directly beside the matching paper.
+        </p>
+        <div class="flow-strip" aria-label="Capture pipeline">
+          <span class="flow-node">Repo URL</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node">Pin Commit SHA</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node">Stars &amp; Releases</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node">Arch Digest + arXiv</span>
+        </div>
+        <ul class="feature-list">
+          <li>Pin the exact <code>commit_sha</code> and branch state at capture time so architecture references never drift.</li>
+          <li>Track star velocity, latest GitHub release tags, license, and breaking config changes on scheduled weekly checks.</li>
+          <li>Extract model architecture summaries, hyperparameters, and training configs (<code>model.py</code>, <code>configs/*.yaml</code>) and link directly to related <code>arXiv</code> papers.</li>
+        </ul>
+        <div class="chip-row">
+          <span class="chip">Pinned Commit SHA</span>
+          <span class="chip">Stars &amp; Releases</span>
+          <span class="chip">Config Digest</span>
+          <span class="chip">arXiv Cross-Link</span>
+        </div>
+        <div class="card-footer-row">
+          <button class="schema-jump-btn" type="button" data-open-schema="github">Preview Capture Schema <span class="arrow">&rarr;</span></button>
+          <span class="card-note">Status: Not Active Yet</span>
+        </div>
+      </article>
+
+      <!-- 3. One-Click arXiv Paper Downloader & Auto-Indexer -->
+      <article class="card lg-card reveal" data-glass="card" data-cat="capture" data-schema="arxiv" data-keywords="arxiv paper downloader auto-indexer pdf dropbox duplicate highlighted category subcategory keywords encrypted papers vault">
+        <span class="card-stripe" style="background:linear-gradient(90deg, #ea580c, #fb923c66);"></span>
+        <div class="card-top">
+          <div class="badge-group">
+            <span class="cat-tag" style="background:#fff1e6;color:#c2410c;border:1px solid #ea580c33;">03 &bull; arXiv Ingestion</span>
+            <span class="planned-pill">Planned (Future Phase)</span>
+          </div>
+          <span class="phase-meta">Phase 2C</span>
+        </div>
+        <h2>One-Click arXiv Paper Downloader &amp; Auto-Indexer</h2>
+        <p class="summary">
+          Drop in an <code>arXiv:YYMM.NNNNN</code> identifier to automate the entire local-library workflow—from Dropbox PDF download and duplicate checks against highlighted PDFs to rebuilding the encrypted Papers Vault.
+        </p>
+        <div class="flow-strip" aria-label="Capture pipeline">
+          <span class="flow-node">arXiv:YYMM.NNNNN</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node">Dropbox PDF</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node">Dedupe &amp; Taxonomy</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node">Rebuild Vault</span>
+        </div>
+        <ul class="feature-list">
+          <li>Download the canonical PDF locally into Siddhesh's personal Dropbox reading folder and extract title, authors, abstract, and version (<code>v1</code>, <code>v2</code>, &hellip;).</li>
+          <li>Check for duplicates against existing highlighted PDFs via arXiv ID, normalized title match, and SHA-256 hash—preventing overwritten annotations.</li>
+          <li>Assign hierarchical <code>Category &rarr; Sub-category</code> plus <strong>10–20 keywords</strong> and automatically rebuild the client-side encrypted <strong>Papers Vault</strong>.</li>
+        </ul>
+        <div class="chip-row">
+          <span class="chip">Dropbox Sync</span>
+          <span class="chip">Highlighted-PDF Dedupe</span>
+          <span class="chip">Category &rarr; Sub-category</span>
+          <span class="chip">Encrypted Vault Rebuild</span>
+        </div>
+        <div class="card-footer-row">
+          <button class="schema-jump-btn" type="button" data-open-schema="arxiv">Preview Capture Schema <span class="arrow">&rarr;</span></button>
+          <span class="card-note">Status: Not Active Yet</span>
+        </div>
+      </article>
+
+      <!-- 4. Personal Research Ideas & Hypothesis Vault -->
+      <article class="card lg-card reveal" data-glass="card" data-cat="graph" data-schema="ideas" data-keywords="personal research ideas hypothesis vault ablation open questions spark literature check prototype experiment archived encrypted">
+        <span class="card-stripe" style="background:linear-gradient(90deg, #b45309, #f59e0b66);"></span>
+        <div class="card-top">
+          <div class="badge-group">
+            <span class="cat-tag" style="background:#fef3c7;color:#92400e;border:1px solid #b4530933;">04 &bull; Encrypted Ideas Vault</span>
+            <span class="planned-pill">Planned (Future Phase)</span>
+          </div>
+          <span class="phase-meta">Phase 3A</span>
+        </div>
+        <h2>Personal Research Ideas &amp; Hypothesis Vault</h2>
+        <p class="summary">
+          A private, encrypted scratchpad for capturing fleeting research sparks, concrete ablation hypotheses, and open mathematical questions—always tethered to the papers and repos that triggered them.
+        </p>
+        <div class="status-pills-row" aria-label="Planned idea lifecycle status tags">
+          <span class="idea-stage st-spark">Spark</span>
+          <span class="idea-stage st-lit">Literature Check</span>
+          <span class="idea-stage st-proto">Prototype</span>
+          <span class="idea-stage st-exp">Experiment</span>
+          <span class="idea-stage st-arch">Archived</span>
+        </div>
+        <ul class="feature-list">
+          <li>Log structured entries: problem intuition, falsifiable ablation hypothesis, expected failure modes, and open questions.</li>
+          <li>Attach bidirectional inspiration links to specific arXiv papers, pinned GitHub commits, and archived X threads.</li>
+          <li>Track lifecycle maturity across the five status tags above while keeping all personal notes <strong>WebCrypto AES-256-GCM encrypted</strong> at rest.</li>
+        </ul>
+        <div class="chip-row">
+          <span class="chip">Ablation Hypotheses</span>
+          <span class="chip">Open Questions</span>
+          <span class="chip">Inspiration Backlinks</span>
+          <span class="chip">AES-256-GCM Encrypted</span>
+        </div>
+        <div class="card-footer-row">
+          <button class="schema-jump-btn" type="button" data-open-schema="ideas">Preview Capture Schema <span class="arrow">&rarr;</span></button>
+          <span class="card-note">Status: Not Active Yet</span>
+        </div>
+      </article>
+
+      <!-- 5. Reading Queue & Cross-Link Graph -->
+      <article class="card lg-card reveal" data-glass="card" data-cat="graph" data-schema="graph" data-keywords="reading queue cross-link graph unified search knowledge graph rss browser bookmarklet quick-capture tweets repos papers ideas">
+        <span class="card-stripe" style="background:linear-gradient(90deg, #047857, #34d39966);"></span>
+        <div class="card-top">
+          <div class="badge-group">
+            <span class="cat-tag" style="background:#d1fae5;color:#047857;border:1px solid #04785733;">05 &bull; Unified Knowledge Graph</span>
+            <span class="planned-pill">Planned (Future Phase)</span>
+          </div>
+          <span class="phase-meta">Phase 3B</span>
+        </div>
+        <h2>Reading Queue &amp; Cross-Link Graph</h2>
+        <p class="summary">
+          Fuse saved tweets, GitHub repositories, arXiv papers, and personal research ideas into one fast client-side searchable graph—fed effortlessly by RSS feeds and a one-click browser bookmarklet.
+        </p>
+        <div class="flow-strip" aria-label="Graph unification pipeline">
+          <span class="flow-node">Tweets + Repos</span>
+          <span class="flow-arrow">+</span>
+          <span class="flow-node">arXiv + Ideas</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node">Cross-Link Graph</span>
+          <span class="flow-arrow">&larr;</span>
+          <span class="flow-node">RSS &amp; Bookmarklet</span>
+        </div>
+        <ul class="feature-list">
+          <li>Query across every saved artifact in milliseconds with shared keyword clusters, citation edges, and priority reading-queue filters.</li>
+          <li>Follow curated arXiv &amp; lab RSS feeds directly into a triage queue without leaving the static hub.</li>
+          <li>Capture any page in one click from desktop or mobile via a lightweight <strong>browser bookmarklet</strong> that pre-fills URL, title, and highlighted quote.</li>
+        </ul>
+        <div class="chip-row">
+          <span class="chip">Client-Side Graph</span>
+          <span class="chip">Backlink Discovery</span>
+          <span class="chip">RSS Triage Queue</span>
+          <span class="chip">Browser Bookmarklet</span>
+        </div>
+        <div class="card-footer-row">
+          <button class="schema-jump-btn" type="button" data-open-schema="graph">Preview Capture Schema <span class="arrow">&rarr;</span></button>
+          <span class="card-note">Status: Not Active Yet</span>
+        </div>
+      </article>
+
+      <!-- 6. Zero-Cost Planned Architecture Card (Full Width) -->
+      <article class="card lg-card full-span reveal" id="architecture" data-glass="card" data-cat="infra" data-schema="graph" data-keywords="zero-cost architecture blueprint github pages cloudflare pages github action cloudflare worker modal $0 month encrypted separated microsoft corporate">
+        <span class="card-stripe" style="background:linear-gradient(90deg, #be123c, #ea580c 45%, #047857 100%);"></span>
+        <div class="card-top">
+          <div class="badge-group">
+            <span class="cat-tag" style="background:#ffe4e6;color:#be123c;border:1px solid #be123c33;">06 &bull; Zero-Cost Planned Architecture</span>
+            <span class="planned-pill">Planned (Future Phase)</span>
+          </div>
+          <span class="phase-meta">Target Cost: $0.00 / month</span>
+        </div>
+        <h2>Zero-Cost Planned Architecture Blueprint ($0 / Month)</h2>
+        <p class="summary">
+          How static hosting on <strong>GitHub Pages / Cloudflare Pages</strong> pairs with a tiny event-driven <strong>GitHub Action</strong>, <strong>Cloudflare Worker</strong>, or <strong>Modal</strong> free-tier endpoint to power all five capture workflows at zero recurring cost—while keeping personal ideas encrypted and strictly separated from Microsoft corporate resources.
+        </p>
+
+        <!-- Clean Inline SVG Architecture Blueprint -->
+        <div class="arch-diagram-box" aria-label="Zero-cost architecture dataflow diagram">
+          <svg viewBox="0 0 920 205" role="img" aria-labelledby="arch-svg-title">
+            <title id="arch-svg-title">Zero-Cost Research Capture Architecture: Browser Bookmarklet and Static Pages feed Cloudflare Worker, GitHub Action, or Modal free tier into encrypted Git shards and personal Dropbox PDFs</title>
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+              </marker>
+              <linearGradient id="boxWarm" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="#faf9f6"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Column 1: Triggers -->
+            <rect x="12" y="18" width="210" height="168" rx="14" fill="url(#boxWarm)" stroke="#0369a1" stroke-opacity="0.38" stroke-width="1.4"/>
+            <text x="28" y="42" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#0369a1">1. CAPTURE TRIGGERS</text>
+            <text x="28" y="64" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="700" fill="#141b26">Static UI &amp; Bookmarklet</text>
+            <text x="28" y="84" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#475569">&#8226; Browser Bookmarklet</text>
+            <text x="28" y="102" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#475569">&#8226; Static Hub (GH / CF Pages)</text>
+            <text x="28" y="120" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#475569">&#8226; Scheduled RSS Cron</text>
+            <rect x="28" y="142" width="176" height="28" rx="8" fill="#e0f2fe"/>
+            <text x="40" y="160" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#0369a1">Static Hosting: $0 / mo</text>
+
+            <!-- Arrow 1 -> 2 -->
+            <line x1="224" y1="102" x2="266" y2="102" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+            <text x="245" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748b">Signed</text>
+            <text x="245" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748b">Webhook</text>
+
+            <!-- Column 2: Tiny Serverless Compute -->
+            <rect x="272" y="18" width="276" height="168" rx="14" fill="url(#boxWarm)" stroke="#ea580c" stroke-opacity="0.42" stroke-width="1.4"/>
+            <text x="288" y="42" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#c2410c">2. TINY EVENT-DRIVEN COMPUTE</text>
+            <text x="288" y="64" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="700" fill="#141b26">CF Worker + GH Action / Modal</text>
+            <text x="288" y="84" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#475569">&#8226; CF Worker: auth-gated quick-capture relay</text>
+            <text x="288" y="102" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#475569">&#8226; GitHub Action: arXiv/GitHub/X fetch &amp; tag</text>
+            <text x="288" y="120" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#475569">&#8226; Optional Modal: heavy PDF / diagram parse</text>
+            <rect x="288" y="142" width="244" height="28" rx="8" fill="#fff1e6"/>
+            <text x="300" y="160" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#c2410c">Free-Tier Serverless: $0 / mo</text>
+
+            <!-- Arrow 2 -> 3 -->
+            <line x1="550" y1="102" x2="596" y2="102" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+            <text x="573" y="92" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748b">AES-GCM</text>
+            <text x="573" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#64748b">Commit</text>
+
+            <!-- Column 3: Encrypted Personal Storage -->
+            <rect x="602" y="18" width="306" height="168" rx="14" fill="url(#boxWarm)" stroke="#047857" stroke-opacity="0.45" stroke-width="1.4"/>
+            <text x="618" y="42" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#047857">3. ENCRYPTED PERSONAL VAULT</text>
+            <text x="618" y="64" font-family="Inter, Segoe UI, sans-serif" font-size="12.5" font-weight="700" fill="#141b26">Local Dropbox + Encrypted Shards</text>
+            <text x="618" y="84" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#475569">&#8226; Personal Dropbox: local PDFs &amp; highlights</text>
+            <text x="618" y="102" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#475569">&#8226; Encrypted JSON: Papers Vault + Ideas Vault</text>
+            <text x="618" y="120" font-family="Inter, Segoe UI, sans-serif" font-size="11" fill="#475569">&#8226; Zero Microsoft corp accounts / data / keys</text>
+            <rect x="618" y="142" width="274" height="28" rx="8" fill="#d1fae5"/>
+            <text x="630" y="160" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#047857">Client-Side Decrypt Only &bull; $0 / mo</text>
+          </svg>
+        </div>
+
+        <div class="arch-pillars">
+          <div class="arch-pillar">
+            <h3>Static Delivery <span class="cost-badge">$0 / mo</span></h3>
+            <p>GitHub Pages or Cloudflare Pages serves HTML, CSS, JS, and pre-built encrypted JSON indexes directly from the edge—zero database servers, zero cold-start page loads.</p>
+          </div>
+          <div class="arch-pillar">
+            <h3>On-Demand Workers <span class="cost-badge">$0 / mo</span></h3>
+            <p>A tiny Cloudflare Worker accepts authenticated bookmarklet captures and dispatches a GitHub Action (or Modal free-tier Python function for PDF/diagram extraction) to update the index.</p>
+          </div>
+          <div class="arch-pillar">
+            <h3>Encrypted &amp; Personal <span class="cost-badge">Isolated</span></h3>
+            <p>Personal research ideas and highlighted-PDF metadata are encrypted with WebCrypto <code>AES-256-GCM</code> before publish; keys stay strictly on personal devices, never on corporate systems.</p>
+          </div>
+        </div>
+
+        <div class="arch-table-wrap">
+          <table class="arch-table">
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Planned Free-Tier Component</th>
+                <th>Flows Powered</th>
+                <th>Est. Cost</th>
+                <th>Privacy / Isolation Rule</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Static Frontend</strong></td>
+                <td>GitHub Pages / Cloudflare Pages</td>
+                <td>Reading Queue, Cross-Link Graph, Encrypted Vault UI</td>
+                <td><strong>$0 / mo</strong></td>
+                <td>Public shell only; sensitive ideas &amp; notes stay ciphertext</td>
+              </tr>
+              <tr>
+                <td><strong>Quick-Capture Edge</strong></td>
+                <td>Cloudflare Worker (100k req/day free)</td>
+                <td>Bookmarklet POST &rarr; GitHub <code>repository_dispatch</code></td>
+                <td><strong>$0 / mo</strong></td>
+                <td>Personal token in CF Secrets; zero corporate credentials</td>
+              </tr>
+              <tr>
+                <td><strong>Batch Indexer</strong></td>
+                <td>GitHub Actions (2,000+ min/mo free)</td>
+                <td>X Markdown archive, GitHub SHA/stars, RSS, Vault rebuild</td>
+                <td><strong>$0 / mo</strong></td>
+                <td>Runs on personal GitHub repo only</td>
+              </tr>
+              <tr>
+                <td><strong>Heavy PDF / Diagram</strong></td>
+                <td>Local Python CLI + optional Modal free tier</td>
+                <td>Dropbox arXiv PDF download, highlighted-PDF dedupe, OCR/diagrams</td>
+                <td><strong>$0 / mo</strong></td>
+                <td>Local personal Dropbox folder; never synced to OneDrive/corp</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="isolation-callout">
+          <strong style="flex:0 0 auto;font-family:var(--font-mono);">ISOLATION:</strong>
+          <span>This hub is strictly a <strong>personal open-reading &amp; public-research workspace</strong>. Personal research ideas, Dropbox PDFs, personal GitHub tokens, and encryption passphrases remain 100% separated from Microsoft corporate resources, repositories, accounts, and proprietary work.</span>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- Interactive "Preview Capture Schema" Workbench -->
+  <section class="schema-section" id="schema-preview" aria-label="Interactive capture schema preview">
+    <div class="schema-panel reveal">
+      <div class="schema-head">
+        <div>
+          <div class="badge-group" style="margin-bottom:6px;">
+            <span class="cat-tag" style="background:#f1f5f9;color:#141b26;border:1px solid rgba(15,23,42,0.14);">Interactive Inspector</span>
+            <span class="planned-pill">Planned (Future Phase) &bull; Read-Only Preview</span>
+          </div>
+          <h2>Preview Capture Schema</h2>
+          <p>Inspect the planned JSON record formats, Markdown archive templates, and pipeline invariants for each capture flow before implementation begins.</p>
+        </div>
+      </div>
+
+      <div class="schema-tabs" role="tablist" aria-label="Select capture flow schema">
+        <button class="schema-tab active" role="tab" aria-selected="true" data-schema-tab="xclipper" type="button">01 X Thread / Blog</button>
+        <button class="schema-tab" role="tab" aria-selected="false" data-schema-tab="github" type="button">02 GitHub Repo</button>
+        <button class="schema-tab" role="tab" aria-selected="false" data-schema-tab="arxiv" type="button">03 arXiv Paper</button>
+        <button class="schema-tab" role="tab" aria-selected="false" data-schema-tab="ideas" type="button">04 Research Idea</button>
+        <button class="schema-tab" role="tab" aria-selected="false" data-schema-tab="graph" type="button">05 Cross-Link Graph &amp; Bookmarklet</button>
+      </div>
+
+      <div class="schema-toolbar">
+        <div class="schema-format-group" role="group" aria-label="Schema representation format">
+          <button class="fmt-btn active" data-fmt="json" type="button">JSON Record</button>
+          <button class="fmt-btn" data-fmt="markdown" type="button">Markdown / Workflow Output</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="phase-meta" id="schema-file-hint">schema/x-clipper.record.json</span>
+          <button class="copy-btn" id="copy-schema-btn" type="button">Copy Preview</button>
+        </div>
+      </div>
+
+      <div class="schema-grid">
+        <pre class="code-pane"><code id="schema-code"></code></pre>
+        <aside class="meta-pane" aria-label="Schema details">
+          <div>
+            <span class="planned-pill" style="margin-bottom:8px;">Planned (Future Phase)</span>
+            <h3 id="meta-title">Twitter / X Thread &amp; Article Clipper</h3>
+          </div>
+          <div class="meta-kv" id="meta-kv"></div>
+          <div class="stage-explorer hidden" id="idea-stage-explorer">
+            <div class="meta-kv-label" style="color:#92400e;">Interactive Idea Lifecycle Tags</div>
+            <div class="stage-explorer-btns" id="stage-btns"></div>
+            <p class="stage-desc" id="stage-desc"></p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>Planned &amp; designed by <a href="https://git-siddhesh.github.io/" target="_blank" rel="noopener">Siddhesh Dosi</a> &bull; <a href="../">Back to Visual Papers Library</a> &bull; <a href="../papers/">Papers Vault</a></div>
+  <div style="margin-top:6px;font-size:0.79rem;">Personal research capture roadmap (Planned / Not Active Yet). Strictly separated from Microsoft corporate resources; all views are my own.</div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const IDEA_STAGES = {
+    "Spark": "Raw intuition or surprising observation captured in under 30 seconds before it fades, tagged with the inspiring paper or thread.",
+    "Literature Check": "Actively scanning related arXiv papers, prior ablations, and GitHub baselines to verify novelty and identify gaps.",
+    "Prototype": "Minimal toy experiment or analytical check (synthetic data, small-scale script, or geometric visualization) to test core mechanics.",
+    "Experiment": "Structured ablation plan with explicit baseline, success metrics, and falsification criteria on public benchmarks.",
+    "Archived": "Concluded, disproven, superseded, or merged into a published visual essay—retained permanently for future searchability."
+  };
+
+  const SCHEMAS = {
+    xclipper: {
+      title: "01. Twitter / X Thread & Article Clipper",
+      jsonPath: "inbox/records/x-clipper.sample.json",
+      mdPath: "inbox/clips/2026-12-moe-routing-thread.md",
+      meta: [
+        { label: "Planned Trigger", value: "Paste X thread or technical blog URL (or 1-click bookmarklet)" },
+        { label: "Compute Path", value: "Cloudflare Worker -> GitHub Action (Markdown + image extractor)" },
+        { label: "Tagging Contract", value: "10–20 normalized keywords + linked arXiv / repo IDs" },
+        { label: "Current Status", value: "Planned (Future Phase) — Not Active Yet" }
+      ],
+      json: {
+        schema_version: "0.1-planned",
+        status: "planned_preview",
+        record_type: "x_thread_or_article",
+        id: "clip-202612-moe-gradient-notes",
+        source_url: "https://x.com/researcher/status/1890000000000000000",
+        source_kind: "x_thread",
+        author: "@researcher",
+        captured_at_utc: "2026-12-04T10:00:00Z",
+        markdown_archive_path: "clips/2026/moe-gradient-notes.md",
+        extracted_diagrams: [
+          {
+            asset_path: "clips/2026/media/moe-gradient-fig1.png",
+            caption: "Load variance vs. gradient alignment across 8 experts",
+            sha256: "e3b0c44298fc1c14..."
+          }
+        ],
+        keywords: [
+          "mixture-of-experts", "router-collapse", "gradient-alignment",
+          "load-balancing", "auxiliary-loss", "expert-specialization",
+          "sparse-routing", "vector-cancellation", "top-k-gating",
+          "representation-geometry", "training-dynamics", "scaling-laws"
+        ],
+        linked_ids: ["arxiv:2609.36724v2", "idea-gar-regularized-router"]
+      },
+      markdown: `---
+id: clip-202612-moe-gradient-notes
+type: x_thread
+status: planned_preview
+source: https://x.com/researcher/status/1890000000000000000
+diagrams: [media/moe-gradient-fig1.png]
+keywords: [mixture-of-experts, router-collapse, gradient-alignment, load-balancing,
+  auxiliary-loss, expert-specialization, sparse-routing, vector-cancellation,
+  top-k-gating, representation-geometry, training-dynamics, scaling-laws]
+---
+
+# Archived Thread: Why Balanced MoE Routing Still Collapses
+
+1. Balanced token counts (LVar = 0.000) only measure traffic volume, not whether
+   an expert receives aligned task gradients.
+2. Extracted diagram -> ![Gradient Alignment](media/moe-gradient-fig1.png)
+3. Auto-linked -> [[arxiv:2609.36724v2]] | [[idea-gar-regularized-router]]`
+    },
+
+    github: {
+      title: "02. GitHub Repository Tracker & Architecture Digest",
+      jsonPath: "inbox/records/github-repo.sample.json",
+      mdPath: "inbox/repos/hnet-architecture-digest.md",
+      meta: [
+        { label: "Planned Trigger", value: "Save GitHub repo URL -> weekly GitHub Action refresh" },
+        { label: "Reproducibility Pin", value: "Exact commit_sha + release tag + config file hashes" },
+        { label: "Digest Extraction", value: "Model classes, layer counts, optimizer & training YAML configs" },
+        { label: "Current Status", value: "Planned (Future Phase) — Not Active Yet" }
+      ],
+      json: {
+        schema_version: "0.1-planned",
+        status: "planned_preview",
+        record_type: "github_repo",
+        id: "repo-goombalab-hnet",
+        repo_url: "https://github.com/goombalab/hnet",
+        pinned_commit_sha: "a91f4c7e8b210d3f5a67c90e1b2d4f8a12345678",
+        default_branch: "main",
+        metrics: {
+          stars: 4280,
+          stars_delta_30d: "+610",
+          latest_release: "v0.2.1",
+          license: "Apache-2.0"
+        },
+        architecture_digest: {
+          core_files: ["hnet/models/hnet.py", "hnet/modules/dc.py"],
+          backbone: "Hierarchical Dynamic Chunking (Byte-level Mamba2 + Transformer)",
+          key_configs: ["configs/hnet_2stage_XL.json", "configs/train_1stage.yaml"]
+        },
+        linked_arxiv_ids: ["arXiv:2507.07955"],
+        keywords: [
+          "dynamic-chunking", "tokenizer-free", "byte-level-lm", "mamba2",
+          "hierarchical-sequence", "boundary-routing", "smoothing-module",
+          "pytorch-implementation", "language-modeling", "architecture-digest"
+        ]
+      },
+      markdown: `# Repo Digest: goombalab/hnet (Pinned @ a91f4c7)
+
+- **Pinned SHA:** \`a91f4c7e8b210d3f5a67c90e1b2d4f8a12345678\`
+- **Release / Stars:** \`v0.2.1\` | 4,280 stars (+610 / 30d)
+- **Linked Papers:** \`arXiv:2507.07955\` (H-Net: Dynamic Chunking for End-to-End Hierarchical Sequence Modeling)
+
+## Extracted Architecture & Training Configs
+- \`hnet/modules/dc.py\` -> RoutingModule cosine boundary predictor + STE smoothing
+- \`configs/hnet_2stage_XL.json\` -> 2-stage byte compression ratios, d_model, LR schedule`
+    },
+
+    arxiv: {
+      title: "03. One-Click arXiv Downloader & Auto-Indexer",
+      jsonPath: "inbox/records/arxiv-ingest.sample.json",
+      mdPath: "scripts/planned_arxiv_ingest_pipeline.md",
+      meta: [
+        { label: "Planned Trigger", value: "Paste arXiv:YYMM.NNNNN -> local Dropbox PDF + Vault rebuild" },
+        { label: "Duplicate Guard", value: "Checks arXiv ID, normalized title & SHA-256 against highlighted PDFs" },
+        { label: "Taxonomy & Tags", value: "Hierarchical Category -> Sub-category + 10–20 keywords" },
+        { label: "Vault Encryption", value: "Rebuilds AES-256-GCM encrypted Papers Vault shard ($0/mo)" }
+      ],
+      json: {
+        schema_version: "0.1-planned",
+        status: "planned_preview",
+        record_type: "arxiv_paper",
+        arxiv_id: "2609.36724",
+        version: "v2",
+        title: "Routing in Gradient Space: Balanced Usage Is Not Expert Specialization",
+        authors: ["Author A", "Author B"],
+        abstract_excerpt: "Balanced routing metrics alone can hide severe gradient cancellation across Mixture-of-Experts layers...",
+        local_dropbox_pdf: "~/Dropbox/Papers/MoE-Routing/2609.36724v2.pdf",
+        dedupe_check: {
+          checked_highlighted_pdfs: true,
+          existing_match_found: false,
+          preserve_existing_annotations: true,
+          pdf_sha256: "8f434346648f6b96df89dda901c5176b..."
+        },
+        taxonomy: {
+          category: "Mixture-of-Experts & Sparse Architectures",
+          subcategory: "Routing Dynamics & Specialization"
+        },
+        keywords: [
+          "mixture-of-experts", "gradient-alignment-ratio", "routing-collapse",
+          "load-variance", "expert-specialization", "k-means-equivalence",
+          "spectral-clustering", "ode-dynamics", "pareto-frontier",
+          "sparse-transformers", "representation-geometry", "auxiliary-loss"
+        ],
+        vault_rebuild: {
+          target: "../papers/vault.enc.json",
+          cipher: "WebCrypto AES-256-GCM",
+          rebuilt: false
+        }
+      },
+      markdown: `# Planned One-Click arXiv Ingestion Pipeline (Not Active Yet)
+
+1. **Fetch Metadata** from arXiv API (\`arXiv:2609.36724v2\`): title, authors, abstract, version.
+2. **Duplicate Guard** against existing Dropbox highlighted PDFs:
+   - Match by canonical arXiv ID, normalized title similarity, and SHA-256.
+   - If a highlighted copy exists -> skip overwrite & attach v2 changelog link.
+3. **Download PDF** locally into \`~/Dropbox/Papers/<Category>/<Sub-category>/\`.
+4. **Classify & Tag**: assign \`Category -> Sub-category\` + 10–20 keywords.
+5. **Rebuild Encrypted Vault**: re-encrypt \`papers/vault.enc.json\` via AES-256-GCM and push static shard.`
+    },
+
+    ideas: {
+      title: "04. Personal Research Ideas & Hypothesis Vault",
+      jsonPath: "inbox/records/research-idea.sample.enc.json",
+      mdPath: "inbox/ideas/gar-regularized-router.md",
+      meta: [
+        { label: "Encryption & Privacy", value: "WebCrypto AES-256-GCM — personal only, isolated from Microsoft corp" },
+        { label: "Lifecycle Tags", value: "Spark -> Literature Check -> Prototype -> Experiment -> Archived" },
+        { label: "Cross-Links", value: "Bidirectional links to inspiring arXiv papers, repos & X threads" },
+        { label: "Current Status", value: "Planned (Future Phase) — Not Active Yet" }
+      ],
+      json: {
+        schema_version: "0.1-planned",
+        status: "planned_preview",
+        record_type: "research_idea",
+        id: "idea-gar-regularized-router",
+        encrypted_at_rest: true,
+        isolation_scope: "personal_only_non_corporate",
+        title: "Periodic Gradient-Cosine Warmup for Sparse Routing Stability",
+        lifecycle_stage: "Literature Check",
+        allowed_stages: ["Spark", "Literature Check", "Prototype", "Experiment", "Archived"],
+        ablation_hypothesis: "Adding a lightweight batch-level gradient cosine penalty only during the first 10% of warmup steps breaks symmetry without hurting steady-state throughput.",
+        open_questions: [
+          "Does low-rank gradient sketching preserve GAR rank ordering across 64 experts?",
+          "How sensitive is convergence to the warmup annealing schedule?"
+        ],
+        inspired_by: [
+          { type: "arxiv_paper", id: "arXiv:2609.36724v2" },
+          { type: "github_repo", id: "repo-goombalab-hnet" },
+          { type: "x_thread", id: "clip-202612-moe-gradient-notes" }
+        ],
+        keywords: [
+          "research-idea", "ablation-hypothesis", "moe-routing", "gradient-cosine",
+          "symmetry-breaking", "warmup-schedule", "sparse-models", "open-question",
+          "low-rank-sketching", "expert-specialization"
+        ]
+      },
+      markdown: `---
+id: idea-gar-regularized-router
+stage: Literature Check   # Spark | Literature Check | Prototype | Experiment | Archived
+encrypted: true           # AES-256-GCM client-side vault
+scope: personal-only      # Strictly separated from Microsoft corporate resources
+---
+
+# Idea: Periodic Gradient-Cosine Warmup for Sparse Routing Stability
+
+- **Ablation Hypothesis:** Lightweight gradient cosine penalty during early warmup
+  breaks symmetry without steady-state overhead.
+- **Open Questions:** Does low-rank sketching preserve GAR rank ordering?
+- **Inspired By:** \`arXiv:2609.36724v2\`, \`repo-goombalab-hnet\`, \`clip-202612-moe-gradient-notes\``
+    },
+
+    graph: {
+      title: "05. Reading Queue, Cross-Link Graph & Bookmarklet",
+      jsonPath: "inbox/records/cross-link-graph.sample.json",
+      mdPath: "inbox/bookmarklet/quick-capture.blueprint.js",
+      meta: [
+        { label: "Unified Node Types", value: "x_thread | github_repo | arxiv_paper | research_idea" },
+        { label: "Ingestion Channels", value: "Browser bookmarklet + RSS feed watcher + manual URL paste" },
+        { label: "Hosting & Compute", value: "Static GH/CF Pages + CF Worker + GH Action ($0/month)" },
+        { label: "Current Status", value: "Planned (Future Phase) — Not Active Yet" }
+      ],
+      json: {
+        schema_version: "0.1-planned",
+        status: "planned_preview",
+        record_type: "cross_link_graph_index",
+        nodes: [
+          { id: "arxiv:2609.36724v2", kind: "arxiv_paper", queue_priority: "read", tags: 12 },
+          { id: "clip-202612-moe-gradient-notes", kind: "x_thread", queue_priority: "triaged", tags: 12 },
+          { id: "repo-goombalab-hnet", kind: "github_repo", queue_priority: "watching", tags: 10 },
+          { id: "idea-gar-regularized-router", kind: "research_idea", stage: "Literature Check", encrypted: true }
+        ],
+        edges: [
+          { from: "idea-gar-regularized-router", to: "arxiv:2609.36724v2", relation: "inspired_by" },
+          { from: "clip-202612-moe-gradient-notes", to: "arxiv:2609.36724v2", relation: "discusses" },
+          { from: "repo-goombalab-hnet", to: "arxiv:2507.07955", relation: "implements" }
+        ],
+        rss_sources: [
+          "https://export.arxiv.org/rss/cs.LG",
+          "https://export.arxiv.org/rss/cs.CL"
+        ],
+        bookmarklet_endpoint: "https://<personal-worker>.workers.dev/capture (planned, not deployed)"
+      },
+      markdown: `// Planned One-Click Browser Bookmarklet (Blueprint — Not Active Yet)
+// Captures current tab URL, page title, and any highlighted text snippet,
+// then posts an authenticated payload to the personal $0/mo Cloudflare Worker.
+
+javascript:(() => {
+  const payload = {
+    url: location.href,
+    title: document.title,
+    quote: window.getSelection ? String(window.getSelection()).slice(0, 600) : "",
+    captured_at: new Date().toISOString()
+  };
+  // Future Phase: signed POST -> Cloudflare Worker -> GitHub repository_dispatch
+  alert("Planned Capture Preview:\\n" + JSON.stringify(payload, null, 2));
+})();`
+    }
+  };
+
+  // --- Syntax Highlighting (zero external libs) ---
+  function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function highlightJson(obj) {
+    const raw = JSON.stringify(obj, null, 2);
+    return escapeHtml(raw).replace(
+      /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+      match => {
+        if (/^"/.test(match)) {
+          if (/:$/.test(match)) return `<span class="tok-key">${match}</span>`;
+          return `<span class="tok-str">${match}</span>`;
+        }
+        if (/true|false|null/.test(match)) return `<span class="tok-bool">${match}</span>`;
+        return `<span class="tok-num">${match}</span>`;
+      }
+    );
+  }
+
+  function highlightMarkdown(text) {
+    return escapeHtml(text).split("\n").map(line => {
+      if (/^(\/\/|# )/.test(line) || /^---$/.test(line)) {
+        return `<span class="tok-key">${line}</span>`;
+      }
+      if (/^## /.test(line)) {
+        return `<span class="tok-num">${line}</span>`;
+      }
+      if (/^\s*# /.test(line)) {
+        return `<span class="tok-cmt">${line}</span>`;
+      }
+      return line;
+    }).join("\n");
+  }
+
+  // --- Interactive Schema Inspector State ---
+  let activeSchema = "xclipper";
+  let activeFmt = "json";
+  let activeIdeaStage = "Literature Check";
+  let currentRawPreview = "";
+
+  const codeEl = document.getElementById("schema-code");
+  const hintEl = document.getElementById("schema-file-hint");
+  const metaTitleEl = document.getElementById("meta-title");
+  const metaKvEl = document.getElementById("meta-kv");
+  const stageBox = document.getElementById("idea-stage-explorer");
+  const stageBtns = document.getElementById("stage-btns");
+  const stageDesc = document.getElementById("stage-desc");
+  const copyBtn = document.getElementById("copy-schema-btn");
+
+  function renderIdeaStages() {
+    const keys = Object.keys(IDEA_STAGES);
+    stageBtns.innerHTML = keys.map(stage =>
+      `<button class="stage-btn ${stage === activeIdeaStage ? "active" : ""}" type="button" data-stage="${stage}">${stage}</button>`
+    ).join("");
+    stageDesc.textContent = IDEA_STAGES[activeIdeaStage];
+    stageBtns.querySelectorAll(".stage-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeIdeaStage = btn.dataset.stage;
+        renderIdeaStages();
+        if (activeSchema === "ideas") renderSchema();
+      });
+    });
+  }
+
+  function renderSchema() {
+    const entry = SCHEMAS[activeSchema] || SCHEMAS.xclipper;
+    document.querySelectorAll(".schema-tab").forEach(tab => {
+      const on = tab.dataset.schemaTab === activeSchema;
+      tab.classList.toggle("active", on);
+      tab.setAttribute("aria-selected", String(on));
+    });
+    document.querySelectorAll(".fmt-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.fmt === activeFmt);
+    });
+
+    metaTitleEl.textContent = entry.title;
+    metaKvEl.innerHTML = entry.meta.map(item => `
+      <div class="meta-kv-row">
+        <div class="meta-kv-label">${escapeHtml(item.label)}</div>
+        <div class="meta-kv-val">${escapeHtml(item.value)}</div>
+      </div>`).join("");
+
+    if (activeSchema === "ideas") {
+      stageBox.classList.remove("hidden");
+      renderIdeaStages();
+    } else {
+      stageBox.classList.add("hidden");
+    }
+
+    if (activeFmt === "json") {
+      const payload = activeSchema === "ideas"
+        ? Object.assign({}, entry.json, { lifecycle_stage: activeIdeaStage })
+        : entry.json;
+      hintEl.textContent = entry.jsonPath;
+      currentRawPreview = JSON.stringify(payload, null, 2);
+      codeEl.innerHTML = highlightJson(payload);
+    } else {
+      hintEl.textContent = entry.mdPath;
+      currentRawPreview = entry.markdown;
+      codeEl.innerHTML = highlightMarkdown(entry.markdown);
+    }
+  }
+
+  document.querySelectorAll(".schema-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      activeSchema = tab.dataset.schemaTab;
+      renderSchema();
+    });
+  });
+
+  document.querySelectorAll(".fmt-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeFmt = btn.dataset.fmt;
+      renderSchema();
+    });
+  });
+
+  copyBtn.addEventListener("click", () => {
+    if (!navigator.clipboard) {
+      copyBtn.textContent = "Select & Copy";
+      return;
+    }
+    navigator.clipboard.writeText(currentRawPreview).then(() => {
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => { copyBtn.textContent = "Copy Preview"; }, 1600);
+    }).catch(() => {
+      copyBtn.textContent = "Copy Failed";
+      setTimeout(() => { copyBtn.textContent = "Copy Preview"; }, 1600);
+    });
+  });
+
+  // --- Primary View Mode Switcher & Topic Filtering ---
+  const roadmapSection = document.getElementById("roadmap");
+  const schemaSection = document.getElementById("schema-preview");
+  const filterPillsWrap = document.getElementById("filter-pills");
+  const searchWrap = document.getElementById("search-wrap");
+  const viewRoadmapBtn = document.getElementById("view-roadmap-btn");
+  const viewSchemaBtn = document.getElementById("view-schema-btn");
+
+  function setViewMode(mode) {
+    const schemaOnly = mode === "schema";
+    viewRoadmapBtn.classList.toggle("active", !schemaOnly);
+    viewRoadmapBtn.setAttribute("aria-selected", String(!schemaOnly));
+    viewSchemaBtn.classList.toggle("active", schemaOnly);
+    viewSchemaBtn.setAttribute("aria-selected", String(schemaOnly));
+
+    roadmapSection.classList.toggle("hidden", schemaOnly);
+    filterPillsWrap.classList.toggle("hidden", schemaOnly);
+    searchWrap.classList.toggle("hidden", schemaOnly);
+    schemaSection.style.marginTop = schemaOnly ? "0px" : "38px";
+  }
+
+  viewRoadmapBtn.addEventListener("click", () => setViewMode("roadmap"));
+  viewSchemaBtn.addEventListener("click", () => setViewMode("schema"));
+
+  // Ensure nav anchor links always unhide target sections if user is in Schema-only tab
+  document.querySelectorAll('.nav-link[href="#roadmap"], .nav-link[href="#architecture"]').forEach(link => {
+    link.addEventListener("click", () => {
+      setViewMode("roadmap");
+      if (link.getAttribute("href") === "#architecture" && activeCat !== "all" && activeCat !== "infra") {
+        activeCat = "all";
+        document.querySelectorAll(".f-pill").forEach(p => p.classList.toggle("active", p.dataset.cat === "all"));
+        applyRoadmapFilters();
+      }
+    });
+  });
+
+  // Card jump buttons -> open specific schema tab and scroll smoothly
+  document.querySelectorAll("[data-open-schema]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeSchema = btn.dataset.openSchema;
+      activeFmt = "json";
+      renderSchema();
+      schemaSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  // Topic filter & search for roadmap cards
+  let activeCat = "all";
+  let query = "";
+  const cards = Array.from(document.querySelectorAll("#roadmap-grid .card"));
+  const gridEl = document.getElementById("roadmap-grid");
+  let emptyNode = null;
+
+  function applyRoadmapFilters() {
+    const q = query.trim().toLowerCase();
+    let visible = 0;
+    cards.forEach(card => {
+      const catMatch = activeCat === "all" || card.dataset.cat === activeCat;
+      const text = (card.textContent + " " + (card.dataset.keywords || "")).toLowerCase();
+      const qMatch = !q || text.includes(q);
+      const show = catMatch && qMatch;
+      card.classList.toggle("hidden", !show);
+      if (show) visible++;
+    });
+
+    if (emptyNode) { emptyNode.remove(); emptyNode = null; }
+    if (visible === 0) {
+      emptyNode = document.createElement("div");
+      emptyNode.className = "empty-state";
+      emptyNode.innerHTML = `No planned roadmap items match "<strong>${escapeHtml(query)}</strong>". Try clearing the filter.`;
+      gridEl.appendChild(emptyNode);
+    }
+  }
+
+  document.querySelectorAll(".f-pill").forEach(pill => {
+    pill.addEventListener("click", () => {
+      activeCat = pill.dataset.cat;
+      document.querySelectorAll(".f-pill").forEach(p => p.classList.toggle("active", p === pill));
+      applyRoadmapFilters();
+    });
+  });
+  document.getElementById("search-box").addEventListener("input", e => {
+    query = e.target.value;
+    applyRoadmapFilters();
+  });
+
+  // --- Motion Toggle, Scroll Reveal & Subtle Ambient Vector Field ---
+  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let paused = !!prefersReduced;
+  const mBtn = document.getElementById("motion-toggle");
+  const mIco = document.getElementById("m-ico");
+  const mLbl = document.getElementById("m-lbl");
+  function syncMotion() {
+    document.body.classList.toggle("motion-paused", paused);
+    mBtn.setAttribute("aria-pressed", String(paused));
+    mIco.innerHTML = paused ? "&#9654;" : "&#9646;&#9646;";
+    mLbl.textContent = paused ? "Resume Motion" : "Pause Motion";
+  }
+  syncMotion();
+  mBtn.addEventListener("click", () => { paused = !paused; syncMotion(); });
+
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add("in-view");
+        revealObs.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.06 });
+  document.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
+
+  // Cursor glass sheen + subtle tactile 3D tilt (respects paused & reduced motion)
+  cards.forEach(card => {
+    let rafId = null, targetX = 0, targetY = 0, curX = 0, curY = 0, active = false;
+    function loop() {
+      curX += (targetX - curX) * 0.14;
+      curY += (targetY - curY) * 0.14;
+      const lift = active ? -4 : 0;
+      card.style.transform = `perspective(1000px) rotateX(${curX.toFixed(2)}deg) rotateY(${curY.toFixed(2)}deg) translate3d(0, ${lift}px, 0)`;
+      if (active || Math.abs(curX) > 0.04 || Math.abs(curY) > 0.04) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        card.style.transform = "";
+        rafId = null;
+      }
+    }
+    card.addEventListener("pointermove", e => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+      card.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+      if (paused || document.documentElement.dataset.lgMotion === "off") return;
+      active = true;
+      const maxDeg = card.classList.contains("full-span") ? 1.4 : 3.2;
+      targetY = (px - 0.5) * maxDeg * 2;
+      targetX = -(py - 0.5) * maxDeg * 2;
+      if (!rafId) rafId = requestAnimationFrame(loop);
+    });
+    card.addEventListener("pointerleave", () => {
+      active = false; targetX = 0; targetY = 0;
+      if (!rafId && !paused) rafId = requestAnimationFrame(loop);
+    });
+  });
+
+  const bgCanvas = document.getElementById("bg-field");
+  const bgCtx = bgCanvas.getContext("2d");
+  let bw = 0, bh = 0, ptrX = -999, ptrY = -999, tPhase = 0;
+  function resizeBg() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    bw = window.innerWidth; bh = window.innerHeight;
+    bgCanvas.width = Math.round(bw * dpr); bgCanvas.height = Math.round(bh * dpr);
+    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeBg();
+  window.addEventListener("resize", resizeBg);
+  window.addEventListener("pointermove", e => { ptrX = e.clientX; ptrY = e.clientY; }, { passive: true });
+
+  function drawBgField(t) {
+    bgCtx.clearRect(0, 0, bw, bh);
+    const step = 68;
+    bgCtx.lineWidth = 1.1;
+    for (let y = step * 0.5; y < bh; y += step) {
+      for (let x = step * 0.5; x < bw; x += step) {
+        const dx = ptrX - x, dy = ptrY - y;
+        const dist = Math.hypot(dx, dy);
+        const influence = dist < 240 ? (1 - dist / 240) : 0;
+        const waveA = Math.sin(x * 0.004 + t * 0.32) * 0.7 + Math.cos(y * 0.004 - t * 0.25) * 0.7;
+        const ang = influence > 0.01 ? waveA * (1 - influence * 0.7) + Math.atan2(dy, dx) * (influence * 0.7) : waveA;
+        const len = 8 + influence * 6.5;
+        bgCtx.strokeStyle = influence > 0.15
+          ? `rgba(234, 88, 12, ${(0.07 + influence * 0.20).toFixed(3)})`
+          : "rgba(15, 23, 42, 0.05)";
+        bgCtx.beginPath();
+        bgCtx.moveTo(x - Math.cos(ang) * len * 0.5, y - Math.sin(ang) * len * 0.5);
+        bgCtx.lineTo(x + Math.cos(ang) * len * 0.5, y + Math.sin(ang) * len * 0.5);
+        bgCtx.stroke();
+      }
+    }
+  }
+
+  function frame() {
+    if (!paused) {
+      tPhase += 0.016;
+      drawBgField(tPhase);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  renderSchema();
+  drawBgField(0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Never commit unencrypted scans, audit dumps, or local vault builders to public GitHub!
+_raw_*.json
+*audit*.json
+papers/build_vault.py
+*.key
+*.pem
+.env
+.DS_Store
+Thumbs.db

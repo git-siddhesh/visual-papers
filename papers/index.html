@@ -1,0 +1,4758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research Paper Library &amp; Venn Cluster Explorer — Visual Papers</title>
+<meta name="description" content="Encrypted interactive research paper library with overlapping Venn cluster constellation, keyword bubble cloud, fuzzy search, and hierarchical folder explorer.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../assets/liquid-glass.css">
+<script src="../assets/liquid-glass.js" defer></script>
+<style>
+  :root {
+    --bg: #faf9f6;
+    --bg-warm: #f3efe6;
+    --glass: rgba(255, 255, 255, 0.74);
+    --glass-strong: rgba(255, 255, 255, 0.90);
+    --glass-soft: rgba(255, 255, 255, 0.56);
+    --glass-border: rgba(255, 255, 255, 0.94);
+    --hairline: rgba(15, 23, 42, 0.09);
+    --hairline-strong: rgba(15, 23, 42, 0.17);
+    --ink: #141b26;
+    --ink-body: #2d3a4b;
+    --ink-muted: #4b596b;
+    --accent-orange: #c2410c;
+    --accent-orange-bright: #ea580c;
+    --accent-blue: #0369a1;
+    --accent-emerald: #047857;
+    --accent-violet: #4f46e5;
+    --accent-amber: #b45309;
+    --accent-gold: #d97706;
+    --accent-rose: #be123c;
+    --accent-teal: #0d9488;
+    --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --ease-glass: cubic-bezier(0.22, 1, 0.36, 1);
+    --radius-xl: 28px;
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+    --shadow-glass: 0 20px 50px -20px rgba(15, 23, 42, 0.13), 0 4px 14px -4px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    --shadow-hover: 0 28px 66px -22px rgba(15, 23, 42, 0.20), 0 8px 22px -6px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink-body);
+    line-height: 1.6;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* Ambient Liquid-Glass Aurora Backdrop */
+  .aurora-stage {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(1200px 760px at 50% -10%, #f5efe2 0%, #faf9f6 64%);
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(76px);
+    opacity: 0.42;
+    will-change: transform;
+  }
+  .orb-1 {
+    width: 540px; height: 540px; top: -150px; left: -120px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.34), rgba(3, 105, 161, 0) 70%);
+    animation: driftA 24s var(--ease-glass) infinite alternate;
+  }
+  .orb-2 {
+    width: 600px; height: 600px; top: -130px; right: -160px;
+    background: radial-gradient(circle, rgba(251, 146, 60, 0.32), rgba(234, 88, 12, 0) 70%);
+    animation: driftB 28s var(--ease-glass) infinite alternate;
+  }
+  .orb-3 {
+    width: 500px; height: 500px; bottom: -160px; left: 30%;
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.24), rgba(4, 120, 87, 0) 70%);
+    animation: driftC 30s var(--ease-glass) infinite alternate;
+  }
+  body.motion-paused .orb,
+  body.motion-paused .lock-orb-ring,
+  body.motion-paused .wc-bubble { animation-play-state: paused !important; }
+  @keyframes driftA { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(70px, 50px, 0) scale(1.09); } }
+  @keyframes driftB { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-75px, 60px, 0) scale(1.07); } }
+  @keyframes driftC { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(55px, -60px, 0) scale(1.11); } }
+
+  a { color: var(--accent-blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font-family: var(--font-sans); }
+  :focus-visible { outline: 2px solid var(--accent-orange-bright); outline-offset: 2px; border-radius: 8px; }
+  [hidden] { display: none !important; }
+
+  /* =========================================================
+     1. PASSWORD LOCK SCREEN (ZERO DATA IN DOM BEFORE UNLOCK)
+     ========================================================= */
+  #lock-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 10020;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    transition: opacity 0.55s var(--ease-glass), transform 0.55s var(--ease-glass), filter 0.55s var(--ease-glass);
+  }
+  #lock-screen.dissolving {
+    opacity: 0;
+    transform: scale(1.035);
+    filter: blur(14px);
+    pointer-events: none;
+  }
+  .lock-card {
+    position: relative;
+    width: 100%;
+    max-width: 448px;
+    padding: 36px 32px 28px;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(155deg, rgba(255, 253, 249, 0.88), rgba(248, 244, 236, 0.78));
+    backdrop-filter: blur(26px) saturate(160%);
+    -webkit-backdrop-filter: blur(26px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 32px 80px -24px rgba(15, 23, 42, 0.22), 0 0 0 1px var(--hairline), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+    text-align: center;
+  }
+  .lock-card.shake {
+    animation: lockShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+  @keyframes lockShake {
+    10%, 90% { transform: translate3d(-3px, 0, 0); }
+    20%, 80% { transform: translate3d(5px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-7px, 0, 0); }
+    40%, 60% { transform: translate3d(7px, 0, 0); }
+  }
+  .lock-back-link {
+    position: absolute;
+    top: 16px;
+    left: 18px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid var(--hairline);
+    transition: all 0.2s var(--ease-glass);
+  }
+  .lock-back-link:hover { color: var(--ink); background: #fff; text-decoration: none; }
+
+  .lock-orb-wrap {
+    position: relative;
+    width: 82px;
+    height: 82px;
+    margin: 10px auto 20px;
+    display: grid;
+    place-items: center;
+  }
+  .lock-orb-ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(3, 105, 161, 0.35), rgba(234, 88, 12, 0.45), rgba(4, 120, 87, 0.32), rgba(79, 70, 229, 0.35), rgba(3, 105, 161, 0.35));
+    filter: blur(8px);
+    opacity: 0.72;
+    animation: spinSlow 14s linear infinite;
+  }
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+  .lock-orb {
+    position: relative;
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(243, 239, 230, 0.85));
+    border: 1px solid rgba(255, 255, 255, 0.98);
+    box-shadow: 0 12px 26px -10px rgba(15, 23, 42, 0.22), inset 0 2px 6px rgba(255, 255, 255, 1);
+    color: var(--ink);
+    transition: transform 0.35s var(--ease-glass), background 0.35s var(--ease-glass), color 0.35s var(--ease-glass);
+  }
+  .lock-card.unlocked .lock-orb {
+    background: linear-gradient(135deg, #047857, #0d9488);
+    color: #fff;
+    transform: scale(1.08);
+  }
+  .lock-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid var(--hairline);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-blue);
+    margin-bottom: 12px;
+  }
+  .lock-title {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 1.72rem;
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .lock-sub {
+    margin: 0 0 24px;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+  .lock-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pw-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .pw-input {
+    width: 100%;
+    padding: 13px 46px 13px 16px;
+    border-radius: 14px;
+    border: 1px solid var(--hairline-strong);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    letter-spacing: 0.16em;
+    text-align: center;
+    transition: all 0.22s var(--ease-glass);
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .pw-input::placeholder {
+    font-family: var(--font-sans);
+    letter-spacing: normal;
+    font-size: 0.92rem;
+    color: #7b8798;
+  }
+  .pw-input:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 4px rgba(3, 105, 161, 0.14);
+  }
+  .pw-toggle {
+    position: absolute;
+    right: 10px;
+    background: transparent;
+    border: none;
+    color: var(--ink-muted);
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+  }
+  .pw-toggle:hover { color: var(--ink); background: rgba(15, 23, 42, 0.06); }
+
+  .unlock-btn {
+    width: 100%;
+    padding: 13px 18px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #141b26 0%, #1e293b 55%, #0369a1 100%);
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.45);
+    transition: transform 0.2s var(--ease-glass), box-shadow 0.2s var(--ease-glass), opacity 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .unlock-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 34px -10px rgba(3, 105, 161, 0.48);
+  }
+  .unlock-btn:disabled { opacity: 0.65; cursor: progress; }
+
+  .lock-error {
+    min-height: 22px;
+    margin-top: 2px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--accent-rose);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .lock-footer {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--hairline);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    line-height: 1.5;
+  }
+  .lock-footer code {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.06);
+    color: var(--ink);
+  }
+
+  /* =========================================================
+     2. UNLOCKED APPLICATION SHELL & NAVIGATION
+     ========================================================= */
+  #app-shell {
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.5s var(--ease-glass), transform 0.5s var(--ease-glass);
+  }
+  #app-shell.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .nav {
+    position: sticky;
+    top: 12px;
+    z-index: 80;
+    max-width: 1240px;
+    margin: 12px auto 0;
+    padding: 0 18px;
+  }
+  .nav-glass {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(20px) saturate(155%);
+    -webkit-backdrop-filter: blur(20px) saturate(155%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.11), 0 0 0 1px var(--hairline);
+  }
+  .brand-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.03rem;
+    color: var(--ink);
+  }
+  .brand:hover { text-decoration: none; }
+  .brand-orb {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-orange-bright));
+    box-shadow: 0 0 0 4px rgba(3, 105, 161, 0.12);
+  }
+  .brand-pill {
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(3, 105, 161, 0.09);
+    color: var(--accent-blue);
+    border: 1px solid rgba(3, 105, 161, 0.18);
+  }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .nav-link {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    padding: 6px 11px;
+    border-radius: 999px;
+    transition: all 0.2s var(--ease-glass);
+  }
+  .nav-link:hover { color: var(--ink); background: rgba(15, 23, 42, 0.05); text-decoration: none; }
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--ink);
+    border: 1px solid var(--hairline-strong);
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: all 0.2s var(--ease-glass);
+  }
+  .pill-btn:hover { transform: translateY(-1px); border-color: var(--accent-blue); color: var(--accent-blue); }
+  .pill-btn[aria-pressed="true"] { background: #fff1f2; color: var(--accent-rose); border-color: #fda4af; }
+  .pill-btn.lock-vault-btn {
+    background: rgba(20, 27, 38, 0.92);
+    color: #fff;
+    border-color: rgba(20, 27, 38, 0.95);
+  }
+  .pill-btn.lock-vault-btn:hover {
+    background: var(--accent-rose);
+    border-color: var(--accent-rose);
+    color: #fff;
+  }
+
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 20px 92px;
+  }
+
+  /* Compact Hero & Stats Bar */
+  .hero {
+    padding: 36px 0 22px;
+    text-align: center;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05), 0 0 0 1px var(--hairline);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--accent-emerald);
+  }
+  .pulse-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent-emerald);
+    box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.18);
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.95rem, 4.1vw, 3.05rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+    color: var(--ink);
+    max-width: 820px;
+    margin: 0 auto 12px;
+  }
+  .hero h1 .hl {
+    background: linear-gradient(115deg, #c2410c 0%, #ea580c 42%, #0369a1 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-lead {
+    max-width: 68ch;
+    margin: 0 auto 20px;
+    font-size: 0.99rem;
+    color: var(--ink-muted);
+  }
+  .stats-row {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
+    padding: 10px 20px;
+    border-radius: 18px;
+    background: var(--glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-glass);
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+  .stat-item strong { color: var(--ink); font-family: var(--font-mono); font-size: 0.95rem; }
+  .stat-div { width: 1px; height: 16px; background: var(--hairline-strong); }
+
+  /* Reusable Frosted Glass Panel */
+  .glass-panel {
+    background: var(--glass);
+    backdrop-filter: blur(20px) saturate(145%);
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-glass);
+  }
+
+  .section-block {
+    margin-top: 24px;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.32rem;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-sub {
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    margin: 2px 0 0;
+  }
+
+  /* Segmented Tab Control */
+  .seg-tabs {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(243, 239, 230, 0.85);
+    border: 1px solid var(--hairline);
+    gap: 4px;
+  }
+  .seg-tab {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.83rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.22s var(--ease-glass);
+  }
+  .seg-tab:hover { color: var(--ink); }
+  .seg-tab.active {
+    background: #ffffff;
+    color: var(--ink);
+    box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  }
+  .tab-count {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.07);
+    color: var(--ink-muted);
+  }
+  .seg-tab.active .tab-count {
+    background: rgba(3, 105, 161, 0.12);
+    color: var(--accent-blue);
+  }
+
+  /* =========================================================
+     3. RECENTLY READ & BOOKMARKED SHELF
+     ========================================================= */
+  .shelf-panel {
+    padding: 18px 20px 20px;
+  }
+  .shelf-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .shelf-arrow {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--hairline-strong);
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--ink);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 0.95rem;
+    transition: all 0.2s var(--ease-glass);
+  }
+  .shelf-arrow:hover { background: #fff; border-color: var(--accent-blue); color: var(--accent-blue); }
+
+  .shelf-track {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: 4px 2px 10px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(15, 23, 42, 0.18) transparent;
+  }
+  .shelf-track::-webkit-scrollbar { height: 6px; }
+  .shelf-track::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.16); border-radius: 999px; }
+
+  .shelf-card {
+    flex: 0 0 272px;
+    scroll-snap-align: start;
+    padding: 14px 15px;
+    border-radius: 16px;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.92), rgba(250, 248, 243, 0.78));
+    border: 1px solid rgba(255, 255, 255, 0.96);
+    box-shadow: 0 8px 24px -14px rgba(15, 23, 42, 0.16), 0 0 0 1px var(--hairline);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: transform 0.24s var(--ease-glass), box-shadow 0.24s var(--ease-glass), border-color 0.24s;
+    text-align: left;
+  }
+  .shelf-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+    border-color: rgba(3, 105, 161, 0.28);
+  }
+  .shelf-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .shelf-meta-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .gold-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.95), rgba(253, 230, 138, 0.75));
+    color: #92400e;
+    border: 1px solid rgba(217, 119, 6, 0.32);
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 700;
+  }
+  .year-chip {
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.06);
+    color: var(--ink-muted);
+  }
+  .bm-mini-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    padding: 4px;
+    border-radius: 8px;
+    color: #94a3b8;
+    transition: transform 0.18s, color 0.18s;
+  }
+  .bm-mini-btn:hover { transform: scale(1.16); color: var(--accent-gold); }
+  .bm-mini-btn.active { color: var(--accent-gold); }
+
+  .shelf-card-title {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .shelf-card-authors {
+    font-size: 0.77rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .shelf-card-foot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--hairline);
+  }
+  .cluster-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .c-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.95);
+  }
+  .shelf-cluster-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .folder-tag {
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.055);
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+  .shelf-empty {
+    padding: 24px 16px;
+    text-align: center;
+    width: 100%;
+    color: var(--ink-muted);
+    font-size: 0.88rem;
+  }
+
+  /* =========================================================
+     4. INTERACTIVE VENN CONSTELLATION & WORD-CLOUD EXPLORER
+     ========================================================= */
+  .explorer-panel {
+    padding: 20px;
+  }
+  .focus-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .focus-label {
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    margin-right: 4px;
+  }
+  .cluster-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+    background: rgba(255, 255, 255, 0.84);
+    color: var(--ink-body);
+    font-size: 0.79rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s var(--ease-glass);
+  }
+  .cluster-pill:hover { transform: translateY(-1px); background: #fff; color: var(--ink); }
+  .cluster-pill.active {
+    background: var(--pill-bg, var(--ink));
+    color: #ffffff;
+    border-color: var(--pill-bg, var(--ink));
+    box-shadow: 0 8px 18px -8px var(--pill-bg, rgba(20, 27, 38, 0.55));
+  }
+  .cluster-pill .cp-count {
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    opacity: 0.82;
+  }
+
+  .intersection-ribbon {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(243, 239, 230, 0.72));
+    border: 1px solid var(--hairline);
+    font-size: 0.8rem;
+  }
+  .inter-title {
+    font-weight: 700;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 4px;
+  }
+  .inter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--hairline-strong);
+    color: var(--ink-body);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .inter-chip:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+  .inter-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .canvas-stage {
+    position: relative;
+    width: 100%;
+    height: 610px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.94) 0%, rgba(246, 242, 234, 0.88) 100%);
+    border: 1px solid var(--hairline-strong);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 8px 26px -14px rgba(15, 23, 42, 0.12);
+    touch-action: none;
+    user-select: none;
+  }
+  #venn-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+  #venn-canvas.dragging { cursor: grabbing; }
+  #venn-canvas.pointer { cursor: pointer; }
+
+  .canvas-toolbar {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.18), 0 0 0 1px var(--hairline);
+  }
+  .tool-btn {
+    border: 1px solid var(--hairline);
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--ink);
+    height: 32px;
+    min-width: 32px;
+    padding: 0 9px;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s;
+  }
+  .tool-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .zoom-readout {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    padding: 0 4px;
+    min-width: 44px;
+    text-align: center;
+  }
+
+  .canvas-legend {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 7px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 8px 22px -10px rgba(15, 23, 42, 0.14), 0 0 0 1px var(--hairline);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+  .leg-gold {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: #fef3c7; border: 2px solid #d97706;
+  }
+  .leg-multi {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: linear-gradient(135deg, #0369a1 50%, #ea580c 50%);
+    border: 1.5px solid #fff;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25);
+  }
+
+  /* Hover Glass Tooltip on Venn Canvas */
+  .venn-tooltip {
+    position: absolute;
+    z-index: 25;
+    pointer-events: none;
+    max-width: 310px;
+    padding: 13px 15px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.98);
+    box-shadow: 0 22px 46px -14px rgba(15, 23, 42, 0.26), 0 0 0 1px rgba(15, 23, 42, 0.1);
+    transition: opacity 0.14s ease;
+  }
+  .vt-title {
+    margin: 0 0 6px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.32;
+    color: var(--ink);
+  }
+  .vt-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 7px;
+    font-size: 0.74rem;
+  }
+  .vt-clusters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 7px;
+  }
+  .vt-c-tag {
+    font-size: 0.69rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    color: #fff;
+  }
+  .vt-kws {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .vt-kw {
+    font-size: 0.69rem;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.06);
+    color: var(--ink-body);
+  }
+
+  /* Mode B: Interactive Keyword Bubble Word-Cloud */
+  #wordcloud-stage {
+    min-height: 520px;
+    padding: 24px 20px;
+    border-radius: 18px;
+    background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.95) 0%, rgba(246, 242, 234, 0.86) 100%);
+    border: 1px solid var(--hairline-strong);
+    box-shadow: inset 0 1px 0 #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .wc-header-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.83rem;
+    color: var(--ink-muted);
+  }
+  .wc-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    align-content: center;
+    gap: 10px 11px;
+    flex: 1;
+    padding: 12px 6px;
+  }
+  .wc-bubble {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    border: 1px solid var(--wc-border, rgba(15, 23, 42, 0.14));
+    background: var(--wc-bg, rgba(255, 255, 255, 0.86));
+    color: var(--wc-fg, var(--ink));
+    padding: var(--wc-pad, 7px 14px);
+    font-size: var(--wc-size, 0.9rem);
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transition: transform 0.22s var(--ease-glass), box-shadow 0.22s var(--ease-glass), background 0.2s;
+    animation: floatBubble var(--wc-dur, 7s) ease-in-out var(--wc-delay, 0s) infinite alternate;
+  }
+  @keyframes floatBubble {
+    from { transform: translateY(0px); }
+    to { transform: translateY(-4px); }
+  }
+  .wc-bubble:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.28);
+    z-index: 2;
+  }
+  .wc-bubble.active {
+    background: var(--ink) !important;
+    color: #ffffff !important;
+    border-color: var(--ink) !important;
+    box-shadow: 0 12px 26px -8px rgba(20, 27, 38, 0.5);
+  }
+  .wc-count {
+    font-family: var(--font-mono);
+    font-size: 0.72em;
+    opacity: 0.78;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.65);
+    color: inherit;
+  }
+  .wc-bubble.active .wc-count {
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  /* =========================================================
+     5. FUZZY SEARCH BAR & RICH FACETED FILTERS
+     ========================================================= */
+  .filter-panel {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .search-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .fuzzy-wrap {
+    position: relative;
+    flex: 1 1 320px;
+  }
+  .fuzzy-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-muted);
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+  }
+  .fuzzy-input {
+    width: 100%;
+    padding: 12px 92px 12px 42px;
+    border-radius: 14px;
+    border: 1px solid var(--hairline-strong);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--ink);
+    font-size: 0.94rem;
+    transition: all 0.2s var(--ease-glass);
+  }
+  .fuzzy-input:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 4px rgba(3, 105, 161, 0.13);
+  }
+  .search-clear-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--ink);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .search-clear-btn:hover { background: var(--ink); color: #fff; }
+  .kbd-hint {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    background: rgba(15, 23, 42, 0.06);
+    border: 1px solid var(--hairline);
+    padding: 2px 7px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+
+  .facets-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .facet-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .facet-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .facet-select {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 11px;
+    border: 1px solid var(--hairline-strong);
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .facet-select:focus { outline: none; border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.12); }
+
+  .chips-and-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 2px;
+  }
+  .toggle-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .t-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-strong);
+    background: rgba(255, 255, 255, 0.86);
+    color: var(--ink-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s var(--ease-glass);
+  }
+  .t-chip:hover { border-color: var(--ink); color: var(--ink); transform: translateY(-1px); }
+  .t-chip.active {
+    background: var(--ink);
+    color: #ffffff;
+    border-color: var(--ink);
+    box-shadow: 0 6px 16px -6px rgba(20, 27, 38, 0.42);
+  }
+  .t-chip.gold-active.active {
+    background: linear-gradient(135deg, #b45309, #d97706);
+    border-color: #b45309;
+  }
+
+  .result-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .result-count {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .fuzzy-indicator {
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(79, 70, 229, 0.1);
+    color: var(--accent-violet);
+    border: 1px solid rgba(79, 70, 229, 0.24);
+  }
+  .reset-btn {
+    border: 1px solid rgba(190, 18, 60, 0.28);
+    background: rgba(255, 241, 242, 0.9);
+    color: var(--accent-rose);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.79rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .reset-btn:hover { background: var(--accent-rose); color: #fff; }
+
+  .active-filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .af-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(3, 105, 161, 0.1);
+    color: var(--accent-blue);
+    border: 1px solid rgba(3, 105, 161, 0.24);
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+  .af-pill button {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0 2px;
+    font-size: 0.88rem;
+    line-height: 1;
+  }
+
+  /* =========================================================
+     6. COLLAPSIBLE HIERARCHICAL FOLDER-TREE INDEX
+     ========================================================= */
+  .tree-panel {
+    padding: 20px;
+  }
+  .tree-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tree-root {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tree-cat {
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid var(--hairline);
+    box-shadow: 0 4px 14px -8px rgba(15, 23, 42, 0.08);
+    overflow: hidden;
+  }
+  .tree-cat-head {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.18s;
+  }
+  .tree-cat-head:hover { background: rgba(15, 23, 42, 0.03); }
+  .tree-cat-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .tree-chevron {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.055);
+    color: var(--ink-muted);
+    display: grid;
+    place-items: center;
+    font-size: 0.72rem;
+    transition: transform 0.24s var(--ease-glass), background 0.2s;
+    flex-shrink: 0;
+  }
+  .tree-cat.open > .tree-cat-head .tree-chevron,
+  .tree-sub.open > .tree-sub-head .tree-chevron {
+    transform: rotate(90deg);
+    background: rgba(3, 105, 161, 0.12);
+    color: var(--accent-blue);
+  }
+  .tree-cat-name {
+    font-family: var(--font-display);
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .tree-count-pill {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.065);
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  /* Smooth animated collapse via CSS grid rows */
+  .tree-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.28s var(--ease-glass);
+  }
+  .tree-cat.open > .tree-collapse,
+  .tree-sub.open > .tree-collapse {
+    grid-template-rows: 1fr;
+  }
+  .tree-collapse-inner {
+    overflow: hidden;
+  }
+
+  .tree-sub-list {
+    padding: 2px 14px 14px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+  }
+  .tree-sub {
+    position: relative;
+    border-left: 2px solid rgba(15, 23, 42, 0.1);
+    padding-left: 14px;
+  }
+  .tree-sub-head {
+    width: 100%;
+    border: none;
+    background: rgba(243, 239, 230, 0.56);
+    padding: 8px 12px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.18s;
+  }
+  .tree-sub-head:hover { background: rgba(243, 239, 230, 0.92); }
+  .tree-sub-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .tree-sub-name {
+    font-size: 0.89rem;
+    font-weight: 700;
+    color: var(--ink-body);
+  }
+
+  .tree-papers {
+    padding: 8px 0 4px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .paper-row {
+    position: relative;
+    width: 100%;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.72);
+    border-radius: 11px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s var(--ease-glass);
+  }
+  .paper-row::before {
+    content: "";
+    position: absolute;
+    left: -16px;
+    top: 50%;
+    width: 14px;
+    height: 1.5px;
+    background: rgba(15, 23, 42, 0.14);
+  }
+  .paper-row:hover {
+    background: #ffffff;
+    border-color: rgba(3, 105, 161, 0.28);
+    box-shadow: 0 6px 18px -10px rgba(15, 23, 42, 0.18);
+    transform: translateX(2px);
+  }
+  .paper-row-main {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+    flex-wrap: wrap;
+  }
+  .pr-star {
+    color: var(--accent-gold);
+    font-size: 0.86rem;
+    flex-shrink: 0;
+  }
+  .pr-title {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+  .pr-title mark {
+    background: rgba(254, 240, 138, 0.85);
+    color: var(--ink);
+    padding: 0 2px;
+    border-radius: 3px;
+  }
+  .paper-row-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+  .mini-pill {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.06);
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+  .mini-pill.arxiv {
+    background: rgba(3, 105, 161, 0.09);
+    color: var(--accent-blue);
+  }
+  .mini-pill.ver {
+    background: rgba(79, 70, 229, 0.1);
+    color: var(--accent-violet);
+  }
+  .c-badge-sm {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  .tree-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--ink-muted);
+  }
+
+  /* =========================================================
+     7. PAPER INSPECTOR SLIDE-OVER DRAWER
+     ========================================================= */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10005;
+    background: rgba(15, 23, 42, 0.28);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s var(--ease-glass);
+  }
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .inspector-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10010;
+    width: min(540px, 100vw);
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(165deg, rgba(255, 254, 250, 0.96), rgba(246, 242, 234, 0.94));
+    backdrop-filter: blur(28px) saturate(165%);
+    -webkit-backdrop-filter: blur(28px) saturate(165%);
+    border-left: 1px solid var(--glass-border);
+    box-shadow: -20px 0 60px -20px rgba(15, 23, 42, 0.26);
+    transform: translateX(102%);
+    transition: transform 0.34s var(--ease-glass);
+  }
+  .inspector-drawer.open {
+    transform: translateX(0);
+  }
+  .drawer-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .drawer-crumb {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--accent-blue);
+    line-height: 1.35;
+  }
+  .drawer-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .drawer-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--hairline-strong);
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--ink);
+    font-size: 1.15rem;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .drawer-close:hover { background: var(--ink); color: #fff; }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 22px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .ins-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.42rem;
+    line-height: 1.24;
+    color: var(--ink);
+  }
+  .ins-short {
+    margin: -10px 0 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  .ins-authors {
+    font-size: 0.88rem;
+    color: var(--ink-body);
+    line-height: 1.5;
+  }
+  .ins-meta-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .ins-stat-pill {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid var(--hairline);
+    color: var(--ink-body);
+  }
+  .ins-highlight-banner {
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(254, 243, 199, 0.9), rgba(253, 230, 138, 0.56));
+    border: 1px solid rgba(217, 119, 6, 0.34);
+    color: #78350f;
+    font-size: 0.86rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ins-callout {
+    padding: 11px 14px;
+    border-radius: 13px;
+    background: rgba(79, 70, 229, 0.07);
+    border: 1px solid rgba(79, 70, 229, 0.22);
+    color: #312e81;
+    font-size: 0.83rem;
+    line-height: 1.5;
+  }
+  .ins-callout.dup {
+    background: rgba(15, 23, 42, 0.045);
+    border-color: var(--hairline);
+    color: var(--ink-body);
+  }
+  .ins-section-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--ink-muted);
+    margin: 0 0 8px;
+  }
+  .ins-summary {
+    padding: 14px 15px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid var(--hairline);
+    font-size: 0.91rem;
+    line-height: 1.65;
+    color: var(--ink-body);
+  }
+  .ins-clusters, .ins-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .ins-cluster-btn {
+    border: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 14px -8px rgba(15, 23, 42, 0.45);
+    transition: transform 0.18s;
+  }
+  .ins-cluster-btn:hover { transform: translateY(-1px) scale(1.03); }
+
+  .ins-kw-btn {
+    border: 1px solid var(--hairline-strong);
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--ink-body);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.77rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .ins-kw-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .ins-path-box {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    background: rgba(15, 23, 42, 0.045);
+    border: 1px solid var(--hairline);
+    padding: 9px 11px;
+    border-radius: 10px;
+    word-break: break-all;
+  }
+
+  .drawer-foot {
+    padding: 14px 20px;
+    border-top: 1px solid var(--hairline);
+    background: rgba(255, 255, 255, 0.78);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .action-btn {
+    flex: 1 1 130px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 13px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none !important;
+    border: 1px solid var(--hairline-strong);
+    background: #ffffff;
+    color: var(--ink);
+    transition: all 0.2s var(--ease-glass);
+  }
+  .action-btn:hover { transform: translateY(-1px); border-color: var(--accent-blue); color: var(--accent-blue); }
+  .action-btn.primary {
+    background: var(--ink);
+    color: #ffffff;
+    border-color: var(--ink);
+  }
+  .action-btn.primary:hover { background: var(--accent-blue); border-color: var(--accent-blue); color: #fff; }
+  .action-btn.accent {
+    background: linear-gradient(135deg, #c2410c, #ea580c);
+    color: #ffffff;
+    border-color: transparent;
+  }
+  .action-btn.accent:hover { filter: brightness(1.06); color: #fff; }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 10030;
+    transform: translate(-50%, 16px);
+    opacity: 0;
+    pointer-events: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(20, 27, 38, 0.94);
+    color: #fff;
+    font-size: 0.83rem;
+    font-weight: 600;
+    box-shadow: 0 14px 36px -10px rgba(15, 23, 42, 0.45);
+    transition: opacity 0.24s, transform 0.24s var(--ease-glass);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Footer */
+  .lib-footer {
+    margin-top: 38px;
+    padding: 18px 20px;
+    text-align: center;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  /* =========================================================
+     RESPONSIVE BREAKPOINTS (0px HORIZONTAL OVERFLOW)
+     ========================================================= */
+  @media (max-width: 960px) {
+    .facets-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .canvas-stage { height: 520px; }
+  }
+  @media (max-width: 680px) {
+    .nav { padding: 0 10px; }
+    .nav-glass { border-radius: 20px; padding: 10px 12px; }
+    .wrap { padding: 0 12px 72px; }
+    .hero { padding: 24px 0 16px; }
+    .stat-div { display: none; }
+    .shelf-panel, .explorer-panel, .filter-panel, .tree-panel { padding: 14px; }
+    .facets-row { grid-template-columns: 1fr; }
+    .canvas-stage { height: 430px; }
+    .canvas-legend { display: none; }
+    .tree-sub-list { padding-left: 12px; padding-right: 10px; }
+    .tree-papers { padding-left: 10px; }
+    .paper-row { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .paper-row-badges { justify-content: flex-start; }
+    .lock-card { padding: 30px 20px 22px; }
+  }
+</style>
+</head>
+<body>
+  <div class="aurora-stage" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- =========================================================
+       LOCK SCREEN (ONLY VIEW RENDERED BEFORE AUTHENTICATION)
+       ========================================================= -->
+  <main id="lock-screen" role="main" aria-label="Encrypted Research Vault Lock Screen">
+    <section class="lock-card glass-sheen" id="lock-card">
+      <a class="lock-back-link" href="../index.html">← Visual Papers</a>
+
+      <div class="lock-orb-wrap" aria-hidden="true">
+        <div class="lock-orb-ring"></div>
+        <div class="lock-orb" id="lock-orb">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+            <path d="M8 11V7.5a4 4 0 0 1 8 0V11"></path>
+            <circle cx="12" cy="16" r="1.2" fill="currentColor"></circle>
+          </svg>
+        </div>
+      </div>
+
+      <div class="lock-eyebrow">Private Research Corpus</div>
+      <h1 class="lock-title">Research Paper Library</h1>
+      <p class="lock-sub">Enter your vault passcode to decrypt the paper catalog, Venn cluster constellation, and annotation index locally in your browser.</p>
+
+      <form class="lock-form" id="lock-form" autocomplete="off">
+        <div class="pw-field">
+          <input
+            type="password"
+            id="vault-password"
+            class="pw-input"
+            placeholder="Enter vault password"
+            aria-label="Vault password"
+            autocomplete="off"
+            spellcheck="false"
+            required
+            autofocus
+          >
+          <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password" title="Show or hide password">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <button type="submit" class="unlock-btn" id="unlock-btn">
+          <span id="unlock-btn-label">Unlock Library</span>
+          <span aria-hidden="true">→</span>
+        </button>
+
+        <div class="lock-error" id="lock-error" role="alert" aria-live="polite"></div>
+      </form>
+
+      <p class="lock-footer">
+        AES-256-GCM encrypted client-side vault &bull; decrypted locally in browser RAM only.
+      </p>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       UNLOCKED APPLICATION SHELL (POPULATED ONLY AFTER DECRYPT)
+       ========================================================= -->
+  <div id="app-shell" hidden>
+    <nav class="nav" aria-label="Library navigation">
+      <div class="nav-glass">
+        <div class="brand-group">
+          <a class="brand" href="../index.html">
+            <span class="brand-orb" aria-hidden="true"></span>
+            <span>Visual Papers</span>
+          </a>
+          <span class="brand-pill">Research Library</span>
+        </div>
+
+        <div class="nav-actions">
+          <a class="nav-link" href="#shelf-section">Shelf</a>
+          <a class="nav-link" href="#explorer-section">Venn &amp; Cloud</a>
+          <a class="nav-link" href="#filter-section">Search</a>
+          <a class="nav-link" href="#tree-section">Folder Tree</a>
+          <button type="button" class="pill-btn" id="motion-toggle" aria-pressed="false" title="Pause or resume ambient animations">
+            <span aria-hidden="true">✦</span>
+            <span id="motion-label">Pause Motion</span>
+          </button>
+          <button type="button" class="pill-btn lock-vault-btn" id="lock-vault-btn" title="Lock vault and clear session key">
+            <span aria-hidden="true">🔒</span>
+            <span>Lock Vault</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="wrap">
+      <!-- Compact Hero & Stats -->
+      <header class="hero">
+        <div class="eyebrow">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Vault Unlocked · Local Web Crypto AES-256-GCM</span>
+        </div>
+        <h1>Research Paper Library &amp; <span class="hl">Venn Cluster Explorer</span></h1>
+        <p class="hero-lead">
+          Navigate overlapping research clusters, fuzzy-search across keywords and highlights, and browse the complete hierarchical paper archive.
+        </p>
+        <div class="stats-row" id="stats-row" aria-label="Library statistics"></div>
+      </header>
+
+      <!-- 2. Recently Read & Bookmarked Shelf -->
+      <section class="section-block glass-panel shelf-panel" id="shelf-section" aria-label="Bookmarked and Recently Read Shelf">
+        <div class="section-head">
+          <div class="seg-tabs" role="tablist" aria-label="Shelf mode">
+            <button type="button" class="seg-tab active" id="tab-bookmarked" role="tab" aria-selected="true">
+              <span>★ Bookmarked Papers</span>
+              <span class="tab-count" id="count-bookmarked">0</span>
+            </button>
+            <button type="button" class="seg-tab" id="tab-recent" role="tab" aria-selected="false">
+              <span>🕒 Recently Read</span>
+              <span class="tab-count" id="count-recent">0</span>
+            </button>
+          </div>
+          <div class="shelf-controls">
+            <button type="button" class="shelf-arrow" id="shelf-prev" aria-label="Scroll shelf left">‹</button>
+            <button type="button" class="shelf-arrow" id="shelf-next" aria-label="Scroll shelf right">›</button>
+          </div>
+        </div>
+        <div class="shelf-track" id="shelf-grid"></div>
+      </section>
+
+      <!-- 3. Heavy Interactive Venn Diagram & Keyword Word-Cloud -->
+      <section class="section-block glass-panel explorer-panel" id="explorer-section" aria-label="Interactive Cluster and Keyword Explorer">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" id="explorer-heading">Overlapping Venn Cluster Constellation</h2>
+            <p class="section-sub" id="explorer-sub">Adjacent multi-cluster papers float in their Venn overlap; distant cross-domain papers bridge their clusters via hover energy threads. Click any paper to inspect.</p>
+          </div>
+          <div class="seg-tabs" role="tablist" aria-label="Visualization mode">
+            <button type="button" class="seg-tab active" id="mode-venn-btn" role="tab" aria-selected="true">◎ Venn Constellation</button>
+            <button type="button" class="seg-tab" id="mode-cloud-btn" role="tab" aria-selected="false">☁ Keyword Cloud</button>
+          </div>
+        </div>
+
+        <!-- Focus Cluster Pill Bar -->
+        <div class="focus-bar" id="focus-bar" aria-label="Focus cluster selector"></div>
+
+        <!-- Dynamic Intersection Breakdown Ribbon -->
+        <div class="intersection-ribbon" id="intersection-ribbon" hidden></div>
+
+        <!-- Mode A: Interactive Venn Canvas -->
+        <div class="canvas-stage" id="venn-stage">
+          <canvas id="venn-canvas" aria-label="Interactive multi-cluster Venn diagram of research papers"></canvas>
+
+          <div class="canvas-legend" aria-hidden="true">
+            <span class="legend-item"><span class="leg-gold"></span> Highlighted (★)</span>
+            <span class="legend-item"><span class="leg-multi"></span> Multi-Cluster Overlap</span>
+            <span class="legend-item">Scroll to zoom · Drag to pan · Click node to inspect</span>
+          </div>
+
+          <div class="canvas-toolbar" aria-label="Canvas zoom controls">
+            <button type="button" class="tool-btn" id="zoom-out-btn" title="Zoom out" aria-label="Zoom out">−</button>
+            <span class="zoom-readout" id="zoom-readout">100%</span>
+            <button type="button" class="tool-btn" id="zoom-in-btn" title="Zoom in" aria-label="Zoom in">+</button>
+            <button type="button" class="tool-btn" id="zoom-reset-btn" title="Reset view">Reset View</button>
+          </div>
+
+          <div class="venn-tooltip" id="venn-tooltip" hidden></div>
+        </div>
+
+        <!-- Mode B: Interactive Keyword Bubble Word-Cloud -->
+        <div id="wordcloud-stage" hidden>
+          <div class="wc-header-note">
+            <span id="wc-summary-text">Top keywords sized by paper frequency and tinted by dominant research cluster.</span>
+            <span>Click any keyword bubble to filter the entire library &amp; folder tree.</span>
+          </div>
+          <div class="wc-cloud" id="wordcloud" role="list" aria-label="Keyword bubble cloud"></div>
+        </div>
+      </section>
+
+      <!-- 4. Fuzzy Search & Rich Faceted Filter Bar -->
+      <section class="section-block glass-panel filter-panel" id="filter-section" aria-label="Fuzzy Search and Faceted Filters">
+        <div class="search-row">
+          <div class="fuzzy-wrap">
+            <span class="fuzzy-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7.5"></circle>
+                <path d="m20 20-3.8-3.8"></path>
+              </svg>
+            </span>
+            <input
+              type="search"
+              id="fuzzy-search"
+              class="fuzzy-input"
+              placeholder="Fuzzy search title, authors, 10–20 keywords, arXiv ID, typos (e.g. deepskeek, ligthning, chinchila)..."
+              aria-label="Fuzzy search research papers"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <span class="kbd-hint" id="search-kbd-hint">/</span>
+            <button type="button" class="search-clear-btn" id="search-clear-btn" hidden>Clear ×</button>
+          </div>
+        </div>
+
+        <div class="facets-row">
+          <label class="facet-field">
+            <span class="facet-label">Category</span>
+            <select class="facet-select" id="filter-category">
+              <option value="all">All Categories</option>
+            </select>
+          </label>
+
+          <label class="facet-field">
+            <span class="facet-label">Sub-Category</span>
+            <select class="facet-select" id="filter-subcategory">
+              <option value="all">All Sub-Categories</option>
+            </select>
+          </label>
+
+          <label class="facet-field">
+            <span class="facet-label">Source Folder</span>
+            <select class="facet-select" id="filter-source">
+              <option value="all">All Sources</option>
+            </select>
+          </label>
+
+          <label class="facet-field">
+            <span class="facet-label">Sort By</span>
+            <select class="facet-select" id="filter-sort">
+              <option value="highlights">Most Highlighted</option>
+              <option value="recent">Recently Read</option>
+              <option value="year">Newest Year</option>
+              <option value="title">A–Z Title</option>
+              <option value="relevance">Best Search Match</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="chips-and-meta">
+          <div class="toggle-chips" role="group" aria-label="Quick filter toggles">
+            <button type="button" class="t-chip gold-active" id="chip-highlighted" aria-pressed="false">★ Highlighted Only</button>
+            <button type="button" class="t-chip" id="chip-bookmarked" aria-pressed="false">🔖 Bookmarked</button>
+            <button type="button" class="t-chip" id="chip-versions" aria-pressed="false">⇄ Dedup / Version Notes</button>
+            <button type="button" class="t-chip" id="chip-papers-only" aria-pressed="false">📄 Papers Only</button>
+          </div>
+
+          <div class="result-meta">
+            <span class="fuzzy-indicator" id="fuzzy-indicator" hidden>Fuzzy match active</span>
+            <span class="result-count" id="result-count">Showing 0 of 0 papers</span>
+            <button type="button" class="reset-btn" id="reset-filters-btn" hidden>Reset Filters</button>
+          </div>
+        </div>
+
+        <div class="active-filter-pills" id="active-filter-pills" hidden></div>
+      </section>
+
+      <!-- 5. Collapsible Hierarchical Folder-Tree Index -->
+      <section class="section-block glass-panel tree-panel" id="tree-section" aria-label="Hierarchical Paper Folder Tree">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Hierarchical Folder Index</h2>
+            <p class="section-sub" id="tree-sub">Organized by Category → Sub-Category. Click any paper to open the Inspector Drawer.</p>
+          </div>
+          <div class="tree-actions">
+            <button type="button" class="pill-btn" id="expand-all-btn">Expand All</button>
+            <button type="button" class="pill-btn" id="collapse-all-btn">Collapse All</button>
+          </div>
+        </div>
+        <div class="tree-root" id="tree-container"></div>
+      </section>
+
+      <footer class="lib-footer">
+        Private encrypted paper archive · Client-side AES-256-GCM decryption · Session unlocks live only in <code>sessionStorage</code>.
+      </footer>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       6. PAPER INSPECTOR SLIDE-OVER DRAWER
+       ========================================================= -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="inspector-drawer" id="inspector-drawer" role="dialog" aria-modal="true" aria-labelledby="inspector-title" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="drawer-crumb" id="inspector-crumb">Category → Sub-Category</div>
+      <div class="drawer-head-actions">
+        <button type="button" class="pill-btn" id="inspector-bookmark-btn">☆ Bookmark</button>
+        <button type="button" class="drawer-close" id="inspector-close-btn" aria-label="Close paper inspector">×</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="inspector-body"></div>
+    <div class="drawer-foot" id="inspector-foot"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     CONSTANTS & CANONICAL CLUSTER GEOMETRY
+     ========================================================= */
+  const SESSION_KEY_STORAGE = 'vp_papers_aes_key_v1';
+  const BOOKMARKS_STORAGE = 'vp_papers_bookmarks_v1';
+  const RECENT_STORAGE = 'vp_papers_recent_v1';
+
+  const WORLD_W = 1240;
+  const WORLD_H = 740;
+
+  // Carefully engineered 8-cluster overlapping constellation so key pairs/triples genuinely overlap:
+  // DeepSeek overlaps Attention, MoE, RL & Reasoning; Attention overlaps Hybrid/RNN & MoE;
+  // Distillation overlaps Scaling/Opt, MoE & RAG/Multimodal.
+  const CLUSTER_LAYOUT = {
+    deepseek:       { x: 585, y: 290, r: 186, color: '#c2410c', labelAngle: -Math.PI * 0.44 },
+    attention:      { x: 395, y: 275, r: 188, color: '#0369a1', labelAngle: -Math.PI * 0.72 },
+    moe:            { x: 485, y: 445, r: 184, color: '#4f46e5', labelAngle:  Math.PI * 0.78 },
+    hybrid_rnn:     { x: 225, y: 355, r: 168, color: '#0d9488', labelAngle:  Math.PI * 0.96 },
+    reasoning_rl:   { x: 775, y: 255, r: 180, color: '#be123c', labelAngle: -Math.PI * 0.25 },
+    scaling_opt:    { x: 680, y: 435, r: 186, color: '#b45309', labelAngle:  Math.PI * 0.16 },
+    distill_eff:    { x: 610, y: 550, r: 182, color: '#047857', labelAngle:  Math.PI * 0.50 },
+    rag_multimodal: { x: 845, y: 445, r: 182, color: '#7c3aed', labelAngle:  Math.PI * 0.06 }
+  };
+
+  const FALLBACK_COLORS = ['#0369a1', '#c2410c', '#4f46e5', '#047857', '#be123c', '#b45309', '#0d9488', '#7c3aed'];
+
+  /* =========================================================
+     APPLICATION STATE
+     ========================================================= */
+  let ENCRYPTED_VAULT_CACHE = null;
+  let VAULT = null;
+  let PAPER_MAP = new Map();
+  let CLUSTER_MAP = new Map();
+  let SEARCH_INDEX = new Map();
+
+  const state = {
+    shelfTab: 'bookmarked',       // 'bookmarked' | 'recent'
+    vizMode: 'venn',              // 'venn' | 'cloud'
+    focusCluster: 'all',          // 'all' | clusterId
+    focusIntersection: null,      // null | { label, key, filterFn }
+    activeKeyword: null,          // null | string
+    query: '',
+    category: 'all',
+    subcategory: 'all',
+    source: 'all',
+    highlightedOnly: false,
+    bookmarkedOnly: false,
+    versionPairsOnly: false,
+    papersOnly: false,
+    sortBy: 'highlights',
+    sortBeforeSearch: null,
+    openCategories: new Set(),
+    openSubcategories: new Set(),
+    activePaperId: null,
+    filteredPapers: [],
+    matchMeta: new Map(),         // paperId -> { score, isFuzzy }
+    hasFuzzyHits: false
+  };
+
+  // Venn canvas simulation & camera state
+  const venn = {
+    circles: [],
+    circleMap: new Map(),
+    nodes: [],                    // layout for ALL papers (deterministic)
+    visibleSet: new Set(),
+    hoveredNode: null,
+    cam: { x: 0, y: 0, scale: 1 },
+    targetCam: { x: 0, y: 0, scale: 1 },
+    dragging: false,
+    dragMoved: false,
+    dragStart: { x: 0, y: 0, camX: 0, camY: 0 },
+    pinchDist: null,
+    dashOffset: 0,
+    rafId: null,
+    dpr: 1,
+    width: 900,
+    height: 610
+  };
+
+  /* =========================================================
+     DOM REFERENCES
+     ========================================================= */
+  const $ = (id) => document.getElementById(id);
+  const dom = {
+    lockScreen: $('lock-screen'),
+    lockCard: $('lock-card'),
+    lockForm: $('lock-form'),
+    pwInput: $('vault-password'),
+    pwToggle: $('pw-toggle'),
+    unlockBtn: $('unlock-btn'),
+    unlockBtnLabel: $('unlock-btn-label'),
+    lockError: $('lock-error'),
+    appShell: $('app-shell'),
+    motionToggle: $('motion-toggle'),
+    motionLabel: $('motion-label'),
+    lockVaultBtn: $('lock-vault-btn'),
+    statsRow: $('stats-row'),
+    tabBookmarked: $('tab-bookmarked'),
+    tabRecent: $('tab-recent'),
+    countBookmarked: $('count-bookmarked'),
+    countRecent: $('count-recent'),
+    shelfGrid: $('shelf-grid'),
+    shelfPrev: $('shelf-prev'),
+    shelfNext: $('shelf-next'),
+    explorerHeading: $('explorer-heading'),
+    explorerSub: $('explorer-sub'),
+    modeVennBtn: $('mode-venn-btn'),
+    modeCloudBtn: $('mode-cloud-btn'),
+    focusBar: $('focus-bar'),
+    intersectionRibbon: $('intersection-ribbon'),
+    vennStage: $('venn-stage'),
+    vennCanvas: $('venn-canvas'),
+    vennTooltip: $('venn-tooltip'),
+    zoomInBtn: $('zoom-in-btn'),
+    zoomOutBtn: $('zoom-out-btn'),
+    zoomResetBtn: $('zoom-reset-btn'),
+    zoomReadout: $('zoom-readout'),
+    wordcloudStage: $('wordcloud-stage'),
+    wordcloud: $('wordcloud'),
+    wcSummaryText: $('wc-summary-text'),
+    fuzzySearch: $('fuzzy-search'),
+    searchKbdHint: $('search-kbd-hint'),
+    searchClearBtn: $('search-clear-btn'),
+    filterCategory: $('filter-category'),
+    filterSubcategory: $('filter-subcategory'),
+    filterSource: $('filter-source'),
+    filterSort: $('filter-sort'),
+    chipHighlighted: $('chip-highlighted'),
+    chipBookmarked: $('chip-bookmarked'),
+    chipVersions: $('chip-versions'),
+    chipPapersOnly: $('chip-papers-only'),
+    fuzzyIndicator: $('fuzzy-indicator'),
+    resultCount: $('result-count'),
+    resetFiltersBtn: $('reset-filters-btn'),
+    activeFilterPills: $('active-filter-pills'),
+    treeSub: $('tree-sub'),
+    treeContainer: $('tree-container'),
+    expandAllBtn: $('expand-all-btn'),
+    collapseAllBtn: $('collapse-all-btn'),
+    drawerBackdrop: $('drawer-backdrop'),
+    inspectorDrawer: $('inspector-drawer'),
+    inspectorCrumb: $('inspector-crumb'),
+    inspectorBookmarkBtn: $('inspector-bookmark-btn'),
+    inspectorCloseBtn: $('inspector-close-btn'),
+    inspectorBody: $('inspector-body'),
+    inspectorFoot: $('inspector-foot'),
+    toast: $('toast')
+  };
+
+  /* =========================================================
+     UTILITIES
+     ========================================================= */
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeHttpUrl(url) {
+    if (!url || typeof url !== 'string') return null;
+    const trimmed = url.trim();
+    return /^https?:\/\//i.test(trimmed) ? trimmed : null;
+  }
+
+  function b64ToBytes(b64) {
+    let clean = String(b64).replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '');
+    while (clean.length % 4 !== 0) clean += '=';
+    const bin = atob(clean);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function bytesToB64(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function hashString(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h;
+  }
+
+  function hexToRgba(hex, alpha) {
+    const clean = String(hex || '#0369a1').replace('#', '');
+    const full = clean.length === 3
+      ? clean.split('').map((c) => c + c).join('')
+      : clean.padEnd(6, '0').slice(0, 6);
+    const num = parseInt(full, 16);
+    const r = (num >> 16) & 255;
+    const g = (num >> 8) & 255;
+    const b = num & 255;
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    dom.toast.textContent = msg;
+    dom.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => dom.toast.classList.remove('show'), 2200);
+  }
+
+  function normalizeText(str) {
+    return String(str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9.\-/\s]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function tokenize(str) {
+    const norm = normalizeText(str);
+    return norm ? norm.split(/[\s/\-_]+/).filter(Boolean) : [];
+  }
+
+  function parseMtime(val) {
+    if (!val) return 0;
+    if (typeof val === 'number') return val > 1e12 ? val : val * 1000;
+    const t = Date.parse(String(val));
+    return Number.isNaN(t) ? 0 : t;
+  }
+
+  /* =========================================================
+     LOCAL STORAGE: BOOKMARKS & RECENTLY READ
+     ========================================================= */
+  function loadBookmarkOverrides() {
+    try {
+      const raw = localStorage.getItem(BOOKMARKS_STORAGE);
+      if (!raw) return { added: [], removed: [] };
+      const parsed = JSON.parse(raw);
+      return {
+        added: Array.isArray(parsed.added) ? parsed.added : [],
+        removed: Array.isArray(parsed.removed) ? parsed.removed : []
+      };
+    } catch {
+      return { added: [], removed: [] };
+    }
+  }
+
+  function saveBookmarkOverrides(ov) {
+    try { localStorage.setItem(BOOKMARKS_STORAGE, JSON.stringify(ov)); } catch {}
+  }
+
+  function isBookmarked(paper) {
+    const ov = loadBookmarkOverrides();
+    if (ov.added.includes(paper.id)) return true;
+    if (ov.removed.includes(paper.id)) return false;
+    return Boolean(paper.is_bookmarked_default);
+  }
+
+  function toggleBookmark(paperId) {
+    const paper = PAPER_MAP.get(paperId);
+    if (!paper) return false;
+    const ov = loadBookmarkOverrides();
+    const currently = isBookmarked(paper);
+    ov.added = ov.added.filter((id) => id !== paperId);
+    ov.removed = ov.removed.filter((id) => id !== paperId);
+    if (currently) {
+      if (paper.is_bookmarked_default) ov.removed.push(paperId);
+    } else {
+      if (!paper.is_bookmarked_default) ov.added.push(paperId);
+    }
+    saveBookmarkOverrides(ov);
+    showToast(currently ? 'Removed from Bookmarks' : 'Added to Bookmarks ★');
+    return !currently;
+  }
+
+  function loadRecentClicks() {
+    try {
+      const raw = localStorage.getItem(RECENT_STORAGE);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function recordRecentClick(paperId) {
+    const list = loadRecentClicks().filter((item) => item && item.id !== paperId);
+    list.unshift({ id: paperId, ts: Date.now() });
+    try { localStorage.setItem(RECENT_STORAGE, JSON.stringify(list.slice(0, 30))); } catch {}
+  }
+
+  function getBookmarkedPapers() {
+    if (!VAULT) return [];
+    return VAULT.papers
+      .filter((p) => isBookmarked(p))
+      .sort((a, b) => (b.highlight_count || 0) - (a.highlight_count || 0) || parseMtime(b.mtime) - parseMtime(a.mtime));
+  }
+
+  function getRecentlyReadPapers() {
+    if (!VAULT) return [];
+    const clicks = loadRecentClicks();
+    const clickMap = new Map(clicks.map((c, idx) => [c.id, { ts: c.ts || (Date.now() - idx * 1000) }]));
+    const ordered = [];
+    const seen = new Set();
+
+    // 1. Browser-clicked papers (most recent first)
+    for (const c of clicks) {
+      const p = PAPER_MAP.get(c.id);
+      if (p && !seen.has(p.id)) {
+        seen.add(p.id);
+        ordered.push(p);
+      }
+    }
+    // 2. Papers marked is_recent in vault (sorted by mtime desc)
+    const seededRecent = VAULT.papers
+      .filter((p) => p.is_recent && !seen.has(p.id))
+      .sort((a, b) => parseMtime(b.mtime) - parseMtime(a.mtime) || (b.highlight_count || 0) - (a.highlight_count || 0));
+    for (const p of seededRecent) {
+      seen.add(p.id);
+      ordered.push(p);
+    }
+    // 3. Fallback latest mtime papers so shelf is always richly populated
+    if (ordered.length < 10) {
+      const byMtime = VAULT.papers
+        .filter((p) => !seen.has(p.id))
+        .sort((a, b) => parseMtime(b.mtime) - parseMtime(a.mtime));
+      for (const p of byMtime.slice(0, 12 - ordered.length)) {
+        seen.add(p.id);
+        ordered.push(p);
+      }
+    }
+    return ordered.slice(0, 16);
+  }
+
+  /* =========================================================
+     WEB CRYPTO AES-256-GCM DECRYPTION ENGINE
+     ========================================================= */
+  async function fetchEncryptedVault() {
+    if (ENCRYPTED_VAULT_CACHE) return ENCRYPTED_VAULT_CACHE;
+    const res = await fetch('./vault.enc.json', { cache: 'no-store' });
+    if (!res.ok) {
+      throw new Error(`Could not load encrypted vault (HTTP ${res.status}).`);
+    }
+    const json = await res.json();
+    if (!json || !json.salt_b64 || !json.iv_b64 || !json.ct_b64) {
+      throw new Error('Encrypted vault file is malformed.');
+    }
+    ENCRYPTED_VAULT_CACHE = json;
+    return json;
+  }
+
+  async function deriveAesKeyFromPassword(password, saltBytes, iterations) {
+    const enc = new TextEncoder();
+    const baseKey = await crypto.subtle.importKey(
+      'raw',
+      enc.encode(password),
+      'PBKDF2',
+      false,
+      ['deriveKey']
+    );
+    return crypto.subtle.deriveKey(
+      {
+        name: 'PBKDF2',
+        salt: saltBytes,
+        iterations: iterations || 250000,
+        hash: 'SHA-256'
+      },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      true,
+      ['decrypt']
+    );
+  }
+
+  async function decryptVaultWithKey(encVault, aesKey) {
+    const iv = b64ToBytes(encVault.iv_b64);
+    const ct = b64ToBytes(encVault.ct_b64);
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv },
+      aesKey,
+      ct
+    );
+    const text = new TextDecoder('utf-8').decode(plainBuf);
+    return JSON.parse(text);
+  }
+
+  async function unlockWithPassword(password) {
+    if (!window.crypto || !window.crypto.subtle) {
+      throw new Error('Web Crypto API requires HTTPS or localhost.');
+    }
+    const encVault = await fetchEncryptedVault();
+    const salt = b64ToBytes(encVault.salt_b64);
+    const aesKey = await deriveAesKeyFromPassword(password, salt, encVault.iterations || 250000);
+    const data = await decryptVaultWithKey(encVault, aesKey);
+
+    // Export raw AES key into sessionStorage ONLY (cleared when tab closes)
+    try {
+      const rawKey = new Uint8Array(await crypto.subtle.exportKey('raw', aesKey));
+      sessionStorage.setItem(SESSION_KEY_STORAGE, bytesToB64(rawKey));
+    } catch {}
+
+    return data;
+  }
+
+  async function tryRestoreSessionUnlock() {
+    let savedB64 = null;
+    try { savedB64 = sessionStorage.getItem(SESSION_KEY_STORAGE); } catch {}
+    if (!savedB64 || !window.crypto || !window.crypto.subtle) return false;
+    try {
+      const encVault = await fetchEncryptedVault();
+      const rawBytes = b64ToBytes(savedB64);
+      const aesKey = await crypto.subtle.importKey(
+        'raw',
+        rawBytes,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['decrypt']
+      );
+      const data = await decryptVaultWithKey(encVault, aesKey);
+      mountUnlockedLibrary(data, true);
+      return true;
+    } catch {
+      try { sessionStorage.removeItem(SESSION_KEY_STORAGE); } catch {}
+      return false;
+    }
+  }
+
+  function lockVault() {
+    try { sessionStorage.removeItem(SESSION_KEY_STORAGE); } catch {}
+    closeInspector();
+    if (venn.rafId) {
+      cancelAnimationFrame(venn.rafId);
+      venn.rafId = null;
+    }
+    VAULT = null;
+    PAPER_MAP.clear();
+    CLUSTER_MAP.clear();
+    SEARCH_INDEX.clear();
+    venn.nodes = [];
+    venn.circles = [];
+    venn.hoveredNode = null;
+
+    // Wipe all paper DOM nodes completely
+    dom.statsRow.innerHTML = '';
+    dom.shelfGrid.innerHTML = '';
+    dom.focusBar.innerHTML = '';
+    dom.intersectionRibbon.innerHTML = '';
+    dom.intersectionRibbon.hidden = true;
+    dom.wordcloud.innerHTML = '';
+    dom.treeContainer.innerHTML = '';
+    dom.inspectorBody.innerHTML = '';
+    dom.inspectorFoot.innerHTML = '';
+
+    dom.appShell.classList.remove('visible');
+    dom.appShell.hidden = true;
+
+    dom.lockCard.classList.remove('unlocked', 'shake');
+    dom.lockScreen.classList.remove('dissolving');
+    dom.lockScreen.hidden = false;
+    dom.pwInput.value = '';
+    dom.lockError.textContent = '';
+    dom.unlockBtn.disabled = false;
+    dom.unlockBtnLabel.textContent = 'Unlock Library';
+    setTimeout(() => dom.pwInput.focus(), 60);
+    showToast('Vault locked');
+  }
+
+  /* =========================================================
+     TRUE CLIENT-SIDE FUZZY SEARCH ENGINE
+     (Exact + Prefix + Token + Trigram Dice + Bounded Damerau-Levenshtein)
+     ========================================================= */
+  function buildTrigrams(s) {
+    const padded = `  ${s} `;
+    const set = new Set();
+    for (let i = 0; i <= padded.length - 3; i++) {
+      set.add(padded.slice(i, i + 3));
+    }
+    return set;
+  }
+
+  function trigramDice(a, b) {
+    if (!a || !b) return 0;
+    const ta = buildTrigrams(a);
+    const tb = buildTrigrams(b);
+    let inter = 0;
+    for (const tri of ta) if (tb.has(tri)) inter++;
+    return (2 * inter) / (ta.size + tb.size);
+  }
+
+  // Bounded Optimal String Alignment (Damerau-Levenshtein) distance
+  function damerauLevenshteinBounded(a, b, maxDist) {
+    const la = a.length;
+    const lb = b.length;
+    if (Math.abs(la - lb) > maxDist) return maxDist + 1;
+    if (a === b) return 0;
+    if (la === 0) return lb;
+    if (lb === 0) return la;
+
+    const d = Array.from({ length: la + 1 }, () => new Int16Array(lb + 1));
+    for (let i = 0; i <= la; i++) d[i][0] = i;
+    for (let j = 0; j <= lb; j++) d[0][j] = j;
+
+    for (let i = 1; i <= la; i++) {
+      let rowMin = maxDist + 1;
+      const ai = a.charCodeAt(i - 1);
+      for (let j = 1; j <= lb; j++) {
+        const cost = ai === b.charCodeAt(j - 1) ? 0 : 1;
+        let val = Math.min(
+          d[i - 1][j] + 1,
+          d[i][j - 1] + 1,
+          d[i - 1][j - 1] + cost
+        );
+        if (i > 1 && j > 1 && ai === b.charCodeAt(j - 2) && a.charCodeAt(i - 2) === b.charCodeAt(j - 1)) {
+          val = Math.min(val, d[i - 2][j - 2] + 1);
+        }
+        d[i][j] = val;
+        if (val < rowMin) rowMin = val;
+      }
+      if (rowMin > maxDist) return maxDist + 1;
+    }
+    return d[la][lb];
+  }
+
+  function buildSearchIndex(papers) {
+    SEARCH_INDEX.clear();
+    for (const p of papers) {
+      const clusterNames = (p.clusters || []).map((cid) => {
+        const c = CLUSTER_MAP.get(cid);
+        return c ? `${cid} ${c.name}` : cid;
+      }).join(' ');
+
+      const fields = [
+        { key: 'title',       text: normalizeText(p.title),                          weight: 5.0 },
+        { key: 'short_title', text: normalizeText(p.short_title),                    weight: 4.5 },
+        { key: 'keywords',    text: normalizeText((p.keywords || []).join(' ')),     weight: 4.4 },
+        { key: 'arxiv_id',    text: normalizeText(p.arxiv_id),                       weight: 5.5 },
+        { key: 'authors',     text: normalizeText(p.authors),                        weight: 3.1 },
+        { key: 'category',    text: normalizeText(`${p.category || ''} ${p.subcategory || ''}`), weight: 3.0 },
+        { key: 'clusters',    text: normalizeText(clusterNames),                     weight: 3.2 },
+        { key: 'summary',     text: normalizeText(p.summary),                        weight: 2.0 },
+        { key: 'dropbox',     text: normalizeText(p.dropbox_rel),                    weight: 1.6 }
+      ];
+
+      // Deduplicated token map storing highest field weight per token
+      const tokenWeights = new Map();
+      for (const f of fields) {
+        for (const tok of tokenize(f.text)) {
+          const prev = tokenWeights.get(tok) || 0;
+          if (f.weight > prev) tokenWeights.set(tok, f.weight);
+        }
+      }
+      SEARCH_INDEX.set(p.id, {
+        fields,
+        tokens: Array.from(tokenWeights.entries()), // [token, maxWeight]
+        fullBlob: fields.map((f) => f.text).join(' ')
+      });
+    }
+  }
+
+  function fuzzyScorePaper(paper, rawQuery) {
+    const qNorm = normalizeText(rawQuery);
+    if (!qNorm) return { score: 0, isFuzzy: false };
+    const idx = SEARCH_INDEX.get(paper.id);
+    if (!idx) return { score: 0, isFuzzy: false };
+
+    let totalScore = 0;
+    let usedFuzzy = false;
+
+    // Bonus for full phrase substring match
+    for (const f of idx.fields) {
+      if (!f.text) continue;
+      if (f.text === qNorm) {
+        totalScore += f.weight * 28;
+      } else if (f.text.includes(qNorm)) {
+        totalScore += f.weight * 16;
+      }
+    }
+
+    const qTerms = tokenize(qNorm);
+    if (!qTerms.length) return { score: totalScore, isFuzzy: false };
+
+    let matchedTerms = 0;
+    for (const term of qTerms) {
+      let bestTermScore = 0;
+      let termFuzzy = false;
+
+      // 1. Exact field substring check
+      for (const f of idx.fields) {
+        if (f.text && f.text.includes(term)) {
+          const s = f.weight * 10;
+          if (s > bestTermScore) bestTermScore = s;
+        }
+      }
+
+      // 2. Token-level exact / prefix / fuzzy (Damerau-Levenshtein + Trigram Dice)
+      const maxDist = term.length >= 10 ? 3 : term.length >= 6 ? 2 : term.length >= 4 ? 1 : 0;
+
+      for (let i = 0; i < idx.tokens.length; i++) {
+        const [tok, w] = idx.tokens[i];
+        if (tok === term) {
+          const s = w * 14;
+          if (s > bestTermScore) { bestTermScore = s; termFuzzy = false; }
+          continue;
+        }
+        if (tok.startsWith(term) && term.length >= 2) {
+          const s = w * 10.5;
+          if (s > bestTermScore) { bestTermScore = s; termFuzzy = false; }
+          continue;
+        }
+        if (maxDist > 0 && Math.abs(tok.length - term.length) <= maxDist + 1) {
+          // Fast length + Damerau-Levenshtein check
+          const dist = damerauLevenshteinBounded(term, tok, maxDist);
+          if (dist <= maxDist) {
+            const dice = trigramDice(term, tok);
+            const sim = 1 - dist / Math.max(term.length, tok.length);
+            const s = w * (6.8 * sim + 3.2 * dice);
+            if (s > bestTermScore) {
+              bestTermScore = s;
+              termFuzzy = true;
+            }
+          } else if (term.length >= 5 && tok.length >= 5) {
+            const dice = trigramDice(term, tok);
+            if (dice >= 0.56) {
+              const s = w * 6.0 * dice;
+              if (s > bestTermScore) {
+                bestTermScore = s;
+                termFuzzy = true;
+              }
+            }
+          }
+        }
+      }
+
+      if (bestTermScore > 0) {
+        matchedTerms++;
+        totalScore += bestTermScore;
+        if (termFuzzy) usedFuzzy = true;
+      }
+    }
+
+    // Require all terms to match for 1-2 word queries; >= 65% of terms for longer queries
+    const minNeeded = qTerms.length <= 2 ? qTerms.length : Math.ceil(qTerms.length * 0.65);
+    if (matchedTerms < minNeeded) return { score: 0, isFuzzy: false };
+
+    // Slight boost if all terms matched
+    if (matchedTerms === qTerms.length) totalScore *= 1.15;
+    return { score: totalScore, isFuzzy: usedFuzzy };
+  }
+
+  /* =========================================================
+     VENN GEOMETRY & DETERMINISTIC FORCE-RELAXATION PLACEMENT
+     ========================================================= */
+  function buildVennGeometry() {
+    venn.circles = [];
+    venn.circleMap.clear();
+    const clusters = VAULT.clusters || [];
+
+    clusters.forEach((c, idx) => {
+      const preset = CLUSTER_LAYOUT[c.id];
+      const angle = (idx / Math.max(1, clusters.length)) * Math.PI * 2 - Math.PI / 2;
+      const geo = preset ? {
+        id: c.id,
+        name: c.name,
+        desc: c.desc || '',
+        color: c.color || preset.color,
+        x: preset.x,
+        y: preset.y,
+        r: preset.r,
+        labelAngle: preset.labelAngle
+      } : {
+        id: c.id,
+        name: c.name,
+        desc: c.desc || '',
+        color: c.color || FALLBACK_COLORS[idx % FALLBACK_COLORS.length],
+        x: WORLD_W / 2 + Math.cos(angle) * 230,
+        y: WORLD_H / 2 + Math.sin(angle) * 165,
+        r: 165,
+        labelAngle: angle
+      };
+      venn.circles.push(geo);
+      venn.circleMap.set(geo.id, geo);
+    });
+
+    // Compute paper bubble radius and ideal feasible anchor inside ALL its clusters
+    const nodes = [];
+    for (const p of VAULT.papers) {
+      const cids = (p.clusters || []).filter((id) => venn.circleMap.has(id));
+      const memberCircles = cids.length ? cids.map((id) => venn.circleMap.get(id)) : [venn.circles[0]].filter(Boolean);
+      const nonMemberCircles = venn.circles.filter((c) => !cids.includes(c.id));
+
+      const hl = p.highlight_count || 0;
+      const baseR = 7.4 + Math.min(8.5, Math.sqrt(hl) * 0.52) + Math.min(3.2, Math.max(0, cids.length - 1) * 1.45);
+      const seed = hashString(String(p.id || p.title));
+      const jitterAngle = ((seed % 3600) / 3600) * Math.PI * 2;
+      const jitterMag = 10 + ((seed >>> 8) % 34);
+
+      const anchor = findFeasibleAnchor(memberCircles, nonMemberCircles, baseR, seed);
+      nodes.push({
+        id: p.id,
+        paper: p,
+        cids,
+        memberCircles,
+        nonMemberCircles,
+        r: baseR,
+        ax: anchor.x,
+        ay: anchor.y,
+        x: anchor.x + Math.cos(jitterAngle) * (anchor.strict ? Math.min(jitterMag, 16) : 8),
+        y: anchor.y + Math.sin(jitterAngle) * (anchor.strict ? Math.min(jitterMag, 16) : 8),
+        strictFeasible: anchor.strict
+      });
+    }
+
+    // Deterministic constraint-projected force relaxation (90 iterations)
+    const ITERATIONS = 90;
+    for (let iter = 0; iter < ITERATIONS; iter++) {
+      const alpha = 1 - iter / ITERATIONS;
+
+      // 1. Pairwise circle-circle repulsion (zero overlap)
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          let dx = b.x - a.x;
+          let dy = b.y - a.y;
+          let dist = Math.hypot(dx, dy);
+          const minDist = a.r + b.r + 7.5;
+          if (dist < 0.001) {
+            const ang = ((i * 73 + j * 137) % 360) * (Math.PI / 180);
+            dx = Math.cos(ang);
+            dy = Math.sin(ang);
+            dist = 0.001;
+          }
+          if (dist < minDist) {
+            const push = (minDist - dist) * 0.52;
+            const nx = dx / dist;
+            const ny = dy / dist;
+            a.x -= nx * push;
+            a.y -= ny * push;
+            b.x += nx * push;
+            b.y += ny * push;
+          }
+        }
+      }
+
+      // 2. Gentle pull toward feasible anchor + soft exclusion push + hard intersection projection
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        n.x += (n.ax - n.x) * (0.045 + 0.04 * alpha);
+        n.y += (n.ay - n.y) * (0.045 + 0.04 * alpha);
+
+        // Soft push out of non-member circles when feasible so single-cluster papers stay in their exclusive crescent
+        if (n.strictFeasible) {
+          for (const oc of n.nonMemberCircles) {
+            const dx = n.x - oc.x;
+            const dy = n.y - oc.y;
+            const d = Math.hypot(dx, dy);
+            const minOut = oc.r + n.r + 5;
+            if (d < minOut && d > 0.001) {
+              const push = Math.min(4.5, (minOut - d) * 0.22);
+              n.x += (dx / d) * push;
+              n.y += (dy / d) * push;
+            }
+          }
+        }
+
+        // Hard projection back inside EVERY member circle
+        if (n.strictFeasible) {
+          for (let pass = 0; pass < 3; pass++) {
+            for (const mc of n.memberCircles) {
+              const dx = n.x - mc.x;
+              const dy = n.y - mc.y;
+              const d = Math.hypot(dx, dy);
+              const maxIn = Math.max(14, mc.r - n.r - 12);
+              if (d > maxIn && d > 0.001) {
+                n.x = mc.x + (dx / d) * maxIn;
+                n.y = mc.y + (dy / d) * maxIn;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    venn.nodes = nodes;
+  }
+
+  function findFeasibleAnchor(memberCircles, nonMemberCircles, nodeR, seed) {
+    if (!memberCircles.length) return { x: WORLD_W / 2, y: WORLD_H / 2, strict: false };
+
+    // Intersection bounding box of all member circles
+    let minX = -Infinity, maxX = Infinity, minY = -Infinity, maxY = Infinity;
+    for (const c of memberCircles) {
+      const effR = Math.max(10, c.r - nodeR - 12);
+      minX = Math.max(minX, c.x - effR);
+      maxX = Math.min(maxX, c.x + effR);
+      minY = Math.max(minY, c.y - effR);
+      maxY = Math.min(maxY, c.y + effR);
+    }
+
+    // Check if strict geometric intersection is non-empty
+    if (minX < maxX && minY < maxY) {
+      const steps = memberCircles.length === 1 ? 14 : 18;
+      const candidates = [];
+      for (let ix = 0; ix <= steps; ix++) {
+        const px = minX + ((maxX - minX) * ix) / steps;
+        for (let iy = 0; iy <= steps; iy++) {
+          const py = minY + ((maxY - minY) * iy) / steps;
+          let insideAll = true;
+          let minSlack = Infinity;
+          for (const mc of memberCircles) {
+            const slack = (mc.r - nodeR - 12) - Math.hypot(px - mc.x, py - mc.y);
+            if (slack < 0) { insideAll = false; break; }
+            if (slack < minSlack) minSlack = slack;
+          }
+          if (!insideAll) continue;
+
+          // Count how many non-member circles contain this point (prefer 0!)
+          let outsideScore = 0;
+          let intruderCount = 0;
+          for (const oc of nonMemberCircles) {
+            const dist = Math.hypot(px - oc.x, py - oc.y);
+            if (dist < oc.r + nodeR + 2) {
+              intruderCount++;
+              outsideScore -= (oc.r + nodeR + 2 - dist);
+            } else {
+              outsideScore += Math.min(28, dist - oc.r);
+            }
+          }
+          candidates.push({ x: px, y: py, intruderCount, score: minSlack * 0.55 + outsideScore * 0.35 });
+        }
+      }
+
+      if (candidates.length > 0) {
+        candidates.sort((a, b) => a.intruderCount - b.intruderCount || b.score - a.score);
+        // Pick deterministically among top good feasible spots so papers in the same region spread out cleanly
+        const topPoolSize = Math.min(candidates.length, memberCircles.length === 1 ? 26 : 14);
+        const bestIntruders = candidates[0].intruderCount;
+        const pool = candidates.slice(0, topPoolSize).filter((c) => c.intruderCount === bestIntruders);
+        const chosen = pool[seed % pool.length];
+        return { x: chosen.x, y: chosen.y, strict: true };
+      }
+    }
+
+    // Fallback for non-adjacent rare multi-cluster pairs: place cleanly at centroid of member circles
+    let cx = 0, cy = 0;
+    for (const mc of memberCircles) { cx += mc.x; cy += mc.y; }
+    cx /= memberCircles.length;
+    cy /= memberCircles.length;
+    return { x: cx, y: cy, strict: false };
+  }
+
+  /* =========================================================
+     VENN CANVAS CAMERA, RENDERING & INTERACTION
+     ========================================================= */
+  function resizeVennCanvas() {
+    const rect = dom.vennStage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    venn.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    venn.width = rect.width;
+    venn.height = rect.height;
+    dom.vennCanvas.width = Math.round(rect.width * venn.dpr);
+    dom.vennCanvas.height = Math.round(rect.height * venn.dpr);
+    fitCameraToBounds(0, 0, WORLD_W, WORLD_H, true);
+  }
+
+  function fitCameraToBounds(x0, y0, x1, y1, instant) {
+    const bw = Math.max(200, x1 - x0);
+    const bh = Math.max(200, y1 - y0);
+    const pad = 28;
+    const scale = Math.min(
+      (venn.width - pad * 2) / bw,
+      (venn.height - pad * 2) / bh
+    );
+    const clamped = Math.max(0.45, Math.min(2.6, scale));
+    const cx = (x0 + x1) / 2;
+    const cy = (y0 + y1) / 2;
+    venn.targetCam = {
+      scale: clamped,
+      x: venn.width / 2 - cx * clamped,
+      y: venn.height / 2 - cy * clamped
+    };
+    if (instant) {
+      venn.cam = { ...venn.targetCam };
+      updateZoomReadout();
+    }
+  }
+
+  function focusCameraOnCluster(clusterId) {
+    if (clusterId === 'all') {
+      fitCameraToBounds(30, 45, WORLD_W - 30, WORLD_H - 10, false);
+      return;
+    }
+    const target = venn.circleMap.get(clusterId);
+    if (!target) return;
+
+    // Frame focused cluster + its overlapping partner clusters
+    const partners = getOverlappingClusterIds(clusterId);
+    let minX = target.x - target.r;
+    let maxX = target.x + target.r;
+    let minY = target.y - target.r;
+    let maxY = target.y + target.r;
+
+    for (const pid of partners) {
+      const pc = venn.circleMap.get(pid);
+      if (!pc) continue;
+      // Weight toward target so focus stays prominent
+      minX = Math.min(minX, (target.x + pc.x) / 2 - pc.r * 0.72);
+      maxX = Math.max(maxX, (target.x + pc.x) / 2 + pc.r * 0.72);
+      minY = Math.min(minY, (target.y + pc.y) / 2 - pc.r * 0.72);
+      maxY = Math.max(maxY, (target.y + pc.y) / 2 + pc.r * 0.72);
+    }
+    fitCameraToBounds(minX - 24, minY - 24, maxX + 24, maxY + 24, false);
+  }
+
+  function screenToWorld(sx, sy) {
+    return {
+      x: (sx - venn.cam.x) / venn.cam.scale,
+      y: (sy - venn.cam.y) / venn.cam.scale
+    };
+  }
+
+  function worldToScreen(wx, wy) {
+    return {
+      x: wx * venn.cam.scale + venn.cam.x,
+      y: wy * venn.cam.scale + venn.cam.y
+    };
+  }
+
+  function updateZoomReadout() {
+    const baseFit = Math.min((venn.width - 56) / WORLD_W, (venn.height - 56) / WORLD_H);
+    const pct = Math.round((venn.cam.scale / Math.max(0.1, baseFit)) * 100);
+    dom.zoomReadout.textContent = `${pct}%`;
+  }
+
+  function getOverlappingClusterIds(clusterId) {
+    const set = new Set();
+    if (!VAULT || clusterId === 'all') return set;
+    for (const p of VAULT.papers) {
+      const cs = p.clusters || [];
+      if (cs.includes(clusterId)) {
+        for (const other of cs) {
+          if (other !== clusterId) set.add(other);
+        }
+      }
+    }
+    return set;
+  }
+
+  function startVennLoop() {
+    if (venn.rafId) cancelAnimationFrame(venn.rafId);
+    const tick = () => {
+      if (state.vizMode === 'venn' && VAULT) {
+        // Smooth camera interpolation
+        const lerp = 0.14;
+        const dx = venn.targetCam.x - venn.cam.x;
+        const dy = venn.targetCam.y - venn.cam.y;
+        const ds = venn.targetCam.scale - venn.cam.scale;
+        if (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1 || Math.abs(ds) > 0.0005) {
+          venn.cam.x += dx * lerp;
+          venn.cam.y += dy * lerp;
+          venn.cam.scale += ds * lerp;
+          updateZoomReadout();
+        }
+        if (!document.body.classList.contains('motion-paused')) {
+          venn.dashOffset = (venn.dashOffset + 0.45) % 48;
+        }
+        renderVennFrame();
+      }
+      venn.rafId = requestAnimationFrame(tick);
+    };
+    venn.rafId = requestAnimationFrame(tick);
+  }
+
+  function renderVennFrame() {
+    const ctx = dom.vennCanvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.save();
+    ctx.setTransform(venn.dpr, 0, 0, venn.dpr, 0, 0);
+    ctx.clearRect(0, 0, venn.width, venn.height);
+
+    // Subtle scientific dot grid in background
+    drawBackgroundGrid(ctx);
+
+    ctx.translate(venn.cam.x, venn.cam.y);
+    ctx.scale(venn.cam.scale, venn.cam.scale);
+
+    const focusedId = state.focusCluster;
+    const overlappingPartners = focusedId !== 'all' ? getOverlappingClusterIds(focusedId) : null;
+    const hovered = venn.hoveredNode;
+
+    // Count visible papers per cluster
+    const visibleCounts = new Map();
+    for (const c of venn.circles) visibleCounts.set(c.id, 0);
+    for (const p of state.filteredPapers) {
+      for (const cid of (p.clusters || [])) {
+        if (visibleCounts.has(cid)) visibleCounts.set(cid, visibleCounts.get(cid) + 1);
+      }
+    }
+
+    // 1. Draw translucent liquid-glass cluster bubbles
+    for (const c of venn.circles) {
+      const isFocus = focusedId === c.id;
+      const isPartner = overlappingPartners && overlappingPartners.has(c.id);
+      const isHoveredParent = hovered && hovered.cids.includes(c.id);
+      const dimmed = focusedId !== 'all' && !isFocus && !isPartner;
+
+      const fillAlpha = dimmed ? 0.04 : isFocus ? 0.18 : isHoveredParent ? 0.17 : 0.115;
+      const rimAlpha = dimmed ? 0.16 : isFocus || isHoveredParent ? 0.78 : 0.42;
+
+      // Soft radial glass body
+      const grad = ctx.createRadialGradient(
+        c.x - c.r * 0.28, c.y - c.r * 0.30, c.r * 0.08,
+        c.x, c.y, c.r
+      );
+      grad.addColorStop(0, hexToRgba('#ffffff', dimmed ? 0.18 : 0.52));
+      grad.addColorStop(0.55, hexToRgba(c.color, fillAlpha));
+      grad.addColorStop(1, hexToRgba(c.color, fillAlpha * 1.45));
+
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Frosted rim stroke
+      ctx.lineWidth = isFocus || isHoveredParent ? 2.6 : 1.5;
+      ctx.strokeStyle = hexToRgba(c.color, rimAlpha);
+      ctx.stroke();
+
+      // Top-left specular glass arc
+      if (!dimmed) {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r - 3, -Math.PI * 0.85, -Math.PI * 0.28);
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.stroke();
+      }
+    }
+
+    // 2. For non-adjacent rare multi-cluster papers, draw subtle connector arcs;
+    //    For HOVERED paper, illuminate animated dashed energy threads to ALL its parent cluster centers!
+    if (hovered) {
+      for (const mc of hovered.memberCircles) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(hovered.x, hovered.y);
+        ctx.lineTo(mc.x, mc.y);
+        ctx.setLineDash([7, 5]);
+        ctx.lineDashOffset = -venn.dashOffset;
+        ctx.lineWidth = 2.2;
+        ctx.strokeStyle = hexToRgba(mc.color, 0.82);
+        ctx.stroke();
+        ctx.restore();
+
+        // Cluster center beacon dot
+        ctx.beginPath();
+        ctx.arc(mc.x, mc.y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = mc.color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      }
+    }
+
+    // 3. Draw paper nodes (dimmed non-matching first, then visible matching on top)
+    const visibleNodes = [];
+    const hiddenNodes = [];
+    for (const n of venn.nodes) {
+      if (venn.visibleSet.has(n.id)) visibleNodes.push(n);
+      else hiddenNodes.push(n);
+    }
+
+    // Faint ghost dots for filtered-out papers so user preserves spatial context
+    for (const n of hiddenNodes) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, Math.max(3.5, n.r * 0.48), 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.20)';
+      ctx.fill();
+    }
+
+    // Active visible paper bubbles
+    for (const n of visibleNodes) {
+      const p = n.paper;
+      const isHov = hovered && hovered.id === n.id;
+      const isHighlighted = Boolean(p.is_highlighted || (p.highlight_count || 0) > 0);
+      const isBm = isBookmarked(p);
+      const primaryColor = n.memberCircles[0] ? n.memberCircles[0].color : '#0369a1';
+      const drawR = isHov ? n.r * 1.24 : n.r;
+
+      // Soft drop shadow
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, drawR, 0, Math.PI * 2);
+      ctx.shadowColor = isHighlighted ? 'rgba(217, 119, 6, 0.34)' : 'rgba(15, 23, 42, 0.16)';
+      ctx.shadowBlur = isHov ? 16 : 8;
+      ctx.shadowOffsetY = 3;
+
+      // Translucent jewel fill
+      const ng = ctx.createRadialGradient(
+        n.x - drawR * 0.32, n.y - drawR * 0.35, drawR * 0.1,
+        n.x, n.y, drawR
+      );
+      ng.addColorStop(0, '#ffffff');
+      ng.addColorStop(0.55, hexToRgba(primaryColor, isHov ? 0.38 : 0.24));
+      ng.addColorStop(1, hexToRgba(primaryColor, isHov ? 0.72 : 0.54));
+      ctx.fillStyle = ng;
+      ctx.fill();
+      ctx.restore();
+
+      // Multi-cluster split ring OR crisp single border
+      if (n.memberCircles.length >= 2) {
+        const seg = (Math.PI * 2) / n.memberCircles.length;
+        n.memberCircles.forEach((mc, idx) => {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, drawR, idx * seg - Math.PI / 2, (idx + 1) * seg - Math.PI / 2);
+          ctx.lineWidth = isHov ? 2.8 : 2.1;
+          ctx.strokeStyle = mc.color;
+          ctx.stroke();
+        });
+      } else {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, drawR, 0, Math.PI * 2);
+        ctx.lineWidth = isHov ? 2.6 : 1.6;
+        ctx.strokeStyle = primaryColor;
+        ctx.stroke();
+      }
+
+      // Warm gold star ring for highlighted papers
+      if (isHighlighted) {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, drawR + 3.2, 0, Math.PI * 2);
+        ctx.lineWidth = isHov ? 2.5 : 1.8;
+        ctx.strokeStyle = '#d97706';
+        ctx.stroke();
+
+        // Crisp star glyph inside bubble if large enough
+        if (drawR >= 9.5) {
+          ctx.fillStyle = '#92400e';
+          ctx.font = `700 ${Math.round(Math.min(11, drawR * 0.9))}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('★', n.x, n.y + 0.6);
+        }
+      } else if (isBm) {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#141b26';
+        ctx.fill();
+      }
+    }
+
+    // 4. Draw cluster title pills at each bubble's clean outer rim
+    for (const c of venn.circles) {
+      const isFocus = focusedId === c.id;
+      const isPartner = overlappingPartners && overlappingPartners.has(c.id);
+      const dimmed = focusedId !== 'all' && !isFocus && !isPartner;
+      const count = visibleCounts.get(c.id) || 0;
+
+      const lx = c.x + Math.cos(c.labelAngle) * (c.r + 14);
+      const ly = c.y + Math.sin(c.labelAngle) * (c.r + 14);
+      const clampedX = Math.max(96, Math.min(WORLD_W - 96, lx));
+      const clampedY = Math.max(24, Math.min(WORLD_H - 22, ly));
+
+      drawGlassLabelPill(ctx, clampedX, clampedY, `${c.name} · ${count}`, c.color, dimmed, isFocus);
+    }
+
+    // 5. Screen-space collision-free readable labels for highlighted / multi-cluster / zoomed / hovered papers
+    drawPaperLabels(ctx, visibleNodes, hovered);
+
+    ctx.restore();
+  }
+
+  function drawBackgroundGrid(ctx) {
+    const step = 36 * venn.cam.scale;
+    if (step < 14) return;
+    const offX = ((venn.cam.x % step) + step) % step;
+    const offY = ((venn.cam.y % step) + step) % step;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.065)';
+    for (let x = offX; x < venn.width; x += step) {
+      for (let y = offY; y < venn.height; y += step) {
+        ctx.fillRect(x, y, 1.4, 1.4);
+      }
+    }
+  }
+
+  function drawGlassLabelPill(ctx, x, y, text, color, dimmed, emphasized) {
+    ctx.save();
+    ctx.font = `${emphasized ? '700' : '600'} 12px "Inter", "Segoe UI", system-ui, sans-serif`;
+    const metrics = ctx.measureText(text);
+    const padX = 11;
+    const w = metrics.width + padX * 2 + 10;
+    const h = 24;
+    const rx = x - w / 2;
+    const ry = y - h / 2;
+
+    ctx.globalAlpha = dimmed ? 0.38 : 1;
+    roundRectPath(ctx, rx, ry, w, h, 12);
+    ctx.fillStyle = emphasized ? color : 'rgba(255, 255, 255, 0.90)';
+    ctx.fill();
+    ctx.lineWidth = emphasized ? 1.5 : 1.1;
+    ctx.strokeStyle = emphasized ? color : hexToRgba(color, 0.45);
+    ctx.stroke();
+
+    // Dot
+    ctx.beginPath();
+    ctx.arc(rx + 10, y, 3.8, 0, Math.PI * 2);
+    ctx.fillStyle = emphasized ? '#ffffff' : color;
+    ctx.fill();
+
+    ctx.fillStyle = emphasized ? '#ffffff' : '#141b26';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, rx + 18, y + 0.5);
+    ctx.restore();
+  }
+
+  function drawPaperLabels(ctx, visibleNodes, hovered) {
+    // Prioritize hovered, then highlighted, then multi-cluster, then remaining when zoomed in
+    const baseFit = Math.min((venn.width - 56) / WORLD_W, (venn.height - 56) / WORLD_H);
+    const relZoom = venn.cam.scale / Math.max(0.1, baseFit);
+    const maxLabels = relZoom >= 1.65 ? visibleNodes.length : relZoom >= 1.25 ? 42 : 24;
+
+    const sorted = [...visibleNodes].sort((a, b) => {
+      if (hovered && a.id === hovered.id) return -1;
+      if (hovered && b.id === hovered.id) return 1;
+      const ah = a.paper.highlight_count || 0;
+      const bh = b.paper.highlight_count || 0;
+      if (bh !== ah) return bh - ah;
+      return (b.cids.length - a.cids.length);
+    });
+
+    const placedBoxes = [];
+    const fontSize = Math.max(9.5, Math.min(11.5, 11 / Math.sqrt(Math.max(0.8, relZoom))));
+    ctx.font = `600 ${fontSize}px "Inter", "Segoe UI", system-ui, sans-serif`;
+
+    let drawn = 0;
+    for (const n of sorted) {
+      if (drawn >= maxLabels) break;
+      const isHov = hovered && hovered.id === n.id;
+      const raw = n.paper.short_title || n.paper.title || '';
+      const label = raw.length > 24 ? `${raw.slice(0, 22).trim()}…` : raw;
+      const tw = ctx.measureText(label).width + 10;
+      const th = fontSize + 6;
+      const bx = n.x - tw / 2;
+      const by = n.y + n.r + 5;
+
+      // Simple AABB collision check in world coords
+      let collides = false;
+      if (!isHov) {
+        for (const box of placedBoxes) {
+          if (bx < box.x + box.w + 3 && bx + tw + 3 > box.x && by < box.y + box.h + 2 && by + th + 2 > box.y) {
+            collides = true;
+            break;
+          }
+        }
+      }
+      if (collides) continue;
+
+      placedBoxes.push({ x: bx, y: by, w: tw, h: th });
+      drawn++;
+
+      roundRectPath(ctx, bx, by, tw, th, 6);
+      ctx.fillStyle = isHov ? 'rgba(20, 27, 38, 0.92)' : 'rgba(255, 255, 255, 0.84)';
+      ctx.fill();
+      ctx.lineWidth = 0.8;
+      ctx.strokeStyle = isHov ? '#141b26' : 'rgba(15, 23, 42, 0.14)';
+      ctx.stroke();
+
+      ctx.fillStyle = isHov ? '#ffffff' : '#1e293b';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, n.x, by + th / 2 + 0.4);
+    }
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function hitTestNode(worldX, worldY) {
+    let best = null;
+    let bestDist = Infinity;
+    for (const n of venn.nodes) {
+      if (!venn.visibleSet.has(n.id)) continue;
+      const d = Math.hypot(worldX - n.x, worldY - n.y);
+      const hitR = Math.max(n.r + 5, 13 / Math.max(0.6, venn.cam.scale));
+      if (d <= hitR && d < bestDist) {
+        best = n;
+        bestDist = d;
+      }
+    }
+    return best;
+  }
+
+  function hitTestCluster(worldX, worldY) {
+    let best = null;
+    let bestDist = Infinity;
+    for (const c of venn.circles) {
+      const d = Math.hypot(worldX - c.x, worldY - c.y);
+      if (d <= c.r && d < bestDist) {
+        best = c;
+        bestDist = d;
+      }
+    }
+    return best;
+  }
+
+  function showVennTooltip(node, screenX, screenY) {
+    const p = node.paper;
+    const clustersHtml = (p.clusters || []).map((cid) => {
+      const c = CLUSTER_MAP.get(cid);
+      const col = c ? c.color : '#0369a1';
+      return `<span class="vt-c-tag" style="background:${escHtml(col)}">${escHtml(c ? c.name : cid)}</span>`;
+    }).join('');
+
+    const kwsHtml = (p.keywords || []).slice(0, 5).map((kw) =>
+      `<span class="vt-kw">${escHtml(kw)}</span>`
+    ).join('');
+
+    const hlHtml = (p.highlight_count || 0) > 0
+      ? `<span class="gold-badge">★ ${p.highlight_count} highlights</span>`
+      : '';
+    const yrHtml = p.year ? `<span class="year-chip">${escHtml(p.year)}</span>` : '';
+
+    dom.vennTooltip.innerHTML = `
+      <div class="vt-title">${escHtml(p.title)}</div>
+      <div class="vt-meta">${hlHtml}${yrHtml}<span class="folder-tag">${escHtml(p.source_folder || '')}</span></div>
+      <div class="vt-clusters">${clustersHtml}</div>
+      <div class="vt-kws">${kwsHtml}</div>
+    `;
+    dom.vennTooltip.hidden = false;
+
+    // Position smartly inside stage bounds
+    const ttRect = dom.vennTooltip.getBoundingClientRect();
+    let left = screenX + 18;
+    let top = screenY - ttRect.height / 2;
+    if (left + ttRect.width > venn.width - 12) left = screenX - ttRect.width - 18;
+    if (left < 10) left = 10;
+    if (top < 10) top = 10;
+    if (top + ttRect.height > venn.height - 12) top = venn.height - ttRect.height - 12;
+
+    dom.vennTooltip.style.left = `${Math.round(left)}px`;
+    dom.vennTooltip.style.top = `${Math.round(top)}px`;
+  }
+
+  function hideVennTooltip() {
+    dom.vennTooltip.hidden = true;
+  }
+
+  function bindVennEvents() {
+    const canvas = dom.vennCanvas;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      canvas.setPointerCapture(e.pointerId);
+      venn.dragging = true;
+      venn.dragMoved = false;
+      venn.dragStart = { x: e.clientX, y: e.clientY, camX: venn.targetCam.x, camY: venn.targetCam.y };
+      canvas.classList.add('dragging');
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+
+      if (venn.dragging) {
+        const dx = e.clientX - venn.dragStart.x;
+        const dy = e.clientY - venn.dragStart.y;
+        if (Math.hypot(dx, dy) > 4) venn.dragMoved = true;
+        venn.targetCam.x = venn.dragStart.camX + dx;
+        venn.targetCam.y = venn.dragStart.camY + dy;
+        venn.cam.x = venn.targetCam.x;
+        venn.cam.y = venn.targetCam.y;
+        hideVennTooltip();
+        return;
+      }
+
+      const w = screenToWorld(sx, sy);
+      const hit = hitTestNode(w.x, w.y);
+      venn.hoveredNode = hit;
+      canvas.classList.toggle('pointer', Boolean(hit));
+      if (hit) showVennTooltip(hit, sx, sy);
+      else hideVennTooltip();
+    });
+
+    const endDrag = (e) => {
+      if (!venn.dragging) return;
+      venn.dragging = false;
+      canvas.classList.remove('dragging');
+      if (!venn.dragMoved) {
+        const rect = canvas.getBoundingClientRect();
+        const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+        const hit = hitTestNode(w.x, w.y);
+        if (hit) openInspector(hit.id);
+      }
+    };
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+
+    canvas.addEventListener('pointerleave', () => {
+      venn.hoveredNode = null;
+      canvas.classList.remove('pointer');
+      hideVennTooltip();
+    });
+
+    canvas.addEventListener('dblclick', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+      const hitN = hitTestNode(w.x, w.y);
+      if (hitN) { openInspector(hitN.id); return; }
+      const hitC = hitTestCluster(w.x, w.y);
+      if (hitC) setFocusCluster(state.focusCluster === hitC.id ? 'all' : hitC.id);
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const sx = e.clientX - rect.left;
+      const sy = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+      zoomAroundPoint(sx, sy, factor);
+    }, { passive: false });
+
+    dom.zoomInBtn.addEventListener('click', () => zoomAroundPoint(venn.width / 2, venn.height / 2, 1.24));
+    dom.zoomOutBtn.addEventListener('click', () => zoomAroundPoint(venn.width / 2, venn.height / 2, 1 / 1.24));
+    dom.zoomResetBtn.addEventListener('click', () => {
+      if (state.focusCluster !== 'all') focusCameraOnCluster(state.focusCluster);
+      else fitCameraToBounds(30, 45, WORLD_W - 30, WORLD_H - 10, false);
+    });
+
+    window.addEventListener('resize', () => {
+      if (VAULT && state.vizMode === 'venn') resizeVennCanvas();
+    });
+  }
+
+  function zoomAroundPoint(sx, sy, factor) {
+    const newScale = Math.max(0.38, Math.min(3.8, venn.targetCam.scale * factor));
+    const ratio = newScale / venn.targetCam.scale;
+    venn.targetCam.x = sx - (sx - venn.targetCam.x) * ratio;
+    venn.targetCam.y = sy - (sy - venn.targetCam.y) * ratio;
+    venn.targetCam.scale = newScale;
+    updateZoomReadout();
+  }
+
+  /* =========================================================
+     FOCUS CLUSTER BAR & INTERSECTION BREAKDOWN
+     ========================================================= */
+  function renderFocusClusterBar() {
+    const totalCounts = new Map();
+    for (const c of VAULT.clusters) totalCounts.set(c.id, 0);
+    for (const p of VAULT.papers) {
+      for (const cid of (p.clusters || [])) {
+        if (totalCounts.has(cid)) totalCounts.set(cid, totalCounts.get(cid) + 1);
+      }
+    }
+
+    let html = `<span class="focus-label">Focus Cluster:</span>`;
+    html += `
+      <button type="button" class="cluster-pill ${state.focusCluster === 'all' ? 'active' : ''}" data-cluster="all">
+        <span>All ${VAULT.clusters.length} Clusters</span>
+        <span class="cp-count">${VAULT.papers.length}</span>
+      </button>
+    `;
+    for (const c of VAULT.clusters) {
+      const geo = venn.circleMap.get(c.id);
+      const col = geo ? geo.color : (c.color || '#0369a1');
+      const active = state.focusCluster === c.id;
+      html += `
+        <button type="button" class="cluster-pill ${active ? 'active' : ''}" data-cluster="${escHtml(c.id)}" style="--pill-bg:${escHtml(col)}">
+          <span class="c-dot" style="background:${active ? '#fff' : escHtml(col)}"></span>
+          <span>${escHtml(c.name)}</span>
+          <span class="cp-count">${totalCounts.get(c.id) || 0}</span>
+        </button>
+      `;
+    }
+    dom.focusBar.innerHTML = html;
+
+    dom.focusBar.querySelectorAll('[data-cluster]').forEach((btn) => {
+      btn.addEventListener('click', () => setFocusCluster(btn.dataset.cluster));
+    });
+  }
+
+  function setFocusCluster(clusterId) {
+    state.focusCluster = clusterId;
+    state.focusIntersection = null;
+    renderFocusClusterBar();
+    renderIntersectionRibbon();
+    applyFiltersAndRender();
+    if (state.vizMode === 'venn') focusCameraOnCluster(clusterId);
+  }
+
+  function renderIntersectionRibbon() {
+    if (state.focusCluster === 'all') {
+      dom.intersectionRibbon.hidden = true;
+      dom.intersectionRibbon.innerHTML = '';
+      return;
+    }
+
+    const focusCluster = CLUSTER_MAP.get(state.focusCluster);
+    if (!focusCluster) return;
+
+    const memberPapers = VAULT.papers.filter((p) => (p.clusters || []).includes(state.focusCluster));
+    const exclusive = memberPapers.filter((p) => (p.clusters || []).length === 1);
+    const threePlus = memberPapers.filter((p) => (p.clusters || []).length >= 3);
+
+    // Pairwise overlap counts
+    const pairCounts = new Map();
+    for (const p of memberPapers) {
+      for (const other of (p.clusters || [])) {
+        if (other !== state.focusCluster) {
+          pairCounts.set(other, (pairCounts.get(other) || 0) + 1);
+        }
+      }
+    }
+    const sortedPairs = Array.from(pairCounts.entries()).sort((a, b) => b[1] - a[1]);
+
+    const chips = [
+      { key: 'all_focus', label: `All ${focusCluster.name}`, count: memberPapers.length }
+    ];
+    if (exclusive.length > 0) {
+      chips.push({ key: 'exclusive', label: `${focusCluster.name} Exclusive`, count: exclusive.length });
+    }
+    for (const [otherId, count] of sortedPairs) {
+      const oc = CLUSTER_MAP.get(otherId);
+      chips.push({
+        key: `pair:${otherId}`,
+        label: `${shortClusterName(focusCluster.name)} ∩ ${shortClusterName(oc ? oc.name : otherId)}`,
+        count
+      });
+    }
+    if (threePlus.length > 0) {
+      chips.push({ key: 'multi3', label: '3+ Cluster Core', count: threePlus.length });
+    }
+
+    const activeKey = state.focusIntersection ? state.focusIntersection.key : 'all_focus';
+    dom.intersectionRibbon.innerHTML = `
+      <span class="inter-title">
+        <span class="c-dot" style="background:${escHtml(focusCluster.color)}"></span>
+        <span>${escHtml(focusCluster.name)} Breakdown:</span>
+      </span>
+      ${chips.map((ch) => `
+        <button type="button" class="inter-chip ${activeKey === ch.key ? 'active' : ''}" data-inter="${escHtml(ch.key)}">
+          <span>${escHtml(ch.label)}</span>
+          <span class="tab-count">${ch.count}</span>
+        </button>
+      `).join('')}
+    `;
+    dom.intersectionRibbon.hidden = false;
+
+    dom.intersectionRibbon.querySelectorAll('[data-inter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.inter;
+        if (key === 'all_focus') {
+          state.focusIntersection = null;
+        } else if (key === 'exclusive') {
+          state.focusIntersection = { key, label: `${focusCluster.name} Exclusive`, fn: (p) => (p.clusters || []).length === 1 && p.clusters.includes(state.focusCluster) };
+        } else if (key === 'multi3') {
+          state.focusIntersection = { key, label: `${focusCluster.name} (3+ clusters)`, fn: (p) => (p.clusters || []).length >= 3 && p.clusters.includes(state.focusCluster) };
+        } else if (key.startsWith('pair:')) {
+          const otherId = key.slice(5);
+          const oc = CLUSTER_MAP.get(otherId);
+          state.focusIntersection = {
+            key,
+            label: `${shortClusterName(focusCluster.name)} ∩ ${shortClusterName(oc ? oc.name : otherId)}`,
+            fn: (p) => (p.clusters || []).includes(state.focusCluster) && (p.clusters || []).includes(otherId)
+          };
+        }
+        renderIntersectionRibbon();
+        applyFiltersAndRender();
+      });
+    });
+  }
+
+  function shortClusterName(name) {
+    return String(name || '').split(/[,&]/)[0].trim();
+  }
+
+  /* =========================================================
+     MODE B: INTERACTIVE KEYWORD BUBBLE WORD-CLOUD
+     ========================================================= */
+  function renderWordCloud() {
+    // Aggregate keywords across visible papers (or all papers if keyword filter is currently active so user can switch keywords smoothly)
+    const sourcePapers = state.activeKeyword ? VAULT.papers : (state.filteredPapers.length ? state.filteredPapers : VAULT.papers);
+    const freqMap = new Map();
+
+    for (const p of sourcePapers) {
+      const seenInPaper = new Set();
+      for (const rawKw of (p.keywords || [])) {
+        const kw = String(rawKw || '').trim();
+        if (!kw) continue;
+        const norm = kw.toLowerCase();
+        if (seenInPaper.has(norm)) continue;
+        seenInPaper.add(norm);
+
+        let entry = freqMap.get(norm);
+        if (!entry) {
+          entry = { label: kw, norm, count: 0, clusterVotes: new Map() };
+          freqMap.set(norm, entry);
+        }
+        entry.count++;
+        for (const cid of (p.clusters || [])) {
+          entry.clusterVotes.set(cid, (entry.clusterVotes.get(cid) || 0) + 1);
+        }
+      }
+    }
+
+    const topKeywords = Array.from(freqMap.values())
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+      .slice(0, 65);
+
+    if (!topKeywords.length) {
+      dom.wordcloud.innerHTML = `<div class="shelf-empty">No keywords available for the current filter selection.</div>`;
+      return;
+    }
+
+    const maxC = topKeywords[0].count;
+    const minC = topKeywords[topKeywords.length - 1].count;
+
+    // Interleave high-frequency words toward center/distributed organically (deterministic golden-ratio shuffle)
+    const arranged = [];
+    topKeywords.forEach((item, idx) => {
+      if (idx % 2 === 0) arranged.push(item);
+      else arranged.unshift(item);
+    });
+
+    dom.wcSummaryText.textContent = `Showing top ${topKeywords.length} keywords across ${sourcePapers.length} papers (sized by frequency, colored by dominant cluster).`;
+
+    dom.wordcloud.innerHTML = arranged.map((item) => {
+      const ratio = maxC === minC ? 0.5 : (item.count - minC) / (maxC - minC);
+      const sizeRem = (0.78 + ratio * 0.68).toFixed(2);
+      const padV = Math.round(6 + ratio * 6);
+      const padH = Math.round(12 + ratio * 9);
+
+      // Dominant cluster color
+      let domCid = null, domVotes = -1;
+      for (const [cid, v] of item.clusterVotes.entries()) {
+        if (v > domVotes) { domVotes = v; domCid = cid; }
+      }
+      const cObj = domCid ? CLUSTER_MAP.get(domCid) : null;
+      const color = cObj ? cObj.color : '#0369a1';
+      const active = state.activeKeyword && state.activeKeyword.toLowerCase() === item.norm;
+      const h = hashString(item.norm);
+      const dur = (5.4 + (h % 35) / 10).toFixed(1);
+      const delay = (-((h >>> 4) % 50) / 10).toFixed(1);
+
+      return `
+        <button
+          type="button"
+          role="listitem"
+          class="wc-bubble ${active ? 'active' : ''}"
+          data-kw="${escHtml(item.label)}"
+          style="--wc-size:${sizeRem}rem; --wc-pad:${padV}px ${padH}px; --wc-bg:${hexToRgba(color, 0.13)}; --wc-border:${hexToRgba(color, 0.34)}; --wc-fg:${escHtml(color)}; --wc-dur:${dur}s; --wc-delay:${delay}s"
+          title="Filter library by keyword: ${escHtml(item.label)} (${item.count} papers)"
+        >
+          <span>${escHtml(item.label)}</span>
+          <span class="wc-count">${item.count}</span>
+        </button>
+      `;
+    }).join('');
+
+    dom.wordcloud.querySelectorAll('[data-kw]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const kw = btn.dataset.kw;
+        state.activeKeyword = (state.activeKeyword && state.activeKeyword.toLowerCase() === kw.toLowerCase()) ? null : kw;
+        applyFiltersAndRender();
+      });
+    });
+  }
+
+  /* =========================================================
+     SHELF RENDERER (BOOKMARKED & RECENTLY READ)
+     ========================================================= */
+  function renderShelf() {
+    const bmPapers = getBookmarkedPapers();
+    const recPapers = getRecentlyReadPapers();
+    dom.countBookmarked.textContent = String(bmPapers.length);
+    dom.countRecent.textContent = String(recPapers.length);
+
+    dom.tabBookmarked.classList.toggle('active', state.shelfTab === 'bookmarked');
+    dom.tabBookmarked.setAttribute('aria-selected', String(state.shelfTab === 'bookmarked'));
+    dom.tabRecent.classList.toggle('active', state.shelfTab === 'recent');
+    dom.tabRecent.setAttribute('aria-selected', String(state.shelfTab === 'recent'));
+
+    const list = state.shelfTab === 'bookmarked' ? bmPapers : recPapers;
+    if (!list.length) {
+      dom.shelfGrid.innerHTML = `<div class="shelf-empty">No ${state.shelfTab === 'bookmarked' ? 'bookmarked' : 'recently read'} papers yet. Click any paper to bookmark or read!</div>`;
+      return;
+    }
+
+    dom.shelfGrid.innerHTML = list.map((p) => {
+      const bm = isBookmarked(p);
+      const hl = p.highlight_count || 0;
+      const cids = p.clusters || [];
+      const firstC = cids[0] ? CLUSTER_MAP.get(cids[0]) : null;
+      const dots = cids.slice(0, 4).map((cid) => {
+        const c = CLUSTER_MAP.get(cid);
+        return `<span class="c-dot" style="background:${escHtml(c ? c.color : '#0369a1')}" title="${escHtml(c ? c.name : cid)}"></span>`;
+      }).join('');
+
+      return `
+        <article class="shelf-card" tabindex="0" role="button" data-paper-id="${escHtml(p.id)}" aria-label="Inspect ${escHtml(p.title)}">
+          <div class="shelf-card-top">
+            <div class="shelf-meta-left">
+              ${hl > 0 ? `<span class="gold-badge">★ ${hl}</span>` : ''}
+              ${p.year ? `<span class="year-chip">${escHtml(p.year)}</span>` : ''}
+            </div>
+            <button type="button" class="bm-mini-btn ${bm ? 'active' : ''}" data-bm-toggle="${escHtml(p.id)}" aria-label="${bm ? 'Remove bookmark' : 'Bookmark paper'}" title="${bm ? 'Bookmarked' : 'Bookmark'}">
+              ${bm ? '★' : '☆'}
+            </button>
+          </div>
+          <h3 class="shelf-card-title">${escHtml(p.short_title || p.title)}</h3>
+          <div class="shelf-card-authors">${escHtml(p.authors || p.category || 'Research Paper')}</div>
+          <div class="shelf-card-foot">
+            <div class="cluster-dots">
+              ${dots}
+              <span class="shelf-cluster-label">${escHtml(firstC ? shortClusterName(firstC.name) : (p.category || ''))}</span>
+            </div>
+            ${p.source_folder ? `<span class="folder-tag">${escHtml(p.source_folder)}</span>` : ''}
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    dom.shelfGrid.querySelectorAll('[data-paper-id]').forEach((card) => {
+      const open = () => openInspector(card.dataset.paperId);
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('[data-bm-toggle]')) return;
+        open();
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+    });
+
+    dom.shelfGrid.querySelectorAll('[data-bm-toggle]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleBookmark(btn.dataset.bmToggle);
+        renderShelf();
+        if (state.bookmarkedOnly) applyFiltersAndRender();
+      });
+    });
+  }
+
+  /* =========================================================
+     FILTERING, SORTING & HIERARCHICAL FOLDER TREE
+     ========================================================= */
+  function populateCategoryDropdowns() {
+    const catMap = getCanonicalCategoryHierarchy(VAULT.papers);
+    const cats = Array.from(catMap.keys());
+    dom.filterCategory.innerHTML = `<option value="all">All Categories (${cats.length})</option>` +
+      cats.map((c) => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('');
+
+    // Populate source folders strictly from decrypted vault payload (no static pre-unlock leak)
+    const knownSources = new Set();
+    for (const p of VAULT.papers) {
+      if (p.source_folder) knownSources.add(p.source_folder);
+    }
+    dom.filterSource.innerHTML = `<option value="all">All Sources</option>` +
+      Array.from(knownSources).map((s) => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+
+    updateSubcategoryDropdown();
+  }
+
+  function updateSubcategoryDropdown() {
+    const catMap = getCanonicalCategoryHierarchy(VAULT.papers);
+    let subs = [];
+    if (state.category === 'all') {
+      const sSet = new Set();
+      for (const subSet of catMap.values()) for (const s of subSet) sSet.add(s);
+      subs = Array.from(sSet);
+    } else {
+      subs = Array.from(catMap.get(state.category) || []);
+    }
+    const prev = state.subcategory;
+    dom.filterSubcategory.innerHTML = `<option value="all">All Sub-Categories (${subs.length})</option>` +
+      subs.map((s) => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+    if (prev !== 'all' && subs.includes(prev)) {
+      dom.filterSubcategory.value = prev;
+    } else {
+      state.subcategory = 'all';
+      dom.filterSubcategory.value = 'all';
+    }
+  }
+
+  function getCanonicalCategoryHierarchy(papers) {
+    const map = new Map();
+    for (const catObj of (VAULT.categories || [])) {
+      const name = typeof catObj === 'string' ? catObj : catObj.name;
+      if (!name) continue;
+      if (!map.has(name)) map.set(name, new Set());
+      for (const sc of (catObj.subcategories || [])) {
+        map.get(name).add(typeof sc === 'string' ? sc : sc.name);
+      }
+    }
+    for (const p of papers) {
+      const cat = p.category || 'Uncategorized';
+      const sub = p.subcategory || 'General';
+      if (!map.has(cat)) map.set(cat, new Set());
+      map.get(cat).add(sub);
+    }
+    return map;
+  }
+
+  function isPaperDocType(p) {
+    const dt = String(p.doc_type || 'paper').toLowerCase();
+    return dt === 'paper' || dt === 'research_paper' || dt === 'preprint' || dt === 'article' || dt === 'technical_report';
+  }
+
+  function applyFiltersAndRender() {
+    if (!VAULT) return;
+    const q = state.query.trim();
+    state.matchMeta.clear();
+    let fuzzyUsedAny = false;
+
+    const recentClicks = loadRecentClicks();
+    const recentOrder = new Map(recentClicks.map((r, i) => [r.id, recentClicks.length - i]));
+
+    const filtered = [];
+    for (const p of VAULT.papers) {
+      if (state.focusCluster !== 'all' && !(p.clusters || []).includes(state.focusCluster)) continue;
+      if (state.focusIntersection && !state.focusIntersection.fn(p)) continue;
+      if (state.category !== 'all' && (p.category || 'Uncategorized') !== state.category) continue;
+      if (state.subcategory !== 'all' && (p.subcategory || 'General') !== state.subcategory) continue;
+      if (state.source !== 'all' && (p.source_folder || '') !== state.source) continue;
+      if (state.highlightedOnly && !(p.is_highlighted || (p.highlight_count || 0) > 0)) continue;
+      if (state.bookmarkedOnly && !isBookmarked(p)) continue;
+      if (state.versionPairsOnly && !(p.version_note && String(p.version_note).trim())) continue;
+      if (state.papersOnly && !isPaperDocType(p)) continue;
+
+      if (state.activeKeyword) {
+        const kwLow = state.activeKeyword.toLowerCase();
+        const kws = (p.keywords || []).map((k) => String(k).toLowerCase());
+        const hitKw = kws.some((k) => k === kwLow || k.includes(kwLow));
+        if (!hitKw) continue;
+      }
+
+      if (q) {
+        const m = fuzzyScorePaper(p, q);
+        if (m.score <= 0) continue;
+        state.matchMeta.set(p.id, m);
+        if (m.isFuzzy) fuzzyUsedAny = true;
+      }
+
+      filtered.push(p);
+    }
+
+    // Sort
+    const sortMode = state.sortBy;
+    filtered.sort((a, b) => {
+      if (sortMode === 'relevance' && q) {
+        const sa = (state.matchMeta.get(a.id) || {}).score || 0;
+        const sb = (state.matchMeta.get(b.id) || {}).score || 0;
+        if (sb !== sa) return sb - sa;
+      }
+      if (sortMode === 'recent') {
+        const ra = recentOrder.get(a.id) || 0;
+        const rb = recentOrder.get(b.id) || 0;
+        if (rb !== ra) return rb - ra;
+        const ma = parseMtime(a.mtime);
+        const mb = parseMtime(b.mtime);
+        if (mb !== ma) return mb - ma;
+      }
+      if (sortMode === 'year') {
+        const ya = Number(a.year) || 0;
+        const yb = Number(b.year) || 0;
+        if (yb !== ya) return yb - ya;
+      }
+      if (sortMode === 'title') {
+        return String(a.title || '').localeCompare(String(b.title || ''));
+      }
+      // Default / tie-breaker: Most Highlighted -> Year -> Title
+      const ha = a.highlight_count || 0;
+      const hb = b.highlight_count || 0;
+      if (hb !== ha) return hb - ha;
+      const ya = Number(a.year) || 0;
+      const yb = Number(b.year) || 0;
+      if (yb !== ya) return yb - ya;
+      return String(a.title || '').localeCompare(String(b.title || ''));
+    });
+
+    state.filteredPapers = filtered;
+    state.hasFuzzyHits = fuzzyUsedAny;
+    venn.visibleSet = new Set(filtered.map((p) => p.id));
+
+    // Update search & filter chrome
+    dom.resultCount.textContent = `Showing ${filtered.length} of ${VAULT.papers.length} papers`;
+    dom.fuzzyIndicator.hidden = !(q && fuzzyUsedAny);
+    dom.searchClearBtn.hidden = !q;
+    dom.searchKbdHint.hidden = Boolean(q);
+
+    const anyFilter = hasActiveFilters();
+    dom.resetFiltersBtn.hidden = !anyFilter;
+    renderActiveFilterPills();
+
+    // Update WordCloud if visible
+    if (state.vizMode === 'cloud') renderWordCloud();
+
+    // Render Folder Tree (auto-expand when actively searching or filtering narrowly)
+    const autoExpand = Boolean(q || state.activeKeyword || state.focusIntersection || state.category !== 'all' || state.subcategory !== 'all' || filtered.length <= 28);
+    renderFolderTree(filtered, autoExpand);
+  }
+
+  function hasActiveFilters() {
+    return Boolean(
+      state.query.trim() ||
+      state.focusCluster !== 'all' ||
+      state.focusIntersection ||
+      state.activeKeyword ||
+      state.category !== 'all' ||
+      state.subcategory !== 'all' ||
+      state.source !== 'all' ||
+      state.highlightedOnly ||
+      state.bookmarkedOnly ||
+      state.versionPairsOnly ||
+      state.papersOnly
+    );
+  }
+
+  function renderActiveFilterPills() {
+    const pills = [];
+    if (state.focusCluster !== 'all') {
+      const c = CLUSTER_MAP.get(state.focusCluster);
+      pills.push({ label: `Cluster: ${c ? c.name : state.focusCluster}`, clear: () => setFocusCluster('all') });
+    }
+    if (state.focusIntersection) {
+      pills.push({ label: `Overlap: ${state.focusIntersection.label}`, clear: () => { state.focusIntersection = null; renderIntersectionRibbon(); applyFiltersAndRender(); } });
+    }
+    if (state.activeKeyword) {
+      pills.push({ label: `Keyword: ${state.activeKeyword}`, clear: () => { state.activeKeyword = null; applyFiltersAndRender(); } });
+    }
+    if (!pills.length) {
+      dom.activeFilterPills.hidden = true;
+      dom.activeFilterPills.innerHTML = '';
+      return;
+    }
+    dom.activeFilterPills.hidden = false;
+    dom.activeFilterPills.innerHTML = pills.map((pl, idx) => `
+      <span class="af-pill">
+        <span>${escHtml(pl.label)}</span>
+        <button type="button" data-clear-pill="${idx}" aria-label="Remove ${escHtml(pl.label)}">×</button>
+      </span>
+    `).join('');
+    dom.activeFilterPills.querySelectorAll('[data-clear-pill]').forEach((btn) => {
+      btn.addEventListener('click', () => pills[Number(btn.dataset.clearPill)].clear());
+    });
+  }
+
+  function resetAllFilters() {
+    state.query = '';
+    dom.fuzzySearch.value = '';
+    state.focusCluster = 'all';
+    state.focusIntersection = null;
+    state.activeKeyword = null;
+    state.category = 'all';
+    state.subcategory = 'all';
+    state.source = 'all';
+    state.highlightedOnly = false;
+    state.bookmarkedOnly = false;
+    state.versionPairsOnly = false;
+    state.papersOnly = false;
+    state.sortBy = 'highlights';
+    state.sortBeforeSearch = null;
+
+    dom.filterCategory.value = 'all';
+    updateSubcategoryDropdown();
+    dom.filterSource.value = 'all';
+    dom.filterSort.value = 'highlights';
+    syncToggleChips();
+    renderFocusClusterBar();
+    renderIntersectionRibbon();
+    applyFiltersAndRender();
+    if (state.vizMode === 'venn') focusCameraOnCluster('all');
+  }
+
+  function syncToggleChips() {
+    dom.chipHighlighted.classList.toggle('active', state.highlightedOnly);
+    dom.chipHighlighted.setAttribute('aria-pressed', String(state.highlightedOnly));
+    dom.chipBookmarked.classList.toggle('active', state.bookmarkedOnly);
+    dom.chipBookmarked.setAttribute('aria-pressed', String(state.bookmarkedOnly));
+    dom.chipVersions.classList.toggle('active', state.versionPairsOnly);
+    dom.chipVersions.setAttribute('aria-pressed', String(state.versionPairsOnly));
+    dom.chipPapersOnly.classList.toggle('active', state.papersOnly);
+    dom.chipPapersOnly.setAttribute('aria-pressed', String(state.papersOnly));
+  }
+
+  function highlightQueryTerms(text, query) {
+    const escaped = escHtml(text);
+    const terms = tokenize(query).filter((t) => t.length >= 2);
+    if (!terms.length) return escaped;
+    const pattern = terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    try {
+      return escaped.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>');
+    } catch {
+      return escaped;
+    }
+  }
+
+  function renderFolderTree(papers, autoExpand) {
+    if (!papers.length) {
+      dom.treeContainer.innerHTML = `
+        <div class="tree-empty">
+          <strong>No matching papers found.</strong><br>
+          Try loosening a filter, clearing a keyword bubble, or checking the fuzzy search box.
+        </div>
+      `;
+      dom.treeSub.textContent = '0 categories · 0 matching papers';
+      return;
+    }
+
+    // Group papers by Category -> Sub-category preserving canonical order
+    const catOrder = new Map();
+    (VAULT.categories || []).forEach((c, i) => {
+      const name = typeof c === 'string' ? c : c.name;
+      if (name) catOrder.set(name, i);
+    });
+
+    const tree = new Map();
+    for (const p of papers) {
+      const cat = p.category || 'Uncategorized';
+      const sub = p.subcategory || 'General';
+      if (!tree.has(cat)) tree.set(cat, new Map());
+      const subMap = tree.get(cat);
+      if (!subMap.has(sub)) subMap.set(sub, []);
+      subMap.get(sub).push(p);
+    }
+
+    const sortedCats = Array.from(tree.keys()).sort((a, b) => {
+      const ia = catOrder.has(a) ? catOrder.get(a) : 999;
+      const ib = catOrder.has(b) ? catOrder.get(b) : 999;
+      return ia - ib || a.localeCompare(b);
+    });
+
+    let totalSubCount = 0;
+    for (const subMap of tree.values()) totalSubCount += subMap.size;
+    dom.treeSub.textContent = `${sortedCats.length} categories · ${totalSubCount} sub-categories · ${papers.length} visible papers`;
+
+    dom.treeContainer.innerHTML = sortedCats.map((cat) => {
+      const subMap = tree.get(cat);
+      const catPapersCount = Array.from(subMap.values()).reduce((sum, arr) => sum + arr.length, 0);
+      const catHighlightedCount = Array.from(subMap.values()).reduce((sum, arr) => sum + arr.filter((p) => (p.highlight_count || 0) > 0).length, 0);
+      const catOpen = autoExpand || state.openCategories.has(cat);
+
+      const sortedSubs = Array.from(subMap.keys()).sort((a, b) => a.localeCompare(b));
+      const subsHtml = sortedSubs.map((sub) => {
+        const subKey = `${cat}|||${sub}`;
+        const subPapers = subMap.get(sub);
+        const subOpen = autoExpand || state.openSubcategories.has(subKey);
+
+        const rowsHtml = subPapers.map((p) => {
+          const hl = p.highlight_count || 0;
+          const isHl = Boolean(p.is_highlighted || hl > 0);
+          const bm = isBookmarked(p);
+          const clusterBadges = (p.clusters || []).slice(0, 3).map((cid) => {
+            const c = CLUSTER_MAP.get(cid);
+            return `<span class="c-badge-sm" style="background:${escHtml(c ? c.color : '#0369a1')}">${escHtml(shortClusterName(c ? c.name : cid))}</span>`;
+          }).join('');
+
+          return `
+            <button type="button" class="paper-row" data-open-paper="${escHtml(p.id)}">
+              <div class="paper-row-main">
+                ${isHl ? `<span class="pr-star" title="Highlighted paper">★</span>` : (bm ? `<span class="pr-star" title="Bookmarked">🔖</span>` : '')}
+                <span class="pr-title">${highlightQueryTerms(p.title || p.short_title, state.query)}</span>
+              </div>
+              <div class="paper-row-badges">
+                ${p.year ? `<span class="mini-pill">${escHtml(p.year)}</span>` : ''}
+                ${p.arxiv_id ? `<span class="mini-pill arxiv">arXiv:${escHtml(p.arxiv_id)}${p.arxiv_ver ? escHtml(p.arxiv_ver) : ''}</span>` : ''}
+                ${hl > 0 ? `<span class="gold-badge">★ ${hl} highlights</span>` : ''}
+                ${p.version_note ? `<span class="mini-pill ver" title="${escHtml(p.version_note)}">⇄ Version Pair</span>` : ''}
+                ${clusterBadges}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="tree-sub ${subOpen ? 'open' : ''}" data-sub-key="${escHtml(subKey)}">
+            <button type="button" class="tree-sub-head" aria-expanded="${subOpen}">
+              <span class="tree-sub-left">
+                <span class="tree-chevron" aria-hidden="true">▸</span>
+                <span aria-hidden="true">📂</span>
+                <span class="tree-sub-name">${escHtml(sub)}</span>
+              </span>
+              <span class="tree-count-pill">${subPapers.length}</span>
+            </button>
+            <div class="tree-collapse">
+              <div class="tree-collapse-inner">
+                <div class="tree-papers">${rowsHtml}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="tree-cat ${catOpen ? 'open' : ''}" data-cat-key="${escHtml(cat)}">
+          <button type="button" class="tree-cat-head" aria-expanded="${catOpen}">
+            <span class="tree-cat-left">
+              <span class="tree-chevron" aria-hidden="true">▸</span>
+              <span aria-hidden="true">📁</span>
+              <span class="tree-cat-name">${escHtml(cat)}</span>
+            </span>
+            <span class="shelf-meta-left">
+              ${catHighlightedCount > 0 ? `<span class="gold-badge">★ ${catHighlightedCount}</span>` : ''}
+              <span class="tree-count-pill">${catPapersCount}</span>
+            </span>
+          </button>
+          <div class="tree-collapse">
+            <div class="tree-collapse-inner">
+              <div class="tree-sub-list">${subsHtml}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Bind toggles & paper clicks
+    dom.treeContainer.querySelectorAll('.tree-cat-head').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const el = btn.closest('.tree-cat');
+        const key = el.dataset.catKey;
+        const willOpen = !el.classList.contains('open');
+        el.classList.toggle('open', willOpen);
+        btn.setAttribute('aria-expanded', String(willOpen));
+        if (willOpen) state.openCategories.add(key);
+        else state.openCategories.delete(key);
+      });
+    });
+
+    dom.treeContainer.querySelectorAll('.tree-sub-head').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const el = btn.closest('.tree-sub');
+        const key = el.dataset.subKey;
+        const willOpen = !el.classList.contains('open');
+        el.classList.toggle('open', willOpen);
+        btn.setAttribute('aria-expanded', String(willOpen));
+        if (willOpen) state.openSubcategories.add(key);
+        else state.openSubcategories.delete(key);
+      });
+    });
+
+    dom.treeContainer.querySelectorAll('[data-open-paper]').forEach((row) => {
+      row.addEventListener('click', () => openInspector(row.dataset.openPaper));
+    });
+  }
+
+  /* =========================================================
+     PAPER INSPECTOR SLIDE-OVER DRAWER
+     ========================================================= */
+  function openInspector(paperId) {
+    const p = PAPER_MAP.get(paperId);
+    if (!p) return;
+    state.activePaperId = paperId;
+    recordRecentClick(paperId);
+    renderShelf();
+
+    dom.inspectorCrumb.textContent = `${p.category || 'Uncategorized'}  →  ${p.subcategory || 'General'}`;
+    updateInspectorBookmarkButton(p);
+
+    const hl = p.highlight_count || 0;
+    const annot = p.annot_total || 0;
+    const metaChips = [
+      p.year ? `Year: ${p.year}` : null,
+      p.pages ? `${p.pages} pages` : null,
+      p.size_mb != null ? `${Number(p.size_mb).toFixed(2)} MB` : null,
+      p.source_folder ? `Folder: ${p.source_folder}` : null,
+      p.doc_type ? `Type: ${p.doc_type}` : null,
+      p.arxiv_id ? `arXiv:${p.arxiv_id}${p.arxiv_ver || ''}` : null,
+      p.mtime ? `Modified: ${String(p.mtime).slice(0, 10)}` : null
+    ].filter(Boolean);
+
+    const clustersHtml = (p.clusters || []).map((cid) => {
+      const c = CLUSTER_MAP.get(cid);
+      const col = c ? c.color : '#0369a1';
+      return `<button type="button" class="ins-cluster-btn" data-ins-cluster="${escHtml(cid)}" style="background:${escHtml(col)}">${escHtml(c ? c.name : cid)}</button>`;
+    }).join('');
+
+    const keywordsHtml = (p.keywords || []).map((kw) =>
+      `<button type="button" class="ins-kw-btn" data-ins-kw="${escHtml(kw)}">${escHtml(kw)}</button>`
+    ).join('');
+
+    const dupList = Array.isArray(p.merged_duplicates) ? p.merged_duplicates.filter(Boolean) : [];
+    const dropboxDisplay = p.dropbox_rel
+      ? (/^dropbox[\\/]/i.test(p.dropbox_rel) ? p.dropbox_rel : `Dropbox/${p.dropbox_rel}`)
+      : '';
+
+    dom.inspectorBody.innerHTML = `
+      <h2 class="ins-title" id="inspector-title">${escHtml(p.title)}</h2>
+      ${p.short_title && p.short_title !== p.title ? `<p class="ins-short">${escHtml(p.short_title)}</p>` : ''}
+      ${p.authors ? `<div class="ins-authors">${escHtml(p.authors)}</div>` : ''}
+
+      <div class="ins-meta-grid">
+        ${metaChips.map((m) => `<span class="ins-stat-pill">${escHtml(m)}</span>`).join('')}
+      </div>
+
+      ${(hl > 0 || annot > 0) ? `
+        <div class="ins-highlight-banner">
+          <span>★</span>
+          <span>${hl} highlight${hl === 1 ? '' : 's'} · ${annot} annotation${annot === 1 ? '' : 's'}</span>
+        </div>
+      ` : ''}
+
+      ${p.version_note ? `
+        <div class="ins-callout">
+          <strong>⇄ Version Note:</strong> ${escHtml(p.version_note)}
+        </div>
+      ` : ''}
+
+      ${dupList.length ? `
+        <div class="ins-callout dup">
+          <strong>Merged Duplicates (${dupList.length}):</strong><br>
+          ${dupList.map((d) => `• ${escHtml(typeof d === 'string' ? d : JSON.stringify(d))}`).join('<br>')}
+        </div>
+      ` : ''}
+
+      <div>
+        <h3 class="ins-section-label">Plain-English Summary</h3>
+        <div class="ins-summary">${escHtml(p.summary || 'No summary recorded yet.')}</div>
+      </div>
+
+      <div>
+        <h3 class="ins-section-label">Research Clusters (Click to Focus Venn)</h3>
+        <div class="ins-clusters">${clustersHtml || '<span class="ins-stat-pill">Unassigned</span>'}</div>
+      </div>
+
+      <div>
+        <h3 class="ins-section-label">Keywords (${(p.keywords || []).length} — Click to Search)</h3>
+        <div class="ins-keywords">${keywordsHtml || '<span class="ins-stat-pill">No keywords</span>'}</div>
+      </div>
+
+      ${dropboxDisplay ? `
+        <div>
+          <h3 class="ins-section-label">Dropbox Archive Path</h3>
+          <div class="ins-path-box">${escHtml(dropboxDisplay)}</div>
+        </div>
+      ` : ''}
+    `;
+
+    // Footer buttons
+    const arxivUrl = safeHttpUrl(p.arxiv_url);
+    const pdfUrl = safeHttpUrl(p.pdf_url);
+    dom.inspectorFoot.innerHTML = `
+      ${arxivUrl ? `<a class="action-btn primary" href="${escHtml(arxivUrl)}" target="_blank" rel="noopener noreferrer">Open arXiv Page ↗</a>` : ''}
+      ${pdfUrl ? `<a class="action-btn accent" href="${escHtml(pdfUrl)}" target="_blank" rel="noopener noreferrer">Open arXiv PDF ↗</a>` : ''}
+      ${dropboxDisplay ? `<button type="button" class="action-btn" id="copy-dropbox-btn">📋 Copy Dropbox Path</button>` : ''}
+    `;
+
+    // Bind clickable cluster badges inside drawer
+    dom.inspectorBody.querySelectorAll('[data-ins-cluster]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cid = btn.dataset.insCluster;
+        closeInspector();
+        setVizMode('venn');
+        setFocusCluster(cid);
+        dom.explorerHeading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // Bind clickable keyword pills inside drawer
+    dom.inspectorBody.querySelectorAll('[data-ins-kw]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const kw = btn.dataset.insKw;
+        closeInspector();
+        state.query = kw;
+        dom.fuzzySearch.value = kw;
+        state.sortBy = 'relevance';
+        dom.filterSort.value = 'relevance';
+        applyFiltersAndRender();
+        $('filter-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    // Bind copy Dropbox path button
+    const copyBtn = $('copy-dropbox-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(dropboxDisplay);
+          showToast('Copied Dropbox path to clipboard');
+          copyBtn.textContent = '✓ Copied!';
+          setTimeout(() => { copyBtn.textContent = '📋 Copy Dropbox Path'; }, 1600);
+        } catch {
+          showToast(dropboxDisplay);
+        }
+      });
+    }
+
+    dom.drawerBackdrop.classList.add('open');
+    dom.inspectorDrawer.classList.add('open');
+    dom.inspectorDrawer.setAttribute('aria-hidden', 'false');
+    dom.inspectorCloseBtn.focus();
+  }
+
+  function updateInspectorBookmarkButton(p) {
+    const bm = isBookmarked(p);
+    dom.inspectorBookmarkBtn.textContent = bm ? '★ Bookmarked' : '☆ Bookmark';
+    dom.inspectorBookmarkBtn.setAttribute('aria-pressed', String(bm));
+  }
+
+  function closeInspector() {
+    state.activePaperId = null;
+    dom.drawerBackdrop.classList.remove('open');
+    dom.inspectorDrawer.classList.remove('open');
+    dom.inspectorDrawer.setAttribute('aria-hidden', 'true');
+  }
+
+  /* =========================================================
+     VISUALIZATION MODE SWITCHING & STATS RENDERING
+     ========================================================= */
+  function setVizMode(mode) {
+    state.vizMode = mode;
+    const isVenn = mode === 'venn';
+    dom.modeVennBtn.classList.toggle('active', isVenn);
+    dom.modeVennBtn.setAttribute('aria-selected', String(isVenn));
+    dom.modeCloudBtn.classList.toggle('active', !isVenn);
+    dom.modeCloudBtn.setAttribute('aria-selected', String(!isVenn));
+
+    dom.vennStage.hidden = !isVenn;
+    dom.focusBar.hidden = !isVenn;
+    dom.intersectionRibbon.hidden = !isVenn || state.focusCluster === 'all';
+    dom.wordcloudStage.hidden = isVenn;
+
+    if (isVenn) {
+      dom.explorerHeading.textContent = 'Overlapping Venn Cluster Constellation';
+      dom.explorerSub.textContent = 'Every bubble floats inside the exact geometric intersection of its clusters. Hover for energy threads, click any paper to inspect.';
+      resizeVennCanvas();
+    } else {
+      dom.explorerHeading.textContent = 'Interactive Keyword Bubble Cloud';
+      dom.explorerSub.textContent = 'Top keywords across visible papers sized by frequency and color-coded by dominant research cluster. Click any bubble to filter.';
+      renderWordCloud();
+    }
+  }
+
+  function renderStatsBar() {
+    const s = VAULT.stats || {};
+    const totalPapers = s.total_papers ?? VAULT.papers.length;
+    const highlighted = s.highlighted_count ?? VAULT.papers.filter((p) => p.is_highlighted || (p.highlight_count || 0) > 0).length;
+    const clusterCount = (VAULT.clusters || []).length;
+    const dupResolved = s.duplicates_resolved ?? 0;
+    const scanned = s.total_scanned ?? totalPapers;
+    const quarantined = s.quarantined_count ?? 0;
+
+    const items = [
+      `<strong>${totalPapers}</strong> Curated Papers`,
+      `<strong>${highlighted}</strong> Highlighted`,
+      `<strong>${clusterCount}</strong> Overlapping Clusters`,
+      `<strong>${dupResolved}</strong> Duplicates Merged`,
+      `<strong>${scanned}</strong> PDFs Scanned`
+    ];
+    if (quarantined > 0) items.push(`<strong>${quarantined}</strong> Quarantined`);
+
+    dom.statsRow.innerHTML = items.map((html, idx) =>
+      `${idx > 0 ? '<span class="stat-div" aria-hidden="true"></span>' : ''}<span class="stat-item">${html}</span>`
+    ).join('');
+  }
+
+  /* =========================================================
+     MOUNT UNLOCKED LIBRARY
+     ========================================================= */
+  function mountUnlockedLibrary(data, instant) {
+    VAULT = data;
+    PAPER_MAP.clear();
+    CLUSTER_MAP.clear();
+
+    const rawClusters = Array.isArray(data.clusters) ? data.clusters : [];
+    rawClusters.forEach((c, idx) => {
+      const preset = CLUSTER_LAYOUT[c.id];
+      CLUSTER_MAP.set(c.id, {
+        ...c,
+        color: c.color || (preset ? preset.color : FALLBACK_COLORS[idx % FALLBACK_COLORS.length])
+      });
+    });
+
+    const papers = Array.isArray(data.papers) ? data.papers : [];
+    for (const p of papers) {
+      if (!p.id) p.id = `paper_${PAPER_MAP.size + 1}`;
+      PAPER_MAP.set(p.id, p);
+    }
+
+    // Open first 2 categories by default for inviting instant scan
+    state.openCategories.clear();
+    state.openSubcategories.clear();
+    const initialCats = Array.from(getCanonicalCategoryHierarchy(papers).keys()).slice(0, 2);
+    initialCats.forEach((c) => state.openCategories.add(c));
+
+    buildSearchIndex(papers);
+    buildVennGeometry();
+    renderStatsBar();
+    renderShelf();
+    renderFocusClusterBar();
+    populateCategoryDropdowns();
+    syncToggleChips();
+    applyFiltersAndRender();
+
+    // Smooth glass dissolve transition from Lock Screen -> Unlocked App
+    if (instant) {
+      dom.lockScreen.hidden = true;
+      dom.appShell.hidden = false;
+      dom.appShell.classList.add('visible');
+      requestAnimationFrame(() => {
+        resizeVennCanvas();
+        startVennLoop();
+      });
+    } else {
+      dom.lockCard.classList.add('unlocked');
+      dom.lockScreen.classList.add('dissolving');
+      dom.appShell.hidden = false;
+      setTimeout(() => {
+        dom.lockScreen.hidden = true;
+        dom.appShell.classList.add('visible');
+        resizeVennCanvas();
+        startVennLoop();
+      }, 420);
+    }
+  }
+
+  /* =========================================================
+     EVENT WIRING
+     ========================================================= */
+  let controlsBound = false;
+  function bindGlobalEvents() {
+    if (controlsBound) return;
+    controlsBound = true;
+
+    // Lock screen form submission
+    dom.lockForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pw = dom.pwInput.value;
+      if (!pw) {
+        triggerLockError('Please enter your vault password.');
+        return;
+      }
+      dom.lockError.textContent = '';
+      dom.unlockBtn.disabled = true;
+      dom.unlockBtnLabel.textContent = 'Decrypting Vault…';
+
+      try {
+        const decrypted = await unlockWithPassword(pw);
+        mountUnlockedLibrary(decrypted, false);
+      } catch (err) {
+        dom.unlockBtn.disabled = false;
+        dom.unlockBtnLabel.textContent = 'Unlock Library';
+        const isAuthErr = err && (err.name === 'OperationError' || /decrypt/i.test(String(err.message)));
+        triggerLockError(isAuthErr ? 'Incorrect password. Please try again.' : (err.message || 'Failed to unlock vault.'));
+      }
+    });
+
+    dom.pwToggle.addEventListener('click', () => {
+      const showing = dom.pwInput.type === 'text';
+      dom.pwInput.type = showing ? 'password' : 'text';
+      dom.pwToggle.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+      dom.pwInput.focus();
+    });
+
+    // Lock Vault button
+    dom.lockVaultBtn.addEventListener('click', lockVault);
+
+    // Motion toggle
+    dom.motionToggle.addEventListener('click', () => {
+      const paused = document.body.classList.toggle('motion-paused');
+      dom.motionToggle.setAttribute('aria-pressed', String(paused));
+      dom.motionLabel.textContent = paused ? 'Motion Paused' : 'Pause Motion';
+    });
+
+    // Shelf tabs & scroll arrows
+    dom.tabBookmarked.addEventListener('click', () => { state.shelfTab = 'bookmarked'; renderShelf(); });
+    dom.tabRecent.addEventListener('click', () => { state.shelfTab = 'recent'; renderShelf(); });
+    dom.shelfPrev.addEventListener('click', () => dom.shelfGrid.scrollBy({ left: -300, behavior: 'smooth' }));
+    dom.shelfNext.addEventListener('click', () => dom.shelfGrid.scrollBy({ left: 300, behavior: 'smooth' }));
+
+    // Explorer mode switch
+    dom.modeVennBtn.addEventListener('click', () => setVizMode('venn'));
+    dom.modeCloudBtn.addEventListener('click', () => setVizMode('cloud'));
+
+    // Fuzzy search input
+    let searchTimer = null;
+    dom.fuzzySearch.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        const nextQ = dom.fuzzySearch.value;
+        const wasEmpty = !state.query.trim();
+        const isNowEmpty = !nextQ.trim();
+        state.query = nextQ;
+
+        if (wasEmpty && !isNowEmpty) {
+          state.sortBeforeSearch = state.sortBy;
+          state.sortBy = 'relevance';
+          dom.filterSort.value = 'relevance';
+        } else if (!wasEmpty && isNowEmpty && state.sortBeforeSearch) {
+          state.sortBy = state.sortBeforeSearch;
+          dom.filterSort.value = state.sortBy;
+          state.sortBeforeSearch = null;
+        }
+        applyFiltersAndRender();
+      }, 90);
+    });
+
+    dom.searchClearBtn.addEventListener('click', () => {
+      state.query = '';
+      dom.fuzzySearch.value = '';
+      if (state.sortBeforeSearch) {
+        state.sortBy = state.sortBeforeSearch;
+        dom.filterSort.value = state.sortBy;
+        state.sortBeforeSearch = null;
+      }
+      applyFiltersAndRender();
+      dom.fuzzySearch.focus();
+    });
+
+    // Faceted selects
+    dom.filterCategory.addEventListener('change', () => {
+      state.category = dom.filterCategory.value;
+      state.subcategory = 'all';
+      updateSubcategoryDropdown();
+      applyFiltersAndRender();
+    });
+
+    dom.filterSubcategory.addEventListener('change', () => {
+      state.subcategory = dom.filterSubcategory.value;
+      applyFiltersAndRender();
+    });
+
+    dom.filterSource.addEventListener('change', () => {
+      state.source = dom.filterSource.value;
+      applyFiltersAndRender();
+    });
+
+    dom.filterSort.addEventListener('change', () => {
+      state.sortBy = dom.filterSort.value;
+      state.sortBeforeSearch = null;
+      applyFiltersAndRender();
+    });
+
+    // Quick toggle chips
+    dom.chipHighlighted.addEventListener('click', () => {
+      state.highlightedOnly = !state.highlightedOnly;
+      syncToggleChips();
+      applyFiltersAndRender();
+    });
+    dom.chipBookmarked.addEventListener('click', () => {
+      state.bookmarkedOnly = !state.bookmarkedOnly;
+      syncToggleChips();
+      applyFiltersAndRender();
+    });
+    dom.chipVersions.addEventListener('click', () => {
+      state.versionPairsOnly = !state.versionPairsOnly;
+      syncToggleChips();
+      applyFiltersAndRender();
+    });
+    dom.chipPapersOnly.addEventListener('click', () => {
+      state.papersOnly = !state.papersOnly;
+      syncToggleChips();
+      applyFiltersAndRender();
+    });
+
+    dom.resetFiltersBtn.addEventListener('click', resetAllFilters);
+
+    // Tree Expand / Collapse All
+    dom.expandAllBtn.addEventListener('click', () => {
+      dom.treeContainer.querySelectorAll('.tree-cat').forEach((el) => {
+        el.classList.add('open');
+        el.querySelector('.tree-cat-head')?.setAttribute('aria-expanded', 'true');
+        state.openCategories.add(el.dataset.catKey);
+      });
+      dom.treeContainer.querySelectorAll('.tree-sub').forEach((el) => {
+        el.classList.add('open');
+        el.querySelector('.tree-sub-head')?.setAttribute('aria-expanded', 'true');
+        state.openSubcategories.add(el.dataset.subKey);
+      });
+    });
+
+    dom.collapseAllBtn.addEventListener('click', () => {
+      state.openCategories.clear();
+      state.openSubcategories.clear();
+      dom.treeContainer.querySelectorAll('.tree-cat').forEach((el) => {
+        el.classList.remove('open');
+        el.querySelector('.tree-cat-head')?.setAttribute('aria-expanded', 'false');
+      });
+      dom.treeContainer.querySelectorAll('.tree-sub').forEach((el) => {
+        el.classList.remove('open');
+        el.querySelector('.tree-sub-head')?.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // Inspector Drawer controls
+    dom.drawerBackdrop.addEventListener('click', closeInspector);
+    dom.inspectorCloseBtn.addEventListener('click', closeInspector);
+    dom.inspectorBookmarkBtn.addEventListener('click', () => {
+      if (!state.activePaperId) return;
+      toggleBookmark(state.activePaperId);
+      const p = PAPER_MAP.get(state.activePaperId);
+      if (p) updateInspectorBookmarkButton(p);
+      renderShelf();
+      if (state.bookmarkedOnly) applyFiltersAndRender();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (state.activePaperId) closeInspector();
+      } else if (e.key === '/' && VAULT && document.activeElement !== dom.fuzzySearch && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+        e.preventDefault();
+        dom.fuzzySearch.focus();
+      }
+    });
+
+    bindVennEvents();
+  }
+
+  function triggerLockError(msg) {
+    dom.lockError.textContent = msg;
+    dom.lockCard.classList.remove('shake');
+    void dom.lockCard.offsetWidth; // trigger reflow for replayable shake
+    dom.lockCard.classList.add('shake');
+    dom.pwInput.select();
+    dom.pwInput.focus();
+  }
+
+  /* =========================================================
+     BOOT
+     ========================================================= */
+  bindGlobalEvents();
+  tryRestoreSessionUnlock();
+})();
+</script>
+</body>
+</html>
