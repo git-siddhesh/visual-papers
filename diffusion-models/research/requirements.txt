@@ -1,0 +1,8 @@
+PyMuPDF==1.27.2.3
+pymupdf4llm==0.2.9
+beautifulsoup4==4.13.5
+markdownify==1.2.3
+six==1.17.0
+soupsieve==2.10
+tabulate==0.10.0
+typing-extensions==4.16.0

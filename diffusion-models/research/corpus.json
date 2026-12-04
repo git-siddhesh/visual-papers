@@ -1,0 +1,38 @@
+{
+  "papers": [
+    {"key":"ddpm","id":"2006.11239","track":"Continuous","focus":"Forward/reverse Gaussian chains, U-Net, denoising and likelihood."},
+    {"key":"sde","id":"2011.13456","track":"Continuous","focus":"Reverse-time SDE, probability-flow ODE and predictor–corrector."},
+    {"key":"ddim","id":"2010.02502","track":"Continuous","focus":"Non-Markovian construction and reduced-step sampling."},
+    {"key":"edm","id":"2206.00364","track":"Continuous","focus":"Noise parameterization, preconditioning and solver ablations."},
+    {"key":"flow-matching","id":"2210.02747","track":"Continuous","focus":"Conditional probability paths and vector-field regression."},
+    {"key":"ldm","id":"2112.10752","track":"Continuous","focus":"Autoencoder, latent-space denoiser, conditioning via cross-attention."},
+    {"key":"dit","id":"2212.09748","track":"Continuous","focus":"Latent patches, adaptive normalization, token count and scaling."},
+    {"key":"sd3","id":"2403.03206","track":"Continuous","focus":"Rectified flow, timestep density and joint text/image attention."},
+    {"key":"cfg","id":"2207.12598","track":"Continuous","focus":"Conditional/unconditional score combination and tradeoffs."},
+    {"key":"d3pm","id":"2107.03006","track":"Language","focus":"Categorical transition kernels and the absorbing mask."},
+    {"key":"sedd","id":"2310.16834","track":"Language","focus":"Score entropy, ratios on a discrete state space."},
+    {"key":"mdlm","id":"2406.07524","track":"Language","focus":"SUBS reverse parameterization and weighted masked-token likelihood."},
+    {"key":"llada","id":"2502.09992","track":"Language","focus":"Large-scale masked text training, fixed prompt and sampled completion."},
+    {"key":"dream","id":"2508.15487","track":"Language","focus":"Warm-started text diffusion, token rescheduling and unusual output orders."},
+    {"key":"block-diffusion","id":"2503.09573","track":"Language","focus":"AR across blocks, diffusion within, block-causal conditioning and KV reuse."},
+    {"key":"remdm","id":"2503.00307","track":"Language","focus":"A modified reverse chain can mask a previously revealed token."},
+    {"key":"diffusiongemma","id":"2608.00146","track":"Language","focus":"Encoder/decoder cache boundary, canvas denoising, sampler distillation and reinforcement learning."},
+    {"key":"speculative-decoding","id":"2211.17192","track":"Drafting","focus":"Target-law preservation by acceptance and residual sampling."},
+    {"key":"eagle3","id":"2503.01840","track":"Drafting","focus":"Autoregressive draft, feature fusion and training-time test."},
+    {"key":"dflash","id":"2602.06036","track":"Drafting","focus":"Target-conditioned parallel block drafting."},
+    {"key":"dspark","id":"2607.05147","track":"Drafting","focus":"Parallel backbone, Markov refiner, confidence, budgeted prefix selection and verification."}
+  ],
+  "repositories": [
+    {"key":"DeepSpec","repo":"deepseek-ai/DeepSpec","paths":["config","deepspec","scripts","assets"]},
+    {"key":"DFlash","repo":"z-lab/dflash","paths":["dflash","docs","assets"]},
+    {"key":"DDPM","repo":"hojonathanho/diffusion","paths":["diffusion_tf"]},
+    {"key":"EDM","repo":"NVlabs/edm","paths":["training","torch_utils"]},
+    {"key":"LDM","repo":"CompVis/latent-diffusion","paths":["ldm","configs"]},
+    {"key":"DiT","repo":"facebookresearch/DiT","paths":["diffusion"]},
+    {"key":"MDLM","repo":"kuleshov-group/mdlm","paths":["configs","models"]},
+    {"key":"BlockDiffusion","repo":"kuleshov-group/bd3lms","paths":["configs","models"]},
+    {"key":"LLaDA","repo":"ML-GSAI/LLaDA","paths":["assets","configs"]},
+    {"key":"Dream","repo":"HKUNLP/Dream","paths":["src","assets"]},
+    {"key":"EAGLE","repo":"SafeAILab/EAGLE","paths":["eagle","assets"]}
+  ]
+}

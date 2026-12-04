@@ -1,0 +1,171 @@
+{
+  "credit": "Cheng et al., DSpark (2026)",
+  "revision": "2607.05147v1",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "license_basis": "https://arxiv.org/abs/2607.05147v1",
+  "modification": "PDF cropped to the numbered figure or table and rasterized; no data redrawn.",
+  "items": [
+    {
+      "id": "figure 1",
+      "title": "Architecture and decoding cycle",
+      "file": "assets/dspark-figure-1.png",
+      "dimensions": [
+        1016,
+        626
+      ],
+      "pdf_page": 5,
+      "crop_pts": [
+        67.0,
+        74.0,
+        528.2760009765625,
+        358.0
+      ],
+      "sha256": "68cecba396017672d9c40a405bcf9e3ee1754fc326db50f7f572f1317377a723",
+      "source": "https://arxiv.org/pdf/2607.05147v1#page=5"
+    },
+    {
+      "id": "table 1",
+      "title": "Accepted length by target, drafter and task",
+      "file": "assets/dspark-table-1.png",
+      "dimensions": [
+        1016,
+        469
+      ],
+      "pdf_page": 11,
+      "crop_pts": [
+        67.0,
+        82.0,
+        528.2760009765625,
+        295.0
+      ],
+      "sha256": "92c106f1d815e7174201acfc6212dea1eb26b1aa1155c2e8d87b2cc45d6f5365",
+      "source": "https://arxiv.org/pdf/2607.05147v1#page=11"
+    },
+    {
+      "id": "figure 2",
+      "title": "Conditional acceptance by draft position",
+      "file": "assets/dspark-figure-2.png",
+      "dimensions": [
+        1016,
+        280
+      ],
+      "pdf_page": 12,
+      "crop_pts": [
+        67.0,
+        83.0,
+        528.2760009765625,
+        210.0
+      ],
+      "sha256": "879b2001c83ca77602c117ad61b356c7b1fff91f7a6fda5abed597c049f4468f",
+      "source": "https://arxiv.org/pdf/2607.05147v1#page=12"
+    },
+    {
+      "id": "figure 3",
+      "title": "Drafter depth ablation",
+      "file": "assets/dspark-figure-3.png",
+      "dimensions": [
+        1016,
+        386
+      ],
+      "pdf_page": 13,
+      "crop_pts": [
+        67.0,
+        83.0,
+        528.2760009765625,
+        258.0
+      ],
+      "sha256": "15fe3f318b66c4fca54d033ab53a269b0635ef9f48a0d1eba042decccbefc2fd",
+      "source": "https://arxiv.org/pdf/2607.05147v1#page=13"
+    },
+    {
+      "id": "figure 4",
+      "title": "Draft length and round cost",
+      "file": "assets/dspark-figure-4.png",
+      "dimensions": [
+        1016,
+        273
+      ],
+      "pdf_page": 13,
+      "crop_pts": [
+        67.0,
+        311.0,
+        528.2760009765625,
+        435.0
+      ],
+      "sha256": "1c3518040871a06c22d52e1454230ff3de41c426b16f34a9d3fa8310b644384d",
+      "source": "https://arxiv.org/pdf/2607.05147v1#page=13"
+    },
+    {
+      "id": "figure 5",
+      "title": "Static threshold sweep",
+      "file": "assets/dspark-figure-5.png",
+      "dimensions": [
+        1016,
+        344
+      ],
+      "pdf_page": 15,
+      "crop_pts": [
+        67.0,
+        83.0,
+        528.2760009765625,
+        239.0
+      ],
+      "sha256": "db806895c25baca4f5747c50f8b3d9bc27f252d3cdab4b9e1e37a91ca4eb2f94",
+      "source": "https://arxiv.org/pdf/2607.05147v1#page=15"
+    },
+    {
+      "id": "figure 6",
+      "title": "Prefix-survival reliability",
+      "file": "assets/dspark-figure-6.png",
+      "dimensions": [
+        1016,
+        306
+      ],
+      "pdf_page": 15,
+      "crop_pts": [
+        67.0,
+        306.0,
+        528.2760009765625,
+        445.0
+      ],
+      "sha256": "5b29ac29f8ec03465be97a216c89f240485f91704ce314114c71fdae609d807f",
+      "source": "https://arxiv.org/pdf/2607.05147v1#page=15"
+    },
+    {
+      "id": "figure 7",
+      "title": "Per-user speed vs aggregate throughput",
+      "file": "assets/dspark-figure-7.png",
+      "dimensions": [
+        1016,
+        410
+      ],
+      "pdf_page": 18,
+      "crop_pts": [
+        67.0,
+        79.0,
+        528.2760009765625,
+        265.0
+      ],
+      "sha256": "7a8129b41539fdffd62dd77e2a137138e92df26a56bd116760cba6e41bdaf010",
+      "source": "https://arxiv.org/pdf/2607.05147v1#page=18"
+    },
+    {
+      "id": "figure 8",
+      "title": "Load and verification budgets",
+      "file": "assets/dspark-figure-8.png",
+      "dimensions": [
+        1016,
+        592
+      ],
+      "pdf_page": 19,
+      "crop_pts": [
+        67.0,
+        221.0,
+        528.2760009765625,
+        490.0
+      ],
+      "sha256": "24aa21de830a066e2e863bbd53761675672f8fc7362621ce9f006575b1cd3783",
+      "source": "https://arxiv.org/pdf/2607.05147v1#page=19"
+    }
+  ]
+}

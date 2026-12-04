@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Serving Systems | Concept Learning</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="models.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="deep-models.js"></script>
+  <script defer src="deep-lesson.js?v=mechanism-views-1"></script>
+  <link rel="stylesheet" href="world.css?v=mechanism-views-1">
+  <link rel="stylesheet" href="illustrated.css">
+  <script defer src="illustrated.js"></script>
+</head>
+<body>
+  <header class="article-header">
+    <div><p class="eyebrow">AN ILLUSTRATED FIELD GUIDE / LLM SERVING</p><h1>Why read the same<br>request twice?</h1>
+      <p class="subtitle">Follow five little tokens through an LLM server. Find out what it can remember, where that memory lives, and when remembering is not enough.</p></div>
+  </header>
+  <div class="example-ribbon" aria-label="Our recurring example"><strong>OUR REQUEST</strong> <code>Help · me · plan · a · trip</code><span>5 toy token labels · output target: 2 tokens</span></div>
+  <main class="article-main">
+  <nav class="reading-nav" aria-label="Illustrated reading path"><a href="#repeat-problem">1. The repeated job</a><a href="#little-tokens">2. Read, then write</a><a href="#find-memory">3. Find a token</a><a href="#share-prefix">4. Share a beginning</a><a href="#resume-state">5. Resume safely</a><a href="#take-turns">6. Take turns</a><a href="#put-together">7. Put it together</a></nav>
+  <p class="reader-note"><strong>Start here; no GPU background needed.</strong> Green means retained work; amber means new work; red means replay or mismatch. Every count below is an invented, hand-checkable teaching example—not a measured speedup. The complete earlier lesson and all four original labs are preserved in <a href="#technical-reference">optional same-page references</a>.</p>
+  <article class="illustrated-article" aria-label="An illustrated request journey">
+  <section id="repeat-problem" class="story-step">
+    <p class="step-label">01 / THE WHOLE JOB</p><h2>Two people ask the same thing. Must we start over?</h2>
+    <p>Ari asks an assistant, “Help me plan a trip.” A moment later, Bea sends the same beginning. The model still has to write Bea's answer. But does the server really need to prepare that entire beginning again?</p>
+    <figure class="story-figure">
+      <div class="flow-strip"><div><div class="tiny-label">ARI, THEN BEA</div><div class="bubble">“Help me<br>plan a trip”</div></div><div class="arrow" aria-hidden="true">→</div><div class="flow-box"><strong>Read the request</strong><br>keep useful working memory<br><span class="tiny-label">THEN WRITE AN ANSWER</span></div><div class="arrow" aria-hidden="true">→</div><div class="flow-box answer bubble">“Try Rome”</div></div>
+      <figcaption><strong>Notice this:</strong> two requests can share preparation even if their sampled answers differ. This is the whole task. We will open only the server's memory and work-order boxes—not train a model.</figcaption>
+    </figure>
+    <p>The <strong>model weights</strong> are learned numbers shared by requests using that model. The <strong>working memory</strong> records what a particular request has processed. Reusing the latter is not saving and replaying an old answer.</p>
+    <p>Three separate questions hide inside “remember”: <strong>Where did we put the data?</strong> <strong>Does this request begin the same way?</strong> <strong>Do we have everything needed to continue?</strong> Each needs a different picture.</p>
+    <p class="takeaway"><strong>Carry this forward:</strong> reuse preparation, not necessarily the answer. First we need to see what “preparation” means.</p>
+  </section>
+  <section id="little-tokens" class="story-step">
+    <p class="step-label">02 / OPEN THE READING BOX</p><h2>What does the server actually remember?</h2>
+    <p>The model reads <strong>tokens</strong>: numbered pieces of text, which may be words, word fragments or punctuation. For arithmetic we pretend our five words are five tokens. A real tokenizer may split them differently.</p>
+    <figure class="story-figure">
+      <div class="tiny-label">PROMPT / POSITIONS START AT ZERO</div>
+      <div class="token-tape"><span class="piece"><small>0</small>Help</span><span class="piece"><small>1</small>me</span><span class="piece"><small>2</small>plan</span><span class="piece"><small>3</small>a</span><span class="piece"><small>4</small>trip</span></div>
+      <div class="flow-strip"><div class="flow-box"><strong>Prefill</strong><br>process the 5 prompt positions</div><div class="arrow" aria-hidden="true">→</div><div class="flow-box answer"><strong>Sample “Try”</strong><br>from the final prompt's scores</div><div class="arrow" aria-hidden="true">→</div><div class="flow-box answer"><strong>Decode</strong><br>process “Try”, then sample “Rome”</div></div>
+      <figcaption><strong>Notice this:</strong> generating two output tokens does not necessarily mean two identical decode passes after prefill. The final prompt position can already supply scores for the first output.</figcaption>
+    </figure>
+    <p><strong>Prefill</strong> is processing the prompt's not-yet-reused positions. <strong>Decode</strong> feeds generated tokens back through the model to continue the answer. These are phases of the same model, not two different models. The model's output scores are often called <strong>logits</strong>.</p>
+    <p>In an attention layer, a new position makes a <strong>query</strong> (“what should I look for?”). Earlier positions provide numerical <strong>keys</strong> (“what can be found here?”) and <strong>values</strong> (“what information can I contribute?”). Attention mixes values using query–key scores. The <strong>KV cache</strong> keeps these earlier keys and values so they need not be rebuilt at every step.</p>
+    <details><summary>One tiny numerical attention example, before the full equation</summary><p>Suppose two earlier values are 10 and 20, and their attention weights are ¾ and ¼. Their contribution is ¾ × 10 + ¼ × 20 = <strong>12.5</strong>. Where those values sit in memory must not change 12.5. Real keys/values are vectors at many layers; <a href="#paged-attention">the preserved arithmetic lab</a> computes actual scores, softmax weights and weighted vectors across scattered pages.</p></details>
+    <p>A sampled word is not automatically in this cache yet: it enters the model's processed state when it is fed back. Keep <strong>“tokens emitted”</strong> separate from <strong>“tokens processed.”</strong></p>
+    <p class="takeaway"><strong>Carry this forward:</strong> the KV cache saves intermediate model work. Now find one saved item without assuming everything is adjacent.</p>
+  </section>
+  <section id="find-memory" class="story-step">
+    <p class="step-label">03 / A MAP OF ADDRESSES</p><h2>Where is the memory for “trip”?</h2>
+    <p>Imagine reserving one enormous continuous stretch of memory for every conversation, just in case it grows. Much of it could sit empty. Instead, put token positions into small <strong>blocks</strong> and keep a table mapping their logical order to physical storage.</p>
+    <p>Our block size is <strong>2 token positions</strong>. “trip” is position 4. Divide 4 by 2: it belongs to logical block 2, at offset 0. If table[2] is 33, the address is physical block 33, offset 0. No hunting through every block.</p>
+    <p class="prediction"><strong>Predict:</strong> move logical block 2 from physical block 33 to physical block 5, with its contents intact. Should the model's answer change?</p>
+    <div class="story-lab">
+      <h3>Follow one address</h3>
+      <div class="lab-controls"><label>Token <select id="story-token"><option value="0">0 · Help</option><option value="1">1 · me</option><option value="2">2 · plan</option><option value="3">3 · a</option><option value="4" selected>4 · trip</option></select></label><label>Physical layout <select id="story-layout"><option value="0">[7, 20, 33]</option><option value="1">[3, 11, 5]</option></select></label><button id="story-page-reset" type="button">Reset address</button></div>
+      <output id="story-page-result" aria-live="polite"></output>
+    </div>
+    <p><strong>PagedAttention</strong>, introduced by vLLM, connects this paged layout to attention reads. It changes how saved keys/values are found, not the mathematical attention result. The little labels above stand in for their numerical KV vectors.</p>
+    <p class="takeaway"><strong>Answer:</strong> the address changes; the data and answer must not. Five positions need six slots here, not a maximum-length reservation. Paging is about placement; it does not by itself prove a second request can reuse a prefix.</p>
+  </section>
+  <section id="share-prefix" class="story-step">
+    <p class="step-label">04 / A TREE OF SHARED BEGINNINGS</p><h2>How much of Bea's beginning have we seen?</h2>
+    <p>Ari's “Help me plan a trip” is cached. Another request says “Help me plan a meal”. Store their common beginning once, then branch where the tokens disagree. A <strong>radix tree</strong> compresses a run of shared tokens onto one edge rather than drawing a separate node for every token.</p>
+    <figure class="story-figure">
+      <svg class="radix-drawing" viewBox="0 0 760 210" role="img" aria-labelledby="story-tree-title story-tree-desc"><title id="story-tree-title">Two requests share the first four token labels</title><desc id="story-tree-desc">Root connects to Help me plan a, then branches into trip for Ari and meal for another request. Edge labels contain token runs; the tree is an index, not the physical KV layout.</desc><path d="M56 105H118M415 105H470V49H530M470 105V162H530"/><circle cx="45" cy="105" r="11" fill="#637e72"/><rect x="118" y="77" width="297" height="56" rx="8"/><text x="146" y="111" font-size="21">Help · me · plan · a</text><rect class="leaf" x="530" y="22" width="180" height="55" rx="8"/><text x="550" y="56" font-size="20">trip</text><text x="627" y="56" font-size="14">Ari</text><rect class="leaf" x="530" y="134" width="180" height="55" rx="8"/><text x="550" y="168" font-size="20">meal</text><text x="118" y="167" font-size="14">one compressed shared edge</text></svg>
+      <div class="radix-mobile" role="img" aria-label="Root, shared edge Help me plan a, then two branches: trip for Ari or meal for another request."><div class="tiny-label">ROOT</div><div class="shared-edge">Help · me · plan · a</div><div class="tree-fork"><span>trip <small>ARI</small></span><span>meal</span></div></div>
+      <figcaption><strong>Notice this:</strong> follow tokens from the root, never jump into the middle. This is our original teaching drawing, not an official SGLang figure. The index leads to saved KV; it is not the memory itself.</figcaption>
+    </figure>
+    <p class="prediction"><strong>Predict:</strong> if Bea changes “plan” to “book”, can she still reuse the cached “a trip” at the end?</p>
+    <div class="story-lab">
+      <h3>Change the beginning, not just its appearance</h3>
+      <div class="lab-controls"><label>Bea sends <select id="story-prefix-choice"><option value="same">Help me plan a trip</option><option value="edit">Help me book a trip</option><option value="middle">Please plan a trip</option></select></label><label><input id="story-prefix-identity" type="checkbox" checked> Same model and cache identity</label><button id="story-prefix-reset" type="button">Reset prefix</button></div>
+      <output id="story-prefix-result" aria-live="polite"></output>
+    </div>
+    <p>SGLang's <strong>RadixAttention</strong> uses a radix index to find reusable token prefixes. Both modern SGLang and vLLM support prefix reuse and paged/pooled KV: “one has trees, one has pages” is not an exclusive feature split.</p>
+    <p>We use a <strong>full-block-only teaching policy</strong>: matching 5 tokens at block size 2 reuses 4 and processes 1. A real system may handle partially filled blocks differently, and even a full prefix hit can still require boundary work before an output is sampled.</p>
+    <details><summary>Precision note: documentation policy versus implementation paths</summary><p>Pinned vLLM documentation describes caching full blocks; its pinned code also has partial-block entries and <strong>copy-on-write</strong> paths (a private writable copy when sharing would be unsafe). Those are different evidence scopes, not a contradiction to erase. Exact enabling configurations were not verified. Full-hit boundary/logit work is not included in this toy's reused-position counts. The <a href="#paged-attention">preserved PagedAttention chapter</a> links each pinned source separately.</p></details>
+    <details><summary>Official vLLM pictures: connect the simple tree to real block bookkeeping</summary>
+      <p>These are the upstream documentation's own token labels A–O, not our trip example. Read a four-letter run such as ABCD as one block in the source figure.</p>
+      <div class="official-pair">
+        <figure class="official"><span class="figure-tag">OFFICIAL / vLLM / UNMODIFIED PNG</span><a href="assets/official/vllm-prefix-before.png"><img src="assets/official/vllm-prefix-before.png" width="676" height="256" alt="vLLM documentation: Request 0 has token blocks ABCD, EFGH, IJKL and incomplete MNO, with hashes for complete prefixes and free-list metadata."></a><figcaption><p><strong>Notice this:</strong> complete blocks have prefix hashes; the incomplete MNO block shows “Hash: None”.</p><p><strong>Takeaway:</strong> the source's full-block example has a concrete eligibility boundary, like our 4-out-of-5 reuse.</p><p>vLLM contributors · Apache-2.0 · <a href="https://github.com/vllm-project/vllm/blob/4dd68d139757b84757d126b7ca279e12d39e91e5/docs/assets/design/prefix_caching/example-time-1.png">pinned original</a> · <a href="assets/official/provenance.json">rights, revision &amp; hash</a>.</p></figcaption></figure>
+        <figure class="official"><span class="figure-tag">OFFICIAL / vLLM / UNMODIFIED PNG</span><a href="assets/official/vllm-prefix-after.png"><img src="assets/official/vllm-prefix-after.png" width="676" height="276" alt="A later stage of the same vLLM request: MNOP is now a full hashed block, and new token Q occupies an incomplete unhashed block."></a><figcaption><p><strong>Notice this:</strong> the same request has grown. MNO becomes the complete MNOP block and receives hash A–P; Q starts a new incomplete block.</p><p><strong>Takeaway:</strong> a block's eligibility changes when it fills. The picture illustrates the documentation's full-block policy, not every partial-block code path.</p><p>vLLM contributors · Apache-2.0 · <a href="https://github.com/vllm-project/vllm/blob/4dd68d139757b84757d126b7ca279e12d39e91e5/docs/assets/design/prefix_caching/example-time-3.png">pinned original</a> · <a href="assets/official/provenance.json">rights, revision &amp; hash</a>.</p></figcaption></figure>
+      </div>
+    </details>
+    <p class="reader-note"><strong>Official SGLang reading:</strong> <a href="https://www.lmsys.org/blog/2024-01-17-sglang/">the authors' RadixAttention explanation and tree figure</a>. Notice its branches share beginnings, not arbitrary matching substrings. Takeaway: the tree organizes reuse, not a new attention equation. We did not find clear reuse permission for that blog figure, so it is linked rather than downloaded or silently redrawn as “official”.</p>
+    <p class="takeaway"><strong>Answer:</strong> no. Once “book” differs, later matching words have a different context. A matching prefix plus compatible cache identity determines reuse, not similar-looking phrases.</p>
+  </section>
+  <section id="resume-state" class="story-step">
+    <p class="step-label">05 / A TIMELINE OF COMPLETE STATE</p><h2>What if KV is only half of “remembering”?</h2>
+    <p>Now change one thing: use a <strong>hybrid model</strong> with attention layers and recurrent layers. A recurrent layer updates a running numerical summary as each token is processed. Continuing correctly needs both the saved KV and that recurrent summary, plus any extra model-specific state needed to continue (<strong>auxiliary state</strong>), from the <strong>same processed endpoint</strong>.</p>
+    <p>Keep our five-token prompt. Suppose the model has already processed all 5 positions, and we later append 2 more. A coarse checkpoint exists after 4 positions. If no complete checkpoint exists after 5, replay position 5 before processing the 2 new positions: <strong>1 + 2 = 3</strong>. A complete endpoint-5 checkpoint reduces that to <strong>0 + 2 = 2</strong>.</p>
+    <p class="reader-note">Here “2 new” means appended <strong>input</strong> positions in a later request, not the two output tokens in our ribbon. This experiment counts prompt recovery work only. Endpoint 5 means five positions processed (indices 0–4).</p>
+    <p class="prediction"><strong>Predict:</strong> is “KV through 5, recurrent state through 4” enough? Can a host-memory toggle repair a checkpoint that was never captured?</p>
+    <div class="story-lab">
+      <h3>Choose what actually survived</h3>
+      <div class="lab-controls"><label>Recovery inventory <select id="story-state-choice"><option value="complete">Complete endpoint-5 state on GPU</option><option value="mismatch">KV at 5, recurrent state only at 4</option><option value="host">Complete endpoint-5 unit captured in host memory</option><option value="uncaptured">Host available, but endpoint 5 never captured</option></select></label><button id="story-state-reset" type="button">Reset recovery</button></div>
+      <output id="story-state-result" aria-live="polite"></output>
+    </div>
+    <p><strong>FlashStates</strong> is research built on a vLLM fork. Its contribution includes capturing and managing complete hybrid recovery units at exact processed endpoints, under supported capture/export conditions. It is not a third independent general serving engine, and it does not remove attention's need for KV.</p>
+    <figure class="official">
+      <span class="figure-tag">OFFICIAL / FLASHSTATES / UNMODIFIED STATIC PNG</span>
+      <a href="assets/official/flashstates-overview.png"><img src="assets/official/flashstates-overview.png" width="1960" height="1110" alt="FlashStates official overview: checkpoint dots on growing token timelines show replay gaps for version-specific vLLM and SGLang baselines and exact-end recovery for FlashStates; adjacent charts report the authors' GLM-5.3-Flash 48-session benchmark."></a>
+      <figcaption><p><strong>Notice this:</strong> on the left, compare the outlined ideal endpoint markers with the filled actual recovery arrows. Red segments are old positions replayed to bridge the gap—our “1 old + 2 new” example, at research scale.</p><p><strong>Takeaway:</strong> checkpoint placement and memory pressure determine recoverable work. This figure's right-hand numbers are the authors' <strong>historical, configuration-specific reported experiment</strong>, not measured by this lesson and not a universal ranking of today's engines. Open the full-size figure to read its labels.</p><p>FutureMLS-Lab / FlashStates authors · Apache-2.0 · <a href="https://github.com/FutureMLS-Lab/FlashStates/blob/e2ea9a7864b41081a0147a3968e73bd5c6875a7d/docs/figures/overview.png">pinned original</a> · <a href="https://github.com/FutureMLS-Lab/FlashStates/blob/e2ea9a7864b41081a0147a3968e73bd5c6875a7d/benchmarks/README.md">authors' benchmark scope</a> · <a href="assets/official/provenance.json">license, notice &amp; hash</a>.</p></figcaption>
+    </figure>
+    <p class="takeaway"><strong>Answer:</strong> neither mismatched endpoints nor empty host capacity can restore missing state. Host storage can move a previously captured complete unit; it cannot invent one.</p>
+  </section>
+  <section id="take-turns" class="story-step">
+    <p class="step-label">06 / A WORK LEDGER, NOT A MEMORY MAP</p><h2>Who gets the next turn?</h2>
+    <p>Even perfect reuse does not decide which waiting request runs next. A <strong>scheduler</strong> chooses work under limits. <strong>Continuous batching</strong> lets requests join or leave between iterations; <strong>chunked prefill</strong> breaks prompt work into smaller pieces.</p>
+    <p>For this separate concurrency example, requests A, B and C have different lengths. We switch from our five-token trip to show why a short request can finish first. There are <strong>2 active slots</strong> and a budget of <strong>4 token positions per tick</strong>. Visit each active request once, in order: process up to 2 prompt tokens, or decode 1 output token. Release finished slots after the tick; admit replacements at the next tick.</p>
+    <p class="prediction"><strong>Predict:</strong> B arrives after A. Must it finish after A? Step the ledger: the result is B, then A, then C.</p>
+    <div class="story-lab">
+      <h3>Spend the next token budget</h3>
+      <div class="lab-controls"><button id="story-schedule-next" type="button">Run one tick</button><button id="story-schedule-reset" type="button">Reset schedule</button></div>
+      <output id="story-schedule-result" aria-live="polite"></output>
+    </div>
+    <p>This teaching scheduler deliberately counts output-generation actions separately from prefill; it does not model first-token logit fusion, GPU kernel time or a production scheduling policy. Its ticks have <strong>no millisecond conversion</strong>. Real serving can combine/cache/chunk work in version- and configuration-dependent ways.</p>
+    <p class="takeaway"><strong>Carry this forward:</strong> memory management answers “what can run?” Scheduling answers “what runs now?” Neither a token count nor a tick count alone establishes latency.</p>
+  </section>
+  <section id="put-together" class="story-step">
+    <p class="step-label">07 / REASSEMBLE THE SERVER</p><h2>What changed—and what should we compare?</h2>
+    <p>Return to Bea's “Help me plan a trip”. We can now tell a complete story without giving every mechanism the same picture.</p>
+    <ol class="recap-list"><li><span class="recap-number">1</span><span><strong>Read token IDs.</strong> Tokenization decides the pieces; the same-looking sentence is not sufficient cache identity.</span></li><li><span class="recap-number">2</span><span><strong>Find a reusable beginning.</strong> An index, such as a radix tree or prefix hashes, locates compatible saved work.</span></li><li><span class="recap-number">3</span><span><strong>Check completeness.</strong> A hybrid model also needs recurrent/auxiliary state at the same endpoint.</span></li><li><span class="recap-number">4</span><span><strong>Schedule and address the rest.</strong> A work ledger selects positions; block tables locate their KV while the model runs.</span></li><li><span class="recap-number">5</span><span><strong>Sample, stream, continue.</strong> Reuse can avoid old prompt work; the model still has to produce the answer. Release references safely when done.</span></li></ol>
+    <div class="story-lab">
+      <h3>Compare the same request under the same policy</h3>
+      <div class="lab-controls"><label><input id="story-compare-warm" type="checkbox" checked> Compatible cached five-token prefix is resident</label><button id="story-compare-reset" type="button">Reset comparison</button></div>
+      <output id="story-compare-result" aria-live="polite"></output>
+    </div>
+    <p>A real comparison fixes the model and precision, hardware, software revisions, prompt/output lengths, arrival pattern, cache warmth, concurrency and memory budget. It reports both speed and quality constraints. “More cached tokens” alone is not a benchmark.</p>
+    <p><strong>Time to first token (TTFT)</strong> measures from a stated arrival boundary until the first output; it can include waiting, lookup, transfer and prompt work. <strong>Inter-token latency</strong> measures gaps between outputs. <strong>Throughput</strong> measures tokens or requests per time under a specified workload. Improving one does not automatically improve the others.</p>
+    <p class="takeaway"><strong>The whole idea:</strong> place memory efficiently, reuse only compatible beginnings, recover complete state, and schedule fairly. vLLM and SGLang have overlapping capabilities; FlashStates studies hybrid recovery on vLLM. Choose with a controlled workload, not three feature mascots or our toy counts.</p>
+    <p class="reader-note">Ready to inspect the details? The next tier keeps the complete mechanisms with six concept-specific walkthroughs: an event trace, responsibility matrix, address map, growing prefix tree, aligned state timelines and measurement protocol. Actual attention arithmetic, ownership and eviction, and all four original labs are here too.</p>
+  </section>
+  </article>
+  <details id="technical-reference" class="reference-tier">
+  <summary>Optional depth · complete seven-chapter lesson + four original labs</summary>
+  <p class="reference-intro"><strong>Tier 2: mechanisms and precision.</strong> Every chapter and numerical control is preserved here. Each walkthrough now uses a representation suited to its mechanism rather than a repeated building scene. Expand only what you want to inspect. <strong>Tier 3: sources.</strong> Pinned references appear beside their claims; <a href="sources.json">the source registry</a> and <a href="assets/official/provenance.json">official figure provenance</a> distinguish evidence, versions and reuse rights.</p>
+  <button id="motion" type="button" aria-pressed="false" title="Pause or resume the optional reference animations">Pause flow</button>
+  <nav aria-label="Reference chapters" class="chapter-nav"><a href="#journey">Request lifecycle</a><a href="#frameworks">Framework lifecycles</a><a href="#paged-attention">PagedAttention arithmetic</a><a href="#radix-attention">Radix insertion</a><a href="#hybrid-state">Hybrid state &amp; ownership</a><a href="#comparison">Controlled comparison</a><a href="#precision-labs">Four original labs</a></nav>
+  <div class="reference-content">
+  <section id="journey" class="chapter">
+    <p class="eyebrow">01 / START SLOWLY</p><h2>Same model mathematics. Different ways to organize the work.</h2>
+    <p class="lead">An inference framework accepts requests, prepares token IDs, schedules model work, manages memory, chooses compatible execution kernels, samples output tokens and streams them back. It does not invent a new set of learned weights for each request.</p>
+    <div class="intro-grid">
+      <article class="card"><h3>Weights are the recipe</h3><p>Learned Q/K/V projections and MLP weights are shared across requests using the same model. Runtime attention queries, KV caches and recurrent states are different objects.</p><div class="contract">Wq: [D,Hq·d] · Wk/Wv: [D,Hkv·d]<br>Illustrative orientation; stored layouts vary.</div></article>
+      <article class="card"><h3>KV is previously prepared material</h3><p>A Transformer stores keys and values for processed token positions, layer by layer. The next query reads eligible past KV. GQA shares KV heads among groups of query heads.</p><div class="contract">Dense logical K,V: [B,Hkv,T,d]<br>New q: [B,Hq,1,d]</div></article>
+      <article class="card"><h3>Scheduling is not attention</h3><p>Continuous batching changes which requests run between iterations. Chunked prefill divides a long prompt into bounded pieces. Neither changes the definition of attention into a different probability formula.</p><div class="contract">Scheduler → request IDs + positions + slots<br>Model runner → logits, updated KV/state</div></article>
+    </div>
+    <div class="mechanism-article" data-scene="journey"></div>
+    <article class="analogy"><h3>Everyday bridge: a busy restaurant</h3><p>The menu's recipe is the model weights; each order is a request; partly prepared ingredients are per-request KV/state; the kitchen's order board is the scheduler. A new customer can join when capacity becomes available instead of waiting for an entire group to leave.</p><p><strong>Where it breaks:</strong> GPU batching is tensor computation, not one cook per request. Cooking speed is not an estimate of GPU latency, and recurrent state is not literally a bag of ingredients. Now return to the exact lifecycle below.</p></article>
+    <details><summary>Vocabulary before the machinery</summary><dl><dt>Prefill</dt><dd>Process the uncached prompt positions, using causal attention, to build KV and any recurrent state. The final prompt position's logits can sample the first output token.</dd><dt>Decode</dt><dd>Feed sampled tokens back into the model, update its state and sample subsequent tokens. A sampled token is not automatically already represented in KV.</dd><dt>TTFT</dt><dd>Time from a defined request-arrival boundary to the first output token. It may include queuing, tokenization, cache lookup, transfer and prefill.</dd><dt>Inter-token latency / TPOT</dt><dd>Time between outputs or average time per output token, with the measurement convention stated. Not the same as TTFT.</dd><dt>Throughput</dt><dd>Completed requests or tokens per time under a specified workload, hardware and SLO. Not determined by a cache-hit count alone.</dd><dt>Prefix identity</dt><dd>Matching token context plus compatible model/configuration and any extra cache-key identity. Similar-looking text alone is insufficient.</dd></dl></details>
+  </section>
+  <section id="frameworks" class="chapter">
+    <p class="eyebrow">02 / THREE COMPLETE STORIES, NOT THREE EXCLUSIVE TRICKS</p><h2>What each system actually does</h2>
+    <div class="intro-grid">
+      <article class="card"><h3>vLLM: a general serving runtime</h3><ol><li>The frontend accepts a generation request and prepares tokens and sampling parameters.</li><li>The engine looks up compatible reusable prefix blocks and queues the uncached work.</li><li>A token-budget scheduler selects work; KV management allocates slots and builds mappings.</li><li>The model runner executes a compatible attention/backend and other layers, using paged KV metadata.</li><li>Sampling chooses output tokens; completion frees references and reusable blocks may remain cached.</li></ol><p>Chunked prefill, prefix caching, tensor parallel execution and speculative decoding are distinct features whose support depends on version/model/backend. The original PagedAttention kernel is not the only current backend.</p><p class="sources"><a href="https://arxiv.org/abs/2309.06180">PagedAttention paper</a> · <a href="https://github.com/vllm-project/vllm/blob/4dd68d139757b84757d126b7ca279e12d39e91e5/vllm/v1/core/sched/scheduler.py">Pinned V1 scheduler</a></p></article>
+      <article class="card"><h3>SGLang: structured programs plus a runtime</h3><ol><li>A request can come through a serving API or a structured language-model program with related calls/branches.</li><li>The runtime prepares tokens and matches their prefix against a radix index.</li><li>It protects active cached paths, allocates new KV slots and schedules the remaining positions.</li><li>The model runner performs prefill/decode, potentially overlapping CPU scheduling and GPU work when supported.</li><li>Finished paths can be retained for later reuse; unlocked evictable paths release capacity when needed.</li></ol><p>RadixAttention manages prefix reuse. It is not a replacement for the model's attention equation. SGLang also has paged/pooled KV and batching; these are not vLLM-only ideas.</p><p class="sources"><a href="https://arxiv.org/abs/2312.07104">SGLang paper</a> · <a href="https://github.com/sgl-project/sglang/blob/5792cf6e5e11aebc62d41cf19828f615a8fa7e0a/python/sglang/srt/mem_cache/radix_cache.py">Pinned radix cache</a></p></article>
+      <article class="card"><h3>FlashStates: hybrid-state research on vLLM</h3><ol><li>It inherits a serving path from its vLLM fork; it is not an independent drop-in competitor covering every engine feature.</li><li>A hybrid attention/recurrent model processes a prefix.</li><li>The system captures a recoverable state at its exact processed endpoint, when supported by its capture path.</li><li>A recovery unit ties compatible KV references to recurrent/auxiliary checkpoints and prefix identity.</li><li>A matching later request resumes from a complete unit, or falls back and recomputes. An optional host tier can restore a captured unit with transfer cost.</li></ol><p>The contribution is capturing and managing the <em>whole state needed to resume</em>, not making attention KV unnecessary. Endpoint/export constraints and performance comparisons are source-version-specific.</p><p class="sources"><a href="https://github.com/FutureMLS-Lab/FlashStates/tree/e2ea9a7864b41081a0147a3968e73bd5c6875a7d">Pinned FlashStates code and release paper</a></p></article>
+    </div>
+    <div class="mechanism-article" data-scene="frameworks"></div>
+    <div class="notice"><strong>Layers of a system:</strong> HTTP/API → tokenizer → cache lookup → scheduler → memory allocation → model kernels → sampler → stream/cleanup. PagedAttention mainly connects storage and attention reads; RadixAttention mainly locates reusable prefixes; FlashStates connects hybrid checkpoint capture, recovery and dependency-aware storage. These mechanisms can coexist.</div>
+  </section>
+  <section id="paged-attention" class="chapter">
+    <p class="eyebrow">03 / vLLM, INCLUDING THE ACTUAL ATTENTION READ</p><h2>PagedAttention: addresses move; the answer must not.</h2>
+    <p>Without paging, a sequence may need a large contiguous KV reservation. Paging divides its logical token positions into fixed-size blocks and maps them to available physical blocks. The last block can have unused slots; it does not reserve every possible future token up front.</p>
+    <div class="mechanism-article" data-scene="paging"></div>
+    <article class="analogy"><h3>A library catalog, not a row of adjacent shelves</h3><p>A book's chapter order is logical token order. Chapters can sit on different shelves (physical blocks); a catalog (block table) tells you where each one is. Moving a shelf location does not rewrite the chapter.</p><p><strong>Limit:</strong> attention reads numerical vectors in parallel, not prose sequentially. The catalog is metadata, not learned weights. The exact calculation is below.</p></article>
+    <div class="grid">
+      <article class="card controls"><h3>Compute attention across scattered pages</h3>
+        <label for="attention-count">Visible causal positions: <output id="attention-count-value">4</output></label><input id="attention-count" type="range" min="1" max="4" value="4">
+        <label for="attention-query">Current query q</label><select id="attention-query"><option value="0">[1,0]</option><option value="1">[0,1]</option></select>
+        <label for="attention-layout">Physical block table (2 tokens/block)</label><select id="attention-layout"><option value="0">[7,2]</option><option value="1">[3,11] — same KV, relocated</option></select>
+        <button id="attention-reset">Reset attention toy</button>
+        <p class="small">One batch, one head, d=2. Four invented K/V rows. The prefix-length control masks later toy positions; it does not run a trained model.</p>
+      </article>
+      <article class="card"><div id="attention-result" aria-live="polite"></div></article>
+    </div>
+    <div class="equation">logical_block(t) = floor(t / block_size)
+physical_block = block_table[logical_block(t)]
+offset = t mod block_size
+s_t = dot(q, K[physical_block, offset]) / sqrt(d)
+a_t = exp(s_t) / sum_j exp(s_j)   over visible positions
+o = sum_t a_t V[physical_block, offset]</div>
+    <p>The real kernel need not assemble one contiguous K/V array. It may compute partitions and combine numerically stable softmax summaries. Dividing the computation into pages must preserve the same logical attention result, up to implementation precision. Page IDs are not positional embeddings; token position information still matters.</p>
+    <details><summary>Hand dry-run, tensor contracts and the distinction from FlashAttention</summary><p>Let c=√2·ln(2). K=[[c,0],[0,0],[−c,0],[0,c]], V=[[1,0],[0,1],[2,2],[4,0]], q=[1,0]. Scores are [ln2,0,−ln2,0], so unnormalized weights are [2,1,1/2,1]. Normalization gives [4/9,2/9,1/9,2/9]. Output = [14/9,4/9] ≈ [1.555556,0.444444]. Moving the same rows to blocks [3,11] cannot change it.</p><p class="contract">Toy q [1,2] · gathered K,V [T,2] · scores/weights [T] · output [1,2]. Runtime storage example: [physical_blocks,2,block_size,Hkv,d], schematic only. Q/K/V projections are learned; block tables and gather arithmetic are not.</p><p>FlashAttention is an IO-aware exact-attention algorithm using tiling and online softmax. Paged KV addressing is a storage/layout mechanism. They are not mutually exclusive; a compatible backend can support both. Neither is FlashStates.</p><p class="sources"><a href="https://docs.vllm.ai/en/latest/design/paged_attention/">vLLM paging documentation (version-sensitive)</a> · <a href="https://arxiv.org/abs/2205.14135">FlashAttention paper</a></p></details>
+    <div class="intro-grid">
+      <article class="card"><h3>Prefix hashes</h3><p>Documented vLLM automatic prefix caching links full-block keys to prior-prefix identity, current token IDs and relevant extra identity. A same local token block after a different prefix is not the same attention context.</p><p><strong>Docs/code distinction:</strong> the pinned source also contains partial-block cache entries and copy-on-write paths, beyond the docs' full-block-only description. Which modes enable them was not established. The simplified full-page examples here are not a universal current-vLLM restriction.</p><p><a href="https://github.com/vllm-project/vllm/blob/4dd68d139757b84757d126b7ca279e12d39e91e5/vllm/v1/core/block_pool.py#L459">Pinned partial-entry code</a> · <a href="https://docs.vllm.ai/en/latest/design/prefix_caching/">Prefix-cache design</a></p></article>
+      <article class="card"><h3>Copy-on-write</h3><p>Two branches can share immutable prefix blocks. If a partially filled block is shared and one branch appends, it may need a private copy before writing. Otherwise the new branch could corrupt the other's KV. At a full-block boundary, a fresh new block can be allocated instead.</p><p class="equation">Toy B=4, prefix length=6<br>before: parent=[7,20], child=[7,20]<br>child writes position 6:<br>parent=[7,20], child=[7,33]<br>Full block 7 stays shared.</p></article>
+      <article class="card"><h3>What paging does not solve</h3><p>It does not remove KV bandwidth, guarantee every prompt has a reusable prefix, choose the next token, or establish that one engine is fastest. Internal fragmentation remains in partial blocks; metadata, scheduling and kernels still cost resources.</p></article>
+    </div>
+  </section>
+  <section id="radix-attention" class="chapter">
+    <p class="eyebrow">04 / SGLANG, INCLUDING REAL TREE SPLITS</p><h2>RadixAttention: reuse the shared beginning, not any matching substring.</h2>
+    <p>A radix tree compresses consecutive tokens along an edge. Inserting a sequence with a partial edge match splits that edge at the divergence. Nodes reference reusable KV slots; the tree is neither a learned neural network nor the KV tensor itself.</p>
+    <div class="mechanism-article" data-scene="radix"></div>
+    <article class="analogy"><h3>A familiar commute, then a different turn</h3><p>Two trips may share the road from home to a junction and then turn toward different destinations. The shared starting route maps to a shared token prefix; the junction maps to a radix split.</p><p><strong>Limit:</strong> the server reuses already computed KV, not elapsed travel time. Meeting the same street later does not make the earlier trip prefix identical. Exact token/configuration identity is still required.</p></article>
+    <div class="grid">
+      <article class="card controls"><h3>Insert three cached paths</h3>
+        <label for="radix-a">Cached A</label><input id="radix-a" type="text" value="SYS A B C" maxlength="131">
+        <label for="radix-b">Cached B</label><input id="radix-b" type="text" value="SYS A D" maxlength="131">
+        <label for="radix-c">Cached C</label><input id="radix-c" type="text" value="SYS X Y" maxlength="131">
+        <label for="radix-request">Incoming request</label><input id="radix-request" type="text" value="SYS A B Q" maxlength="131">
+        <label for="radix-page">Reuse page size</label><select id="radix-page"><option value="1">1</option><option value="2" selected>2</option><option value="4">4</option></select>
+        <label><input id="radix-identity" type="checkbox" checked>Compatible model/configuration identity</label>
+        <button id="radix-reset">Reset tree</button><p class="small">Labels stand for token IDs, not real word tokenization. 1–12 labels/sequence, up to 10 characters/label. All cached paths assumed resident. Tree compression and physical page alignment are shown as separate teaching layers, not a literal backend layout.</p>
+      </article>
+      <article class="card"><div id="radix-result" aria-live="polite"></div></article>
+    </div>
+    <p>The default tree becomes root → SYS → {A → {B C, D}, X Y}. Incoming SYS A B Q matches three labels before Q differs from C. With page size 2, only two positions are eligible in this simplified policy; recompute B and Q. Identical suffix labels after a changed earlier prefix do not create an attention-cache hit.</p><p class="small">Eligible reuse counts exclude engine-specific final-logit/boundary recomputation. Even a whole-prompt cache hit need not eliminate all prefill work; inspect the engine's exact hit path.</p>
+    <details><summary>Active-path locks, eviction and cache-aware scheduling</summary><p>Cached does not mean permanently pinned. Active requests protect the paths they are using through reference/lock bookkeeping. Eviction chooses eligible unlocked leaves under the implemented policy; a shared ancestor cannot be released while another live branch needs it. New requests may benefit from cache-aware ordering, but fairness, queueing delay and hit rates must be evaluated together. This tree demo assumes all paths resident and does not claim to implement that scheduler/evictor.</p><p class="contract">Input token_ids [T] + identity → token-path comparisons → reusable KV slot references [R] + suffix [T−R]. No learned tree weights. Attention still uses Q/K/V and causal masking.</p></details>
+  </section>
+  <section id="hybrid-state" class="chapter">
+    <p class="eyebrow">05 / FLASHSTATES, INCLUDING STATE DEPENDENCIES</p><h2>A bookmark is useful only if all the state behind it survives.</h2>
+    <p>For a dense attention-only model, KV describes its attention history. A hybrid also has recurrent/SSM state and possibly convolution/auxiliary buffers. Recovering a prefix requires compatible components at the <strong>same processed endpoint</strong>, not a KV match plus an arbitrary latest checkpoint.</p>
+    <div class="mechanism-article" data-scene="hybrid"></div>
+    <article class="analogy"><h3>Pause a recipe halfway through</h3><p>A recovery note says “step 6 complete”. It is only useful if the prepared ingredients and the partially cooked mixture are still available in their step-6 condition. The note maps to checkpoint identity, prepared ingredients to KV references, and the evolving mixture to recurrent state.</p><p><strong>Limit:</strong> recipes can sometimes be reversed; a neural recurrent state generally cannot be rolled backward to recover arbitrary previous states. A host tier is storage, not time travel: it cannot restore a checkpoint never captured.</p></article>
+    <div class="grid">
+      <article class="card"><h3>Exact-end dry-run</h3><ol><li>Previous processed endpoint p=26. Next prompt length=32.</li><li>An invented grid of 8 has a complete earlier checkpoint at 24, requiring 8 processed positions.</li><li>A complete exact-end checkpoint at 26 requires only the 6 new positions.</li><li>Delete KV or recurrent state at 26: the exact unit is incomplete; fall back to 24.</li><li>Restore a previously captured complete host copy: 26 can be usable again, plus transfer cost.</li><li>Edit an earlier token: the checkpoint at 26 no longer identifies the request prefix.</li></ol><p><a href="#precision-labs">Try all six cases in the retained FlashStates lab below.</a> These are counts, not a 8/6 speedup claim.</p></article>
+      <article class="card"><h3>Recovery-unit ownership: release one, not everybody</h3><p>Two toy recovery units: A depends on KV blocks {7,20} and checkpoint hA; B depends on {7,33} and hB. Block 7 is shared. Treat these units as evictable cached units, not active requests.</p>
+        <label><input id="release-a" type="checkbox">Evict cached unit A</label><br><label><input id="release-b" type="checkbox">Evict cached unit B</label>
+        <div id="ownership-result" aria-live="polite"></div>
+        <p class="small">This is explicit reference accounting, not FlashStates' full admission/eviction priority algorithm or measured GPU memory. Each block counts once regardless of owners. Active-use locks would prevent eviction.</p>
+      </article>
+    </div>
+    <div class="equation">Attention layer: o_t = softmax(q_t K_≤tᵀ / √d + mask) V_≤t
+Generic recurrent layer: h_t = f(h_(t−1), x_t; W)
+Recovery unit at p = {prefix/model identity, endpoint p,
+                     attention KV references, recurrent state, auxiliary buffers}
+valid(p) = prefix_matches(p) AND every_required_component_present(p)</div>
+    <p>FlashStates' capture, dependency-aware management and optional modified Mooncake host tier address different failure points. Exact endpoint means positions actually consumed by the model, not necessarily every sampled output token. Capture/export requires backend support; the exact-end scenario does not imply arbitrary in-chunk states can always be extracted.</p>
+    <details><summary>What the pinned FlashStates options change</summary><p>The snapshot describes a research fork based on vLLM v0.33.0 with a modified Mooncake dependency. These are source-read option names, not tested setup commands; the lesson neither enables them nor promises compatibility with another version.</p><ul><li><code>--mamba-frontier-checkpoint</code>: capture a finished request's recurrent state at its exact processed endpoint.</li><li><code>--mamba-prefill-export</code>: export required intermediate state during a longer prefill chunk, where the backend supports it.</li><li><code>--prefix-cache-eviction gds</code> and cost coefficients: state-aware GreedyDual-Size admission/eviction, accounting for saved prefill cost and freed blocks.</li><li><code>--prefix-cache-leaf-last</code>: change state eviction order, with an idle-leaf threshold option.</li><li><code>--mamba-spec-state-layout compact</code>: compact state storage for speculative decoding.</li><li>Modified Mooncake write-through/unit-policy options: retain captured units in host memory; moving them still consumes time and bandwidth.</li></ul><p>These features are off by default in the snapshot, apart from documented always-on correctness fixes. Its reported baselines are specific releases (including SGLang v0.5.23); they are not statements that newer upstream engines lack hybrid caching or host tiers.</p><p><a href="https://github.com/FutureMLS-Lab/FlashStates/blob/e2ea9a7864b41081a0147a3968e73bd5c6875a7d/docs/what-flashstate-changes.md">Pinned change/option description</a> · <a href="https://github.com/FutureMLS-Lab/FlashStates/blob/e2ea9a7864b41081a0147a3968e73bd5c6875a7d/benchmarks/README.md">Benchmark scope and baselines</a></p></details>
+  </section>
+  <section id="comparison" class="chapter">
+    <p class="eyebrow">06 / END-TO-END, WITHOUT A FAKE LEADERBOARD</p><h2>Compare roles, behavior and the same request—not product slogans.</h2>
+    <div class="scroll"><table class="comparison-table"><thead><tr><th>Dimension</th><th>vLLM</th><th>SGLang</th><th>FlashStates snapshot</th></tr></thead><tbody>
+      <tr><th>System role</th><td>General inference/serving runtime</td><td>Structured-program interface plus serving runtime</td><td>Research extension on a vLLM fork</td></tr>
+      <tr><th>Characteristic mechanism</th><td>Paged KV/block mapping; documented hash-based prefix reuse</td><td>Radix-indexed prefix reuse</td><td>Complete hybrid recovery units and endpoint capture</td></tr>
+      <tr><th>Request ingress</th><td>Serving frontend/token preparation into engine</td><td>API or related program calls into runtime</td><td>Inherited fork path; evaluate extension-specific capture/recovery</td></tr>
+      <tr><th>Cold prompt</th><td>Compute uncached positions, allocate KV</td><td>Compute uncached positions, insert/extend paths</td><td>Compute prompt and capture compatible complete state</td></tr>
+      <tr><th>Warm prefix</th><td>Find compatible cached blocks under chosen policy</td><td>Walk radix paths, protect reusable slots</td><td>Require matching endpoint plus all hybrid components</td></tr>
+      <tr><th>Scheduling</th><td>Iteration/token-budget scheduling; configuration-dependent chunking</td><td>Continuous batching and cache-aware policies; implementation-dependent</td><td>Inherited scheduler plus state handling—not a new universal scheduling policy</td></tr>
+      <tr><th>Attention execution</th><td>Backend/model/hardware dependent; original kernel is not the only option</td><td>Backend/model/hardware dependent; radix lookup does not replace attention math</td><td>Attention plus recurrent kernels/capture support from its fork</td></tr>
+      <tr><th>Branching/eviction</th><td>References, immutable sharing, compatible copy-on-write and cache eviction</td><td>Prefix-tree ownership/locks and eligible eviction</td><td>Dependencies between checkpoints and shared KV; complete-unit recovery</td></tr>
+      <tr><th>Hybrid support</th><td>Inspect exact release, model and cache mode</td><td>Inspect exact release, model and cache mode</td><td>Core research target; not a claim that current peers lack hybrid support</td></tr>
+      <tr><th>Transfer/distribution</th><td>Version/configuration-specific parallelism and transfer options</td><td>Version/configuration-specific parallelism and hierarchical storage options</td><td>Optional host recovery with transfer overhead; not infinite GPU capacity</td></tr>
+      <tr><th>Selection basis</th><td colspan="3">Model/backend compatibility, correctness, workload shape, TTFT/TPOT SLOs, sustained throughput, memory, operations and measured cost—not an algorithm name alone.</td></tr>
+    </tbody></table></div>
+    <div class="mechanism-article" data-scene="comparison"></div>
+    <div class="grid">
+      <article class="card controls"><h3>The same next-turn workload</h3>
+        <label for="compare-case">Request scenario</label><select id="compare-case"><option value="warm">Warm: cached SYS A B → SYS A B Q</option><option value="edited">Edited: cached SYS A B → SYS X B Q</option><option value="cold">Cold: no compatible identity</option></select>
+        <label for="compare-page">Full-page reuse granularity</label><select id="compare-page"><option value="1">1 token</option><option value="2" selected>2 tokens</option><option value="4">4 tokens</option></select>
+        <label><input id="compare-hybrid" type="checkbox" checked>Hybrid model</label>
+        <label><input id="compare-checkpoint" type="checkbox" checked>Required complete checkpoints available</label>
+        <label for="compare-output">Requested output tokens <output id="compare-output-value">4</output></label><input id="compare-output" type="range" min="1" max="16" value="4">
+        <p class="small">The engine columns deliberately use the <em>same simplified full-page cache policy</em>. The extension scenario additionally permits a complete exact old endpoint. These are counterfactual teaching assumptions, not current engine feature claims or measured benchmark results. Missing checkpoints mean no hybrid recovery points at all in this toy.</p>
+      </article>
+      <article class="card"><div id="comparison-result" aria-live="polite"></div></article>
+    </div>
+    <details><summary>How to perform a real end-to-end comparison</summary><ol><li>Pin engine commit, model/tokenizer/adapters, dtype/quantization, attention backend, cache flags and hardware. Verify all configurations support the model correctly.</li><li>Use identical input/output distributions, generation/sampling policy, arrival rate, concurrency and context mix. Distinguish cold cache, warm cache, edits and multi-turn/branching workloads.</li><li>Record queueing, tokenization, lookup, restore/transfer, uncached prefill, first-token emission, decode and cleanup boundaries. Count usable reused positions and explain full-prefix final-logit handling.</li><li>Report TTFT, inter-token latency/TPOT and end-to-end latency distributions; throughput at a declared SLO; peak KV/state/weights memory; transfer bytes and cache hit scope.</li><li>Check output/correctness under a defined tolerance and repeated runs. Prefix-cache hits alone do not prove speed, and different sampling/kernels need not produce bit-identical text.</li><li>For FlashStates, compare against matched fork/baseline hybrid-state modes. Do not rank it as a third general production engine.</li></ol><p>No such benchmark, GPU trace, measured speedup or cost comparison has been executed in this lesson.</p></details>
+    <article class="analogy"><h3>Choose a delivery service, not just its sorting shelf</h3><p>A better shelf system can reduce handling work, but the whole delivery time also includes waiting, loading, travel and return processing. Likewise, fewer prefill positions can help TTFT but do not determine the full serving result.</p><p><strong>Limit:</strong> the analogy supplies no performance numbers. Only a controlled workload and measured boundaries establish those.</p></article>
+  </section>
+  <section id="precision-labs" class="chapter"><p class="eyebrow">07 / RETAINED, EXPANDED LEARNING TOOLKIT</p><h2>Additional numerical labs, in the same design</h2><p>All four original panels remain here: the KV calculator and scheduler, address mapping, two-path radix matching, and exact-end/host-recovery controls. Switch the lab below; this does not open another page or design.</p><div class="notice">Original lab policy scope: full-page reuse and the hybrid checkpoint grid are deliberate simplifications. The pinned vLLM code has newer partial-block/CoW paths; SGLang also has hybrid/host-cache components. Do not infer universal release limitations from a lab's toy policy.</div>
+  <nav aria-label="Additional numerical labs">
+    <button class="selected" data-lesson="foundations" aria-current="page">01 / Foundations</button>
+    <button data-lesson="vllm">02 / vLLM</button>
+    <button data-lesson="sglang">03 / SGLang</button>
+    <button data-lesson="flashstates">04 / FlashStates</button>
+  </nav>
+  <div id="lesson"></div>
+  </section>
+  </div>
+  </details>
+  </main>
+  <footer>Original research snapshots: 2026-11-13 / 16. Illustrated article: 2026-11-17. <a href="README.md">Guide &amp; validation</a> · <a href="sources.json">Claim sources</a> · <a href="assets/official/ATTRIBUTION.md">Figure licenses &amp; notices</a>. Local figures work offline; external source links require a connection. No telemetry or engine execution. Toy counts are not benchmark results.</footer>
+</body>
+</html>

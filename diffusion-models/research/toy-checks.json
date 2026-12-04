@@ -1,0 +1,305 @@
+{
+  "scope": "toy/derived arithmetic only",
+  "noising": {
+    "xt": 1.0,
+    "xhat": 1.625
+  },
+  "mask_reveal_probability": 0.3333333333333333,
+  "speculative": {
+    "accept_mass": [
+      0.5,
+      0.3
+    ],
+    "residual_mass": [
+      0.2,
+      0
+    ],
+    "emitted": [
+      0.7,
+      0.3
+    ],
+    "peeked": [
+      0.85,
+      0.15
+    ]
+  },
+  "appendix_admission": {
+    "branches": {
+      "A": {
+        "throughputs": [
+          1.0,
+          0.9,
+          1.134
+        ],
+        "retrospective": 2,
+        "first_stop": 0
+      },
+      "B": {
+        "throughputs": [
+          1.0,
+          0.9,
+          0.81
+        ],
+        "retrospective": 0,
+        "first_stop": 0
+      }
+    },
+    "target_first_token_a": 0.7,
+    "peeked_first_token_a": 0.85
+  },
+  "allocation": {
+    "0": {
+      "prefix_lengths": [
+        0,
+        0
+      ],
+      "expected_emitted": 2
+    },
+    "1": {
+      "prefix_lengths": [
+        1,
+        0
+      ],
+      "expected_emitted": 2.9
+    },
+    "2": {
+      "prefix_lengths": [
+        1,
+        1
+      ],
+      "expected_emitted": 3.7
+    },
+    "3": {
+      "prefix_lengths": [
+        2,
+        1
+      ],
+      "expected_emitted": 4.42
+    },
+    "4": {
+      "prefix_lengths": [
+        3,
+        1
+      ],
+      "expected_emitted": 4.924
+    },
+    "5": {
+      "prefix_lengths": [
+        3,
+        2
+      ],
+      "expected_emitted": 5.324
+    },
+    "6": {
+      "prefix_lengths": [
+        3,
+        3
+      ],
+      "expected_emitted": 5.364
+    }
+  },
+  "config_shapes": {
+    "context_concat": [
+      1,
+      12,
+      12800
+    ],
+    "raw_logits": [
+      1,
+      7,
+      151936
+    ],
+    "query": [
+      1,
+      32,
+      7,
+      128
+    ],
+    "key_value": [
+      1,
+      8,
+      19,
+      128
+    ],
+    "markov_parameters": 77791232,
+    "confidence_input": [
+      1,
+      7,
+      2816
+    ],
+    "draft_input_ids": [
+      1,
+      7
+    ],
+    "verifier": {
+      "0": {
+        "ids": [
+          1,
+          1
+        ],
+        "draft_q": null,
+        "target_p": [
+          1,
+          1,
+          151936
+        ]
+      },
+      "7": {
+        "ids": [
+          1,
+          8
+        ],
+        "draft_q": [
+          1,
+          7,
+          151936
+        ],
+        "target_p": [
+          1,
+          8,
+          151936
+        ]
+      }
+    }
+  },
+  "pixel": {
+    "cell": 10,
+    "train_t6": {
+      "x": 0.5125683245272572,
+      "eps": 0.47768342162331107,
+      "estimate": 0.1562438884904136,
+      "mse": 0.00032094389736173583
+    },
+    "samples": {
+      "27": [
+        -0.13758882570622788,
+        -0.6174713490922629,
+        -0.8193368937904959,
+        -0.3018645137889422,
+        -0.06656664320046335,
+        -0.382864378851456,
+        -0.65
+      ],
+      "71": [
+        -1.0237788463915536,
+        0.5060008109939619,
+        1.3404463789463845,
+        1.4491450606463083,
+        1.0551648996515006,
+        0.6676691103054742,
+        0.65
+      ],
+      "101": [
+        -1.1401253079153322,
+        0.12466675115205814,
+        1.3928340444458303,
+        1.3255534424046385,
+        0.8440401759829466,
+        0.5987076586496833,
+        0.65
+      ]
+    }
+  },
+  "text_grid": {
+    "weighted_loss_at_full_mask": 0.34657359027997264,
+    "reveal_probabilities": [
+      0.25,
+      0.3333333333333333,
+      0.5,
+      1
+    ],
+    "final": [
+      "the",
+      "fan",
+      "is",
+      "off"
+    ]
+  },
+  "mixer_work": [
+    {
+      "inputs": [
+        8,
+        8,
+        4,
+        4,
+        3
+      ],
+      "dense": 100,
+      "local": 32,
+      "full": 768,
+      "block": 336,
+      "blockCommit": 112,
+      "blocks": 2,
+      "blockPasses": 6,
+      "recurrentUpdates": 8
+    },
+    {
+      "inputs": [
+        4,
+        10,
+        6,
+        4,
+        3
+      ],
+      "dense": 95,
+      "local": 59,
+      "full": 588,
+      "block": 324,
+      "blockCommit": 108,
+      "blocks": 3,
+      "blockPasses": 9,
+      "recurrentUpdates": 10
+    },
+    {
+      "inputs": [
+        64,
+        0,
+        4,
+        4,
+        1
+      ],
+      "dense": 0,
+      "local": 0,
+      "full": 4096,
+      "block": 0,
+      "blockCommit": 0,
+      "blocks": 0,
+      "blockPasses": 0,
+      "recurrentUpdates": 0
+    },
+    {
+      "inputs": [
+        128,
+        0,
+        4,
+        4,
+        1
+      ],
+      "dense": 0,
+      "local": 0,
+      "full": 16384,
+      "block": 0,
+      "blockCommit": 0,
+      "blocks": 0,
+      "blockPasses": 0,
+      "recurrentUpdates": 0
+    },
+    {
+      "inputs": [
+        64,
+        12,
+        16,
+        8,
+        6
+      ],
+      "dense": 846,
+      "local": 192,
+      "full": 34656,
+      "block": 5280,
+      "blockCommit": 880,
+      "blocks": 2,
+      "blockPasses": 12,
+      "recurrentUpdates": 12
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nine visual skills: what they actually do</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--ink:#edf5f4;--muted:#b4c8ca;--accent:#78e1be}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}main,header,footer{max-width:1100px;margin:auto;padding:28px}h1{font-size:clamp(2rem,6vw,4rem);line-height:1.08;max-width:900px}h2{line-height:1.25}a{color:var(--accent)}p{max-width:80ch}.muted,small{color:var(--muted)}nav{display:flex;flex-wrap:wrap;gap:12px}section{padding:30px 0;border-top:1px solid #40565e;scroll-margin-top:20px}.tag{color:var(--accent);font:14px ui-monospace,monospace;text-transform:uppercase}.stage{background:#f1f3eb;color:#172a38;border-radius:8px;padding:24px;margin:18px 0;overflow:auto}svg{display:block;width:100%;min-width:540px;height:auto}svg text{font:16px system-ui,sans-serif;fill:currentColor}button,select,input{font:inherit}button,select{padding:9px 14px;background:#233c47;color:var(--ink);border:1px solid #66818d;border-radius:5px}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #efb26d;outline-offset:4px}label{display:inline-flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 18px 8px 0}output{display:block;min-height:1.7em;font-weight:650}.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.banner{padding:36px;background:#172a38;color:#f1f3eb;min-height:220px;display:grid;align-content:center;gap:10px}.banner strong{font-size:clamp(25px,4vw,48px);line-height:1.1;max-width:600px}.banner[data-style="editorial"]{background:#f2e5ce;color:#392c26;border-left:12px solid #b34627}.banner[data-style="blueprint"]{background-color:#15364e;background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:22px 22px}.split{display:grid;grid-template-columns:1fr 1fr;gap:24px}.paper{font-family:Georgia,serif}.paper h3{font-size:28px}.visual-slot{padding:18px;border:2px dashed #64797a;min-height:160px}.pixel{font-family:ui-monospace,monospace;box-shadow:8px 8px 0 #e5aa54;border:4px solid #172a38;min-height:220px;padding:28px}.pixel strong{display:block;font-size:30px}.pixel span{display:inline-block;background:#172a38;color:#f4d18c;padding:12px;margin:12px 8px 0 0}.note{border-left:3px solid #e5aa54;padding-left:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#091116;padding:20px}li{margin:8px 0}@media(max-width:650px){main,header,footer{padding:20px}.split{grid-template-columns:1fr}.stage{padding:14px}.banner{padding:22px}}
+.stage small{color:inherit}
+</style>
+</head>
+<body>
+<header>
+<a href="index.html">Back to the thirteen visual grammars</a>
+<p class="tag">Source-inspected skill study / 2026-11-16</p>
+<h1>Similar listings.<br>Very different jobs.</h1>
+<p>A <strong>skill</strong> is a recipe for a coding agent, sometimes with scripts and templates. A <strong>plugin</strong> bundles capabilities. Neither is automatically a rendering engine or a scientific simulator.</p>
+<p class="note">These are original, dependency-free teaching previews, not outputs from installed skills. No third-party skill was installed or executed. Actual upstream Lottie and video examples are linked separately. All serving examples are invented simplified systems, not traces from vLLM or SGLang.</p>
+<p><a href="skill-study.md">Read the source audit, exact revisions, limitations and example prompts</a></p>
+<nav aria-label="Skills">
+<a href="#art">Algorithmic art</a><a href="#article">Article illustrator</a><a href="#banner">Banner design</a><a href="#architecture">Architecture creator</a><a href="#drawio">Draw.io</a><a href="#lottie">Lottie</a><a href="#pm">PM Visuals</a><a href="#orbit">8-bit video</a><a href="#ad">Ad creative</a>
+</nav>
+</header>
+<main>
+<section id="art">
+<p class="tag">01 / Generative art / Conditional fit</p><h2>Algorithmic Art: rules produce a picture</h2>
+<p>Your first two links describe the <strong>same Anthropic skill</strong>. It uses p5.js, seeded randomness and adjustable parameters. Useful for mathematical pattern intuition; an attractive flow field is not evidence about attention or token routing.</p>
+<label>Seed <input id="seed" type="number" min="1" max="9999" value="42"></label>
+<label>Twist <input id="twist" type="range" min="0" max="8" step=".1" value="3"></label>
+<div class="stage"><svg id="field" viewBox="0 0 800 260" role="img" aria-label="Seeded vector-field paths"></svg></div>
+<output id="field-readout"></output>
+<p>Original SVG preview: 24 seeded starting points; each follows dx/ds = cos(a), dy/ds = sin(a), where a = twist sin(x/95) + cos(y/65). Same seed and twist reproduce the same paths. This is not the skill's prescribed p5.js viewer.</p>
+</section>
+<section id="article">
+<p class="tag">02 / Editorial illustration planning / High fit</p><h2>Baoyu Article Illustrator: decide what deserves a picture</h2>
+<p>Separates <strong>information type</strong>, <strong>rendering style</strong> and <strong>palette</strong>. Its actual final illustrations are raster images produced through an image backend, not interactive HTML.</p>
+<label>Article passage <select id="passage"><option value="paging">Where are tokens stored?</option><option value="reuse">Which prefix is reusable?</option><option value="request">What happens to a request?</option></select></label>
+<div class="stage split paper"><article><h3 id="article-title"></h3><p id="article-copy"></p></article><aside class="visual-slot"><strong>Illustration brief, not a generated image</strong><p id="article-brief"></p></aside></div>
+<output id="article-readout"></output>
+<p>The useful lesson: place a visual at the reader's conceptual bottleneck. Do not scatter decorative images between every paragraph.</p>
+</section>
+<section id="banner">
+<p class="tag">03 / Layout and visual identity / Supporting fit</p><h2>Banner Design: change the composition, not the technical claim</h2>
+<label>Art direction <select id="banner-style"><option value="blueprint">Technical blueprint</option><option value="editorial">Editorial</option></select></label>
+<div class="stage"><div class="banner" id="banner-preview" data-style="blueprint"><small>AN INTERACTIVE LEARNING LAB</small><strong>Follow one token.<br>Understand the serving path.</strong><span>Inspect storage, reuse and request order.</span></div></div>
+<p>Useful for chapter openers, cover images and lesson navigation. This responsive HTML preview is not an exported platform-sized advertising asset. A cover alone does not teach PagedAttention.</p>
+</section>
+<section id="architecture">
+<p class="tag">04 / System overview / High fit</p><h2>Architecture Diagram Creator: explain the components and contracts</h2>
+<div class="controls"><button id="packet-next" type="button">Next stage</button><button id="packet-reset" type="button">Reset</button></div>
+<div class="stage"><svg viewBox="0 0 800 220" role="img" aria-label="Toy request path: client to queue to worker to response">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#47616c"/></marker></defs>
+<g fill="none" stroke="#47616c" stroke-width="2" marker-end="url(#arrow)"><path d="M170 100H220"/><path d="M360 100H410"/><path d="M550 100H600"/></g>
+<g fill="#d8e6e1" stroke="#47616c"><rect x="30" y="65" width="140" height="70" rx="8"/><rect x="220" y="65" width="140" height="70" rx="8"/><rect x="410" y="65" width="140" height="70" rx="8"/><rect x="600" y="65" width="170" height="70" rx="8"/></g>
+<g text-anchor="middle"><text x="100" y="107">Client</text><text x="290" y="107">Queue</text><text x="480" y="107">Worker</text><text x="685" y="107">Response</text></g>
+<circle id="packet" cx="100" cy="40" r="10" fill="#b34627"/><text id="packet-label" x="30" y="190"></text>
+</svg></div><output id="packet-readout" aria-live="polite"></output>
+<p>The upstream skill provides an HTML/SVG documentation recipe. The stepper and packet contracts here are our additions, not built-in simulation features supplied by that recipe.</p>
+</section>
+<section id="drawio">
+<p class="tag">05 / Editable diagram artifact / High fit</p><h2>Draw.io skill: keep the diagram editable</h2>
+<p>The same four-component toy system is available as an actual editable <a href="toy-request.drawio" download>toy-request.drawio</a>. Import it in <a href="https://app.diagrams.net/">diagrams.net</a> using File &gt; Open From &gt; Device; move the Worker and its connectors follow.</p>
+<p>This original XML example demonstrates the output format. We did not run the upstream skill's Python importer, validator, layout tools or native exporter. Its newer workflow supports much more than an image generator: source imports, sync, semantic checks and walkthroughs.</p>
+</section>
+<section id="lottie">
+<p class="tag">06 / Portable motion asset / High fit for small animations</p><h2>Text-to-Lottie: a reusable animation, not an entire lesson</h2>
+<p>Best for a cache-hit reveal, path tracing, a state badge or a compact animated equation. The skill authors Lottie JSON and verifies it in its official local Skia Skottie player.</p>
+<ul><li><a href="https://github.com/diffusionstudio/lottie/blob/main/assets/demo-1.gif">Actual upstream animated example 1</a></li><li><a href="https://github.com/diffusionstudio/lottie/blob/main/assets/demo-2.gif">Actual upstream animated example 2</a></li></ul>
+<p class="note">These are upstream examples, not locally executed results. This page deliberately does not pretend a CSS/SVG animation is a verified Lottie export. Numerical controls and live recomputation belong in the host application; not every renderer supports every Lottie feature.</p>
+</section>
+<section id="pm">
+<p class="tag">07 / Diagram plugin bundle / High fit</p><h2>PM Visuals: show who talks to whom</h2>
+<label>Cache outcome <select id="cache"><option value="hit">Hit</option><option value="miss">Miss</option></select></label>
+<div class="stage"><svg id="sequence" viewBox="0 0 800 350" role="img" aria-label="Toy cache interaction sequence"></svg></div>
+<output id="sequence-readout"></output>
+<p>Original SVG preview of the same kind of information its sequence-diagram skill expresses in Mermaid. Vertical placement shows message <strong>order, not elapsed time</strong>. This toy cache is not an exact LLM prefix-cache implementation.</p>
+<p><a href="https://mohitagw15856.github.io/pm-claude-skills/skill/sequence-diagram.html">Try the upstream sequence-diagram playground</a>. PM Visuals also bundles architecture, flowchart, chart, journey, ER, roadmap and other skills.</p>
+</section>
+<section id="orbit">
+<p class="tag">08 / Short motion deck template / Conditional fit</p><h2>8-bit Orbit: good for a recap, too fast for a derivation</h2>
+<label>Storyboard frame <input id="frame" type="range" min="0" max="89" value="0"></label>
+<div class="stage"><div class="pixel"><small id="pixel-number"></small><strong id="pixel-title"></strong><p id="pixel-copy"></p><span id="pixel-token"></span></div></div>
+<output id="pixel-readout"></output>
+<p>Original manually scrubbed storyboard: 30 frames/second, three one-second scenes. It is not a Hyperframes render or an MP4. No autoplay, flashing or forced reading speed.</p>
+<p><a href="https://repo-assets.open-design.ai/resources/videos/skills/8-bit-orbit-video-template/default-showcase.mp4">Watch the actual upstream MP4 showcase</a>. The upstream recipe preserves a three-scene retro template and scene holds within three seconds: do not make that the pacing rule for a technical lesson.</p>
+</section>
+<section id="ad">
+<p class="tag">09 / Marketing strategy and copy / Low fit for explanation</p><h2>Ad Creative: write the invitation, not the science</h2>
+<div class="stage"><strong>Illustrative lesson invitation</strong><h3>Where does a token live?</h3><p>Trace a toy request and inspect the storage path.</p></div>
+<p>The skill helps plan hooks, headlines, creative variations and evidence-grounded campaigns. It does not supply an attention simulator or an animation engine. The example above makes no conversion, speedup or benchmark claim. Its effectiveness has not been measured.</p>
+</section>
+</main>
+<footer><h2>Recommended stack for your explanations</h2><p><strong>Article planning + architecture/sequence diagrams + live numerical controls.</strong> Add editable draw.io exports when needed; use Lottie for compact motion and the video template for optional recaps. Use generative art and banner design sparingly. Keep advertising copy outside the technical evidence.</p><p><a href="skill-study.md">Sources, revision pins and validation notes</a> / <a href="index.html">Original atlas</a></p></footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const svgNS = "http://www.w3.org/2000/svg";
+function svgElement(tag, attributes, text) {
+  const element = document.createElementNS(svgNS, tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+function field() {
+  const seed = $("seed").valueAsNumber;
+  if (!Number.isInteger(seed) || seed < 1 || seed > 9999) {
+    $("seed").setCustomValidity("Enter an integer seed between 1 and 9999.");
+    $("field").replaceChildren();
+    $("field-readout").textContent = "Invalid seed: enter an integer between 1 and 9999.";
+    return;
+  }
+  $("seed").setCustomValidity("");
+  let state = seed;
+  const random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
+  const twist = Number($("twist").value);
+  $("field").replaceChildren();
+  for (let path = 0; path < 24; path++) {
+    let x = 25 + random() * 750, y = 25 + random() * 210;
+    let d = `M${x},${y}`;
+    for (let step = 0; step < 70; step++) {
+      const angle = twist * Math.sin(x / 95) + Math.cos(y / 65);
+      x += 2 * Math.cos(angle); y += 2 * Math.sin(angle);
+      d += ` L${x},${y}`;
+    }
+    $("field").append(svgElement("path", {d,fill:"none",stroke:path%2 ? "#176d63" : "#b34627","stroke-width":1.8}));
+  }
+  $("field-readout").textContent = `Seed ${seed} / twist ${twist.toFixed(1)} / 24 reproducible paths`;
+}
+const passages = {
+  paging: ["Storage need not be contiguous", "In this toy system, a logical sequence uses three storage blocks. A table records their physical locations.", "Type: framework. Show logical blocks 0,1,2 above physical slots 5,1,7. Label the table entries. Avoid a literal library photograph.", "Type framework / style technical line art / palette warm"],
+  reuse: ["Compare shared and changed tokens", "Two toy prompts begin with the same four tokens and then diverge. Highlight the shared span without implying a measured speedup.", "Type: comparison. Align both token rows. Use one shared color for the four equal tokens, then show the different suffixes.", "Type comparison / style minimal flat / palette cool"],
+  request: ["Separate waiting from processing", "Our invented request waits in a queue before a worker processes it. Order is known; durations are not measured.", "Type: timeline. Show queued, running, complete in order. State explicitly that the gaps are not a time scale.", "Type timeline / style editorial / palette warm"]
+};
+function article() {
+  const [title, copy, brief, readout] = passages[$("passage").value];
+  $("article-title").textContent = title; $("article-copy").textContent = copy;
+  $("article-brief").textContent = brief; $("article-readout").textContent = readout;
+}
+const stages = [
+  [100, "Client", "Input text: 3 tokens"],
+  [290, "Queue", "Pending item: request ID + 3 token IDs"],
+  [480, "Worker", "Processing item: request ID + token IDs + toy state"],
+  [685, "Response", "Output: request ID + 1 generated token"]
+];
+let stage = 0;
+function packet() {
+  const [x, name, contract] = stages[stage];
+  $("packet").setAttribute("cx", x);
+  $("packet-label").textContent = contract;
+  $("packet-readout").textContent = `Stage ${stage + 1}/4: ${name}. ${contract}`;
+  $("packet-next").disabled = stage === 3;
+}
+function sequence() {
+  const hit = $("cache").value === "hit", root = $("sequence");
+  root.replaceChildren();
+  const names = ["Client", "Cache", "Worker"], xs = [100, 400, 700];
+  names.forEach((name, i) => {
+    root.append(svgElement("text",{x:xs[i],y:28,"text-anchor":"middle"},name));
+    root.append(svgElement("path",{d:`M${xs[i]} 45V335`,stroke:"#819a9d","stroke-dasharray":"5 5"}));
+  });
+  const messages = hit
+    ? [[0,1,"Lookup key"],[1,0,"Cached value"]]
+    : [[0,1,"Lookup key"],[1,2,"Miss: compute value"],[2,1,"Store value"],[1,0,"Return value"]];
+  messages.forEach(([from,to,label], i) => {
+    const y = 80 + i * 70, end = xs[to], direction = end > xs[from] ? 1 : -1;
+    root.append(svgElement("path",{d:`M${xs[from]} ${y}H${end} M${end-direction*9} ${y-5}L${end} ${y}L${end-direction*9} ${y+5}`,fill:"none",stroke:"#176d63","stroke-width":2}));
+    root.append(svgElement("text",{x:(xs[from]+end)/2,y:y-12,"text-anchor":"middle"},`${i+1}. ${label}`));
+  });
+  $("sequence-readout").textContent = hit ? "Hit: 2 messages; Worker not contacted." : "Miss: 4 messages; Worker computes and Cache stores.";
+}
+function pixel() {
+  const frame = Number($("frame").value), scene = Math.floor(frame/30);
+  const content = [
+    ["01 / INPUT", "A request arrives.", "Three toy tokens enter the system.", "[A] [B] [C]"],
+    ["02 / WAIT", "Queued is not running.", "The request waits for the worker.", "[waiting]"],
+    ["03 / OUTPUT", "A token returns.", "The toy worker emits one output token.", "[D]"]
+  ][scene];
+  ["pixel-number","pixel-title","pixel-copy","pixel-token"].forEach((id,i)=>{$(id).textContent=content[i];});
+  $("pixel-readout").textContent = `Frame ${frame}/89 / ${(frame/30).toFixed(2)} seconds / scene ${scene+1}`;
+}
+$("seed").addEventListener("input",field); $("twist").addEventListener("input",field);
+$("passage").addEventListener("change",article);
+$("banner-style").addEventListener("change",()=>{$("banner-preview").dataset.style=$("banner-style").value;});
+$("packet-next").addEventListener("click",()=>{stage=Math.min(3,stage+1);packet();});
+$("packet-reset").addEventListener("click",()=>{stage=0;packet();});
+$("cache").addEventListener("change",sequence); $("frame").addEventListener("input",pixel);
+field(); article(); packet(); sequence(); pixel();
+</script>
+</body>
+</html>

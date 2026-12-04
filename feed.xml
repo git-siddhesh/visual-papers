@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Visual Papers — Interactive ML &amp; Systems Explainers by Siddhesh Dosi</title>
+    <link>https://git-siddhesh.github.io/visual-papers/</link>
+    <description>Interactive, 3Blue1Brown-inspired visual essays on ML research papers and serving systems.</description>
+    <language>en-us</language>
+    <atom:link href="https://git-siddhesh.github.io/visual-papers/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Routing in Gradient Space: Balanced Usage Is Not Expert Specialization</title>
+      <link>https://git-siddhesh.github.io/visual-papers/routing-in-gradient-space/</link>
+      <guid>https://git-siddhesh.github.io/visual-papers/routing-in-gradient-space/</guid>
+      <pubDate>Fri, 04 Dec 2026 09:00:00 +0000</pubDate>
+      <description>Interactive visual explainer of arXiv:2609.36724v2 with 6 live playgrounds, 3D S2 sphere, k-means/spectral equivalence, and verified v2 tables.</description>
+    </item>
+    <item>
+      <title>H-Net, One Byte at a Time</title>
+      <link>https://git-siddhesh.github.io/visual-papers/hnet/</link>
+      <guid>https://git-siddhesh.github.io/visual-papers/hnet/</guid>
+      <pubDate>Sat, 28 Nov 2026 09:00:00 +0000</pubDate>
+      <description>Interactive walkthrough of dynamic chunking and byte-level hierarchical sequence modeling.</description>
+    </item>
+    <item>
+      <title>Serving Systems | Concept Learning</title>
+      <link>https://git-siddhesh.github.io/visual-papers/serving-systems/</link>
+      <guid>https://git-siddhesh.github.io/visual-papers/serving-systems/</guid>
+      <pubDate>Tue, 24 Nov 2026 09:00:00 +0000</pubDate>
+      <description>Visual interactive reference for LLM serving, KV-cache, prefix caching, continuous batching, and FlashStates.</description>
+    </item>
+    <item>
+      <title>Diffusion, from Noise to Tokens</title>
+      <link>https://git-siddhesh.github.io/visual-papers/diffusion-models/</link>
+      <guid>https://git-siddhesh.github.io/visual-papers/diffusion-models/</guid>
+      <pubDate>Fri, 20 Nov 2026 09:00:00 +0000</pubDate>
+      <description>Interactive tutorial covering continuous diffusion, latent diffusion, and discrete language diffusion.</description>
+    </item>
+    <item>
+      <title>Decision Models — A Hands-On Field Guide</title>
+      <link>https://git-siddhesh.github.io/visual-papers/decision-models/</link>
+      <guid>https://git-siddhesh.github.io/visual-papers/decision-models/</guid>
+      <pubDate>Wed, 18 Nov 2026 09:00:00 +0000</pubDate>
+      <description>Interactive guide to offline RL, Decision Transformers, D4RL, and LLM-era sequential decision-making.</description>
+    </item>
+    <item>
+      <title>Beyond Miniatures | A Visual Explanation Atlas</title>
+      <link>https://git-siddhesh.github.io/visual-papers/visual-design-atlas/</link>
+      <guid>https://git-siddhesh.github.io/visual-papers/visual-design-atlas/</guid>
+      <pubDate>Sun, 15 Nov 2026 09:00:00 +0000</pubDate>
+      <description>Interactive gallery and design pattern atlas for technical visual essays.</description>
+    </item>
+  </channel>
+</rss>

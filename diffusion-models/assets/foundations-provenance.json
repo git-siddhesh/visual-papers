@@ -1,0 +1,121 @@
+{
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "modification": "PDF cropped to the diagram and rasterized; no data redrawn.",
+  "items": [
+    {
+      "id": "dit",
+      "label": "figure 3",
+      "credit": "William Peebles and Saining Xie",
+      "title": "DiT architecture and conditioning variants",
+      "interpretation": "See the left latent-patch pipeline, then compare adaptive layer normalization, cross-attention, and in-context conditioning. The outputs labelled noise and covariance are from this variant.",
+      "file": "assets/dit-figure-3.png",
+      "dimensions": [
+        1010,
+        448
+      ],
+      "pdf_page": 3,
+      "crop_pts": [
+        47,
+        60,
+        552,
+        284
+      ],
+      "sha256": "2850ad3c31c406fdc291a82714a750b8472a78e0fc6e126072cea58e4419ebf2",
+      "source": "https://arxiv.org/pdf/2212.09748v2#page=3",
+      "revision": "2212.09748v2",
+      "license_basis": "https://arxiv.org/abs/2212.09748v2"
+    },
+    {
+      "id": "mdlm",
+      "label": "figure 1",
+      "credit": "Subham Sahoo et al.",
+      "title": "MDLM: train over different masking rates",
+      "interpretation": "Read the left: different noise levels hide different subsets of the same clean tokens. The chart at bottom right is LM1B likelihood-bound evidence, not throughput or universal perplexity.",
+      "file": "assets/mdlm-figure-1.png",
+      "dimensions": [
+        814,
+        344
+      ],
+      "pdf_page": 2,
+      "crop_pts": [
+        104,
+        61,
+        511,
+        233
+      ],
+      "sha256": "c498c3679a6a151d280366bdcc3132ce30c9674a59628e1dfbd746767618fbe6",
+      "source": "https://arxiv.org/pdf/2406.07524v2#page=2",
+      "revision": "2406.07524v2",
+      "license_basis": "https://arxiv.org/abs/2406.07524v2"
+    },
+    {
+      "id": "block-diffusion",
+      "label": "figure 1",
+      "credit": "Marianne Arriola et al.",
+      "title": "Block diffusion: commit across blocks, denoise within",
+      "interpretation": "Read the highlighted current block against the completed prefix above or to its left. The authors' high/low-quality labels summarize their scope; not a universal ranking.",
+      "file": "assets/block-diffusion-figure-1.png",
+      "dimensions": [
+        842,
+        352
+      ],
+      "pdf_page": 2,
+      "crop_pts": [
+        99,
+        76,
+        520,
+        252
+      ],
+      "sha256": "845747118cd08c3f8dcd0d7dcc9764ec58fa383ee3e7feac667fbcae536eb472",
+      "source": "https://arxiv.org/pdf/2503.09573v3#page=2",
+      "revision": "2503.09573v3",
+      "license_basis": "https://arxiv.org/abs/2503.09573v3"
+    },
+    {
+      "id": "diffusiongemma",
+      "label": "figure 2",
+      "credit": "DiffusionGemma Team",
+      "title": "DiffusionGemma: warm-start and two training stages",
+      "interpretation": "Start from the existing AR weights, bypass new pretraining, adapt with SFT, then run sampler distillation and RL. This is a training diagram, not the decoding loop.",
+      "file": "assets/diffusiongemma-figure-2.png",
+      "dimensions": [
+        938,
+        152
+      ],
+      "pdf_page": 2,
+      "crop_pts": [
+        63,
+        94,
+        532,
+        170
+      ],
+      "sha256": "e70077fa36f6a425099d24fc91c0df2ef6cfa788ef399c4d95ed2f1af92cbfeb",
+      "source": "https://arxiv.org/pdf/2608.00146v1#page=2",
+      "revision": "2608.00146v1",
+      "license_basis": "https://arxiv.org/abs/2608.00146v1"
+    },
+    {
+      "id": "diffusiongemma",
+      "label": "figure 4",
+      "credit": "DiffusionGemma Team",
+      "title": "DiffusionGemma: generate one canvas and extend the context",
+      "interpretation": "Follow the numbered arrows: encode the prompt into causal KV, refine a mutable bidirectional canvas with self-conditioning, then encode and append the finalized canvas. The decoder and encoder share weights; there is no separate target verifier.",
+      "file": "assets/diffusiongemma-figure-4.png",
+      "dimensions": [
+        878,
+        400
+      ],
+      "pdf_page": 7,
+      "crop_pts": [
+        80,
+        78,
+        519,
+        278
+      ],
+      "sha256": "56f9f0b7fb8ca9f9d8af38ad1920dab0fd27d00fabafdf1e4d05933ca480b03c",
+      "source": "https://arxiv.org/pdf/2608.00146v1#page=7",
+      "revision": "2608.00146v1",
+      "license_basis": "https://arxiv.org/abs/2608.00146v1"
+    }
+  ]
+}

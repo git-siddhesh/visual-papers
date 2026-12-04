@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visual Papers & Interactive ML Explainers — Siddhesh Dosi</title>
+<meta name="description" content="An open-reading library of interactive, 3Blue1Brown-inspired visual essays on Mixture-of-Experts routing, dynamic chunking, LLM serving systems, diffusion models, and decision transformers by Siddhesh Dosi.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Visual Papers — Interactive ML & Systems Explainers by Siddhesh Dosi">
+<meta property="og:description" content="Open-reading interactive tutorials with live math playgrounds, vector fields, 3D geometry, and source-grounded paper walkthroughs.">
+<meta property="og:url" content="https://git-siddhesh.github.io/visual-papers/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="Visual Papers RSS — Siddhesh Dosi" href="./feed.xml">
+<style>
+  :root {
+    --bg: #faf9f6;
+    --bg-warm: #f3efe6;
+    --glass: rgba(255, 255, 255, 0.72);
+    --glass-strong: rgba(255, 255, 255, 0.88);
+    --glass-border: rgba(255, 255, 255, 0.92);
+    --hairline: rgba(15, 23, 42, 0.085);
+    --hairline-strong: rgba(15, 23, 42, 0.16);
+    --ink: #141b26;
+    --ink-body: #334155;
+    --ink-muted: #5a677a;
+    --accent-orange: #c2410c;
+    --accent-orange-bright: #ea580c;
+    --accent-blue: #0369a1;
+    --accent-emerald: #047857;
+    --accent-violet: #4f46e5;
+    --accent-amber: #b45309;
+    --accent-rose: #be123c;
+    --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+    --ease-glass: cubic-bezier(0.22, 1, 0.36, 1);
+    --radius-lg: 22px;
+    --radius-md: 14px;
+    --shadow-glass: 0 20px 50px -20px rgba(15, 23, 42, 0.12), 0 4px 14px -4px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --shadow-hover: 0 30px 70px -22px rgba(15, 23, 42, 0.19), 0 8px 22px -6px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; background: var(--bg); color: var(--ink); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink-body);
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Ambient Liquid-Glass Aurora Backdrop (GPU-composited only) */
+  .aurora-stage {
+    position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none;
+    background: radial-gradient(1200px 700px at 50% -10%, #f5efe2 0%, #faf9f6 62%);
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(72px); opacity: 0.42;
+    will-change: transform;
+  }
+  .orb-1 {
+    width: 520px; height: 520px; top: -140px; left: -120px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.34), rgba(3, 105, 161, 0) 70%);
+    animation: driftA 22s var(--ease-glass) infinite alternate;
+  }
+  .orb-2 {
+    width: 580px; height: 580px; top: -120px; right: -160px;
+    background: radial-gradient(circle, rgba(251, 146, 60, 0.32), rgba(234, 88, 12, 0) 70%);
+    animation: driftB 26s var(--ease-glass) infinite alternate;
+  }
+  .orb-3 {
+    width: 480px; height: 480px; bottom: -140px; left: 32%;
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.24), rgba(4, 120, 87, 0) 70%);
+    animation: driftC 28s var(--ease-glass) infinite alternate;
+  }
+  body.motion-paused .orb { animation-play-state: paused !important; }
+  @keyframes driftA { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(70px, 50px, 0) scale(1.1); } }
+  @keyframes driftB { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-80px, 60px, 0) scale(1.08); } }
+  @keyframes driftC { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(50px, -65px, 0) scale(1.12); } }
+
+  /* Subtle Interactive Vector Field Canvas behind Hero */
+  #bg-field {
+    position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
+    opacity: 0.72;
+  }
+
+  a { color: var(--accent-blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--accent-orange-bright); outline-offset: 2px; border-radius: 6px; }
+
+  /* Frosted Glass Navigation Bar */
+  .nav {
+    position: sticky; top: 14px; z-index: 80;
+    max-width: 1120px; margin: 14px auto 0; padding: 0 20px;
+  }
+  .nav-glass {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    padding: 10px 18px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.74);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.1), 0 0 0 1px var(--hairline);
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; color: var(--ink);
+  }
+  .brand:hover { text-decoration: none; }
+  .brand-orb {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-orange-bright));
+    box-shadow: 0 0 0 4px rgba(3, 105, 161, 0.12);
+  }
+  .nav-actions {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .nav-link {
+    font-size: 0.84rem; font-weight: 600; color: var(--ink-muted);
+    padding: 6px 12px; border-radius: 999px; transition: all 0.22s var(--ease-glass);
+  }
+  .nav-link:hover { color: var(--ink); background: rgba(15, 23, 42, 0.05); text-decoration: none; }
+  .motion-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 13px; border-radius: 999px; cursor: pointer;
+    background: rgba(255, 255, 255, 0.85); color: var(--ink);
+    border: 1px solid var(--hairline-strong); font-family: var(--font-sans);
+    font-size: 0.8rem; font-weight: 600; transition: all 0.22s var(--ease-glass);
+  }
+  .motion-btn:hover { transform: translateY(-1px); border-color: var(--accent-blue); color: var(--accent-blue); }
+  .motion-btn[aria-pressed="true"] { background: #fff1f2; color: var(--accent-rose); border-color: #fda4af; }
+
+  /* Main Container */
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px 96px; }
+
+  /* Hero Section */
+  .hero {
+    padding: 68px 0 42px; text-align: center;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 15px; border-radius: 999px; margin-bottom: 20px;
+    background: var(--glass-strong); backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border); box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06), 0 0 0 1px var(--hairline);
+    font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--accent-blue);
+  }
+  .eyebrow .pulse-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--accent-emerald);
+    box-shadow: 0 0 0 3px rgba(4, 120, 87, 0.18);
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 5.2vw, 3.85rem);
+    line-height: 1.09; letter-spacing: -0.028em; font-weight: 700;
+    color: var(--ink); max-width: 820px; margin: 0 auto 18px;
+  }
+  h1 .hl {
+    background: linear-gradient(115deg, #c2410c 0%, #ea580c 45%, #0369a1 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero-lead {
+    max-width: 62ch; margin: 0 auto 28px;
+    font-size: 1.13rem; line-height: 1.7; color: var(--ink-muted);
+  }
+
+  /* Stats Glass Pill Bar */
+  .stats-row {
+    display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 6px 22px;
+    padding: 12px 24px; border-radius: 18px;
+    background: var(--glass); backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border); box-shadow: var(--shadow-glass);
+    font-size: 0.86rem; color: var(--ink-muted);
+  }
+  .stat-item strong { color: var(--ink); font-family: var(--font-mono); font-size: 0.96rem; }
+  .stat-div { width: 1px; height: 18px; background: var(--hairline-strong); }
+  @media (max-width: 620px) { .stat-div { display: none; } }
+
+  /* Filter & Search Glass Bar */
+  .controls-bar {
+    margin: 34px 0 28px; padding: 14px 16px; border-radius: 18px;
+    background: var(--glass); backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border); box-shadow: var(--shadow-glass);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+  .f-pill {
+    padding: 7px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--hairline); background: rgba(255, 255, 255, 0.75);
+    color: var(--ink-muted); font-family: var(--font-sans); font-size: 0.82rem; font-weight: 600;
+    transition: all 0.24s var(--ease-glass);
+  }
+  .f-pill:hover { color: var(--ink); transform: translateY(-1px); border-color: var(--hairline-strong); }
+  .f-pill.active {
+    background: var(--ink); color: #ffffff; border-color: var(--ink);
+    box-shadow: 0 6px 18px -6px rgba(20, 27, 38, 0.45);
+  }
+  .search-wrap { position: relative; min-width: 220px; flex: 0 1 280px; }
+  .search-input {
+    width: 100%; padding: 8px 14px 8px 34px; border-radius: 999px;
+    border: 1px solid var(--hairline-strong); background: rgba(255, 255, 255, 0.9);
+    font-family: var(--font-sans); font-size: 0.86rem; color: var(--ink);
+    transition: all 0.22s var(--ease-glass);
+  }
+  .search-input:focus { outline: none; border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.14); }
+  .search-icon {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: var(--ink-muted); pointer-events: none; font-size: 0.85rem;
+  }
+
+  /* Featured + Tutorial Card Grid with Glass Sheen & 3D Tilt */
+  .grid {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px;
+  }
+  .card {
+    grid-column: span 6;
+    position: relative; overflow: hidden; display: flex; flex-direction: column;
+    border-radius: var(--radius-lg); padding: 24px 26px 22px;
+    background: var(--glass);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-glass);
+    color: inherit; text-decoration: none;
+    transform: translate3d(0, 0, 0);
+    transition: transform 0.36s var(--ease-glass), box-shadow 0.36s var(--ease-glass), border-color 0.28s ease, opacity 0.45s var(--ease-glass);
+    will-change: transform;
+  }
+  .card.featured { grid-column: span 12; display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 26px; align-items: center; padding: 30px 32px; }
+  @media (max-width: 860px) {
+    .card { grid-column: span 12; }
+    .card.featured { grid-template-columns: 1fr; padding: 24px; }
+  }
+  .card:hover {
+    text-decoration: none;
+    box-shadow: var(--shadow-hover);
+    border-color: rgba(255, 255, 255, 1);
+  }
+  /* Dynamic cursor-following glass sheen */
+  .card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 62%);
+    opacity: 0; transition: opacity 0.35s var(--ease-glass);
+  }
+  .card:hover::before { opacity: 1; }
+
+  /* Subtle colored top accent bar */
+  .card-stripe {
+    position: absolute; top: 0; left: 26px; right: 26px; height: 3px; border-radius: 0 0 4px 4px;
+    opacity: 0.85;
+  }
+  .card-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .cat-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 999px; font-family: var(--font-mono);
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em;
+  }
+  .card-meta-mini { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .card h2 {
+    font-family: var(--font-display); font-size: 1.45rem; line-height: 1.22; letter-spacing: -0.015em;
+    color: var(--ink); margin: 0 0 10px;
+  }
+  .card.featured h2 { font-size: clamp(1.7rem, 2.8vw, 2.15rem); }
+  .card p { margin: 0 0 16px; font-size: 0.95rem; line-height: 1.65; color: var(--ink-body); }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+  .chip {
+    font-size: 0.75rem; font-weight: 600; color: var(--ink-muted);
+    background: rgba(15, 23, 42, 0.045); border: 1px solid var(--hairline);
+    padding: 3px 9px; border-radius: 7px;
+  }
+  .card-cta {
+    margin-top: auto; display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.88rem; font-weight: 700; color: var(--accent-orange);
+  }
+  .card-cta .arrow { display: inline-block; transition: transform 0.25s var(--ease-glass); }
+  .card:hover .card-cta .arrow { transform: translateX(5px); }
+
+  /* Featured Live Mini-Preview Canvas */
+  .featured-preview {
+    border-radius: 16px; overflow: hidden;
+    background: rgba(252, 251, 248, 0.92);
+    border: 1px solid var(--hairline-strong);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 8px 24px -10px rgba(15, 23, 42, 0.12);
+  }
+  .featured-preview canvas { display: block; width: 100%; height: 220px; }
+  .preview-bar {
+    display: flex; justify-content: space-between; align-items: center; padding: 8px 13px;
+    border-top: 1px solid var(--hairline); background: rgba(247, 245, 240, 0.85);
+    font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink-muted);
+  }
+
+  /* Scroll Stagger Reveal */
+  .reveal {
+    opacity: 0; transform: translate3d(0, 22px, 0);
+    transition: opacity 0.65s var(--ease-glass), transform 0.65s var(--ease-glass);
+  }
+  .reveal.in-view { opacity: 1; transform: translate3d(0, 0, 0); }
+
+  /* Philosophy / How-This-Library-Works Glass Strip */
+  .principles {
+    margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;
+  }
+  .p-card {
+    border-radius: var(--radius-md); padding: 20px 22px;
+    background: var(--glass); backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border); box-shadow: var(--shadow-glass);
+  }
+  .p-card h3 { font-size: 0.98rem; margin: 0 0 6px; color: var(--ink); }
+  .p-card p { margin: 0; font-size: 0.87rem; color: var(--ink-muted); line-height: 1.58; }
+
+  .empty-state {
+    grid-column: span 12; text-align: center; padding: 48px 20px; border-radius: var(--radius-lg);
+    background: var(--glass); border: 1px solid var(--glass-border); color: var(--ink-muted);
+  }
+
+  footer {
+    margin-top: 64px; padding: 28px 20px 44px; text-align: center;
+    border-top: 1px solid var(--hairline); font-size: 0.84rem; color: var(--ink-muted);
+  }
+  footer a { color: var(--ink); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="aurora-stage" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+<canvas id="bg-field" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <div class="nav-glass">
+    <a class="brand" href="./">
+      <span class="brand-orb" aria-hidden="true"></span>
+      <span>Visual Papers</span>
+    </a>
+    <nav class="nav-actions" aria-label="Site links">
+      <a class="nav-link" href="#library">Library</a>
+      <a class="nav-link" href="https://git-siddhesh.github.io/" target="_blank" rel="noopener">Portfolio &nearr;</a>
+      <a class="nav-link" href="https://github.com/git-siddhesh/visual-papers" target="_blank" rel="noopener">GitHub &nearr;</a>
+      <a class="nav-link" href="./feed.xml">RSS</a>
+      <button class="motion-btn" id="motion-toggle" type="button" aria-pressed="false">
+        <span id="m-ico" aria-hidden="true">&#9646;&#9646;</span>
+        <span id="m-lbl">Pause Motion</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Open-Reading Interactive ML &amp; Systems Essays</div>
+    <h1>Complex Research, <span class="hl">Felt Visually</span></h1>
+    <p class="hero-lead">
+      A living collection of 3Blue1Brown-inspired interactive explainers by <strong>Siddhesh Dosi</strong>. Every page is grounded directly in primary papers, verified numerically in code, written in clear international English, and runnable straight in your browser.
+    </p>
+    <div class="stats-row">
+      <div class="stat-item"><strong>6</strong> Interactive Explainers</div>
+      <div class="stat-div" aria-hidden="true"></div>
+      <div class="stat-item"><strong>100%</strong> Open &amp; Client-Side</div>
+      <div class="stat-div" aria-hidden="true"></div>
+      <div class="stat-item"><strong>0</strong> Paywalls or Tracking</div>
+    </div>
+  </section>
+
+  <section id="library" aria-label="Tutorial catalog">
+    <div class="controls-bar">
+      <div class="filter-pills" role="tablist" aria-label="Filter explainers by topic">
+        <button class="f-pill active" data-cat="all" type="button">All (6)</button>
+        <button class="f-pill" data-cat="moe" type="button">MoE &amp; Routing</button>
+        <button class="f-pill" data-cat="sequence" type="button">Sequence &amp; Diffusion</button>
+        <button class="f-pill" data-cat="systems" type="button">Serving Systems</button>
+        <button class="f-pill" data-cat="rl" type="button">Decision Models</button>
+        <button class="f-pill" data-cat="craft" type="button">Visual Craft</button>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">&#8981;</span>
+        <input class="search-input" id="search-box" type="search" placeholder="Filter by topic, paper, or method..." aria-label="Search tutorials">
+      </div>
+    </div>
+
+    <div class="grid" id="card-grid"></div>
+  </section>
+
+  <section class="principles" aria-label="Design principles">
+    <div class="p-card reveal">
+      <h3>Intuition Before Equations</h3>
+      <p>Every essay opens with plain-English analogies, a quick glossary, and live geometric canvases before introducing formal proofs—built for global readers.</p>
+    </div>
+    <div class="p-card reveal">
+      <h3>Source-Grounded &amp; Code-Verified</h3>
+      <p>Numbers, equations, and ablations are checked directly against primary arXiv LaTeX sources and Python verification scripts—never copied blindly from summaries.</p>
+    </div>
+    <div class="p-card reveal">
+      <h3>Zero-Install Interactive Playgrounds</h3>
+      <p>Drag 3D spheres, test collapse dynamics, inspect KV-cache scheduling, and run experiments immediately inside any desktop or mobile browser.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>Curated &amp; authored by <a href="https://git-siddhesh.github.io/" target="_blank" rel="noopener">Siddhesh Dosi</a> &bull; Hosted free on GitHub Pages (<a href="https://github.com/git-siddhesh/visual-papers" target="_blank" rel="noopener">source</a>) &bull; <a href="./feed.xml">RSS Feed</a></div>
+  <div style="margin-top:6px;font-size:0.79rem;">Personal open-reading project covering public research papers and foundational CS/ML concepts. All views are my own.</div>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const PAPERS = [
+    {
+      slug: "routing-in-gradient-space",
+      featured: true,
+      category: "moe",
+      catLabel: "MoE & Routing",
+      accent: "#ea580c",
+      tint: "#fff1e6",
+      badgeText: "#c2410c",
+      title: "Routing in Gradient Space: Balanced Usage Is Not Expert Specialization",
+      subtitle: "arXiv:2609.36724v2 \u2022 6 Interactive Labs \u2022 20 min read",
+      summary: "Why can a Mixture-of-Experts router achieve 0.000 load variance and 100% utilization yet completely fail to specialize? Explore vector cancellation, load-normalized GAR, a drag-to-orbit 3D S\u00b2 sphere, live k-means/spectral clustering equivalence, and verified v2 Pareto frontiers.",
+      tags: ["MoE", "GAR", "3D S\u00b2 Sphere", "k-Means Equivalence", "ODE Collapse", "Plain English"],
+      href: "./routing-in-gradient-space/",
+      date: "2026-12-04"
+    },
+    {
+      slug: "hnet",
+      category: "sequence",
+      catLabel: "Sequence Modeling",
+      accent: "#0369a1",
+      tint: "#e0f2fe",
+      badgeText: "#0369a1",
+      title: "H-Net, One Byte at a Time",
+      subtitle: "Dynamic Chunking \u2022 Interactive Byte Router",
+      summary: "How hierarchical networks replace fixed BPE tokenizers with learned dynamic chunking directly over raw bytes—featuring interactive boundary routing, smoothing visualizations, and exact forward-pass verification.",
+      tags: ["Tokenizer-Free", "Dynamic Chunking", "Byte-Level", "Routing"],
+      href: "./hnet/",
+      date: "2026-11-28"
+    },
+    {
+      slug: "serving-systems",
+      category: "systems",
+      catLabel: "Serving Systems",
+      accent: "#047857",
+      tint: "#d1fae5",
+      badgeText: "#047857",
+      title: "Serving Systems | Concept Learning",
+      subtitle: "LLM Inference \u2022 KV-Cache & Batching",
+      summary: "Visual deep dive into modern LLM inference engines: prefill vs. decode bottlenecks, continuous batching, vLLM prefix caching, memory pressure, and FlashStates scheduling mechanics.",
+      tags: ["vLLM", "KV-Cache", "Prefix Caching", "Prefill / Decode", "Throughput"],
+      href: "./serving-systems/",
+      date: "2026-11-24"
+    },
+    {
+      slug: "diffusion-models",
+      category: "sequence",
+      catLabel: "Generative & Diffusion",
+      accent: "#4f46e5",
+      tint: "#e0e7ff",
+      badgeText: "#4338ca",
+      title: "Diffusion, from Noise to Tokens",
+      subtitle: "Continuous & Language Diffusion \u2022 Flow Diagrams",
+      summary: "Trace diffusion models from continuous score-matching trajectories and latent diffusion all the way to discrete masked language diffusion—with interactive denoising playgrounds and flow schematics.",
+      tags: ["Score Matching", "Latent Diffusion", "Discrete Tokens", "dSpark"],
+      href: "./diffusion-models/",
+      date: "2026-11-20"
+    },
+    {
+      slug: "decision-models",
+      category: "rl",
+      catLabel: "Decision Models",
+      accent: "#b45309",
+      tint: "#fef3c7",
+      badgeText: "#a14a08",
+      title: "Decision Models \u2014 A Hands-On Field Guide",
+      subtitle: "Offline RL \u2022 Decision Transformers",
+      summary: "From classical policy gradients and offline D4RL benchmarks to return-conditioned Decision Transformers and LLM-era sequential decision-making—complete with causal masking demos and honest critiques.",
+      tags: ["Decision Transformer", "Offline RL", "D4RL", "Return Conditioning"],
+      href: "./decision-models/",
+      date: "2026-11-18"
+    },
+    {
+      slug: "visual-design-atlas",
+      category: "craft",
+      catLabel: "Visual Craft",
+      accent: "#be123c",
+      tint: "#ffe4e6",
+      badgeText: "#be123c",
+      title: "Beyond Miniatures | A Visual Explanation Atlas",
+      subtitle: "Interactive Design Patterns \u2022 Motion Craft",
+      summary: "A curated study of visual explanation grammar, interactive diagram patterns, motion choreography, and tactile mental models for turning dense papers into unforgettable web essays.",
+      tags: ["Visual Grammar", "Interactive Design", "Motion Principles", "Atlas"],
+      href: "./visual-design-atlas/",
+      date: "2026-11-15"
+    }
+  ];
+
+  // Motion State
+  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let paused = !!prefersReduced;
+  const mBtn = document.getElementById("motion-toggle");
+  const mIco = document.getElementById("m-ico");
+  const mLbl = document.getElementById("m-lbl");
+  function syncMotion() {
+    document.body.classList.toggle("motion-paused", paused);
+    mBtn.setAttribute("aria-pressed", String(paused));
+    mIco.innerHTML = paused ? "&#9654;" : "&#9646;&#9646;";
+    mLbl.textContent = paused ? "Resume Motion" : "Pause Motion";
+  }
+  syncMotion();
+  mBtn.addEventListener("click", () => { paused = !paused; syncMotion(); });
+
+  // Render Cards
+  const grid = document.getElementById("card-grid");
+  let activeCat = "all";
+  let query = "";
+
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add("in-view");
+        revealObs.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
+
+  function attachGlassTilt(card) {
+    let rafId = null, targetX = 0, targetY = 0, curX = 0, curY = 0, active = false;
+    function loop() {
+      curX += (targetX - curX) * 0.14;
+      curY += (targetY - curY) * 0.14;
+      const lifts = active ? -5 : 0;
+      card.style.transform = `perspective(1000px) rotateX(${curX.toFixed(2)}deg) rotateY(${curY.toFixed(2)}deg) translate3d(0, ${lifts}px, 0)`;
+      if (active || Math.abs(curX) > 0.04 || Math.abs(curY) > 0.04) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        card.style.transform = "";
+        rafId = null;
+      }
+    }
+    card.addEventListener("pointermove", e => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      card.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+      card.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+      if (paused) return;
+      active = true;
+      const maxDeg = card.classList.contains("featured") ? 2.2 : 4.2;
+      targetY = (px - 0.5) * maxDeg * 2;
+      targetX = -(py - 0.5) * maxDeg * 2;
+      if (!rafId) rafId = requestAnimationFrame(loop);
+    });
+    card.addEventListener("pointerleave", () => {
+      active = false; targetX = 0; targetY = 0;
+      if (!rafId && !paused) rafId = requestAnimationFrame(loop);
+    });
+  }
+
+  let previewCanvas = null;
+  function renderGrid() {
+    const q = query.trim().toLowerCase();
+    const list = PAPERS.filter(p => {
+      if (activeCat !== "all" && p.category !== activeCat) return false;
+      if (!q) return true;
+      return (p.title + " " + p.summary + " " + p.tags.join(" ") + " " + p.catLabel).toLowerCase().includes(q);
+    });
+
+    if (!list.length) {
+      grid.innerHTML = `<div class="empty-state">No explainers match "<strong>${query.replace(/</g, "&lt;")}</strong>". Try clearing the filter.</div>`;
+      previewCanvas = null;
+      return;
+    }
+
+    grid.innerHTML = list.map((p, idx) => {
+      const isFeat = p.featured && activeCat === "all" && !q;
+      const tagsHtml = p.tags.map(t => `<span class="chip">${t}</span>`).join("");
+      const bodyHtml = `
+        <div>
+          <div class="card-top">
+            <span class="cat-tag" style="background:${p.tint};color:${p.badgeText};border:1px solid ${p.accent}33;">${p.catLabel}</span>
+            <span class="card-meta-mini">${p.subtitle}</span>
+          </div>
+          <h2>${p.title}</h2>
+          <p>${p.summary}</p>
+          <div class="chip-row">${tagsHtml}</div>
+          <div class="card-cta" style="color:${p.badgeText};">Open Interactive Tutorial <span class="arrow">&rarr;</span></div>
+        </div>`;
+      const previewHtml = isFeat ? `
+        <div class="featured-preview" aria-hidden="true">
+          <canvas id="featured-gar-canvas"></canvas>
+          <div class="preview-bar"><span>Live Gradient Alignment Preview</span><span style="color:#047857;font-weight:700;">LVar 0.000 &bull; Aligned</span></div>
+        </div>` : "";
+      return `<a class="card reveal ${isFeat ? "featured" : ""}" href="${p.href}" style="transition-delay:${Math.min(idx * 55, 220)}ms;">
+        <span class="card-stripe" style="background:linear-gradient(90deg, ${p.accent}, ${p.accent}55);"></span>
+        ${bodyHtml}${previewHtml}
+      </a>`;
+    }).join("");
+
+    grid.querySelectorAll(".card").forEach(card => {
+      attachGlassTilt(card);
+      revealObs.observe(card);
+    });
+    previewCanvas = document.getElementById("featured-gar-canvas");
+    drawFeaturedPreview(0);
+  }
+
+  document.querySelectorAll(".f-pill").forEach(btn => btn.addEventListener("click", () => {
+    activeCat = btn.dataset.cat;
+    document.querySelectorAll(".f-pill").forEach(b => b.classList.toggle("active", b === btn));
+    renderGrid();
+  }));
+  document.getElementById("search-box").addEventListener("input", e => {
+    query = e.target.value;
+    renderGrid();
+  });
+
+  // Subtle Ambient Vector Field Canvas (reacts gently to cursor!)
+  const bgCanvas = document.getElementById("bg-field");
+  const bgCtx = bgCanvas.getContext("2d");
+  let bw = 0, bh = 0, ptrX = -999, ptrY = -999;
+  function resizeBg() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    bw = window.innerWidth; bh = window.innerHeight;
+    bgCanvas.width = Math.round(bw * dpr); bgCanvas.height = Math.round(bh * dpr);
+    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resizeBg();
+  window.addEventListener("resize", () => { resizeBg(); drawFeaturedPreview(tPhase); });
+  window.addEventListener("pointermove", e => { ptrX = e.clientX; ptrY = e.clientY; }, { passive: true });
+
+  // Featured GAR mini-canvas: 4 coherent task clusters orbiting cleanly
+  const FEAT_COLS = ["#0369a1", "#d97706", "#be123c", "#047857"];
+  const FEAT_ANGS = [-0.3, 1.25, 2.8, -1.85];
+  function drawFeaturedPreview(t) {
+    if (!previewCanvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = previewCanvas.getBoundingClientRect();
+    const w = Math.max(260, Math.round(rect.width || 380)), h = 220;
+    if (previewCanvas.width !== Math.round(w * dpr) || previewCanvas.height !== Math.round(h * dpr)) {
+      previewCanvas.width = Math.round(w * dpr); previewCanvas.height = Math.round(h * dpr);
+    }
+    const ctx = previewCanvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#fcfbf8"; ctx.fillRect(0, 0, w, h);
+
+    const pad = 12, cw = (w - pad * 3) / 2, ch = (h - pad * 3) / 2;
+    for (let k = 0; k < 4; k++) {
+      const col = k % 2, row = Math.floor(k / 2);
+      const x = pad + col * (cw + pad), y = pad + row * (ch + pad);
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#e2dfd7"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 10); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = FEAT_COLS[k]; ctx.font = "700 10px JetBrains Mono, monospace";
+      ctx.fillText(`EXPERT E${k + 1}`, x + 10, y + 17);
+
+      const cx = x + cw * 0.5, cy = y + ch * 0.58;
+      const baseA = FEAT_ANGS[k] + Math.sin(t * 0.8 + k) * 0.08;
+      // 4 aligned mini vectors
+      for (let j = 0; j < 4; j++) {
+        const ox = cx + (j - 1.5) * 14, oy = cy + ((j % 2) * 10 - 5);
+        const a = baseA + Math.sin(t * 1.4 + j + k) * 0.06;
+        const len = 18;
+        ctx.strokeStyle = FEAT_COLS[k]; ctx.lineWidth = 2; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(ox - Math.cos(a) * len * 0.4, oy - Math.sin(a) * len * 0.4);
+        ctx.lineTo(ox + Math.cos(a) * len * 0.6, oy + Math.sin(a) * len * 0.6); ctx.stroke();
+      }
+      // Subtle resultant pulse halo
+      const rLen = 28;
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.22)"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(cx - Math.cos(baseA) * 10, cy - Math.sin(baseA) * 10);
+      ctx.lineTo(cx + Math.cos(baseA) * rLen, cy + Math.sin(baseA) * rLen); ctx.stroke();
+    }
+  }
+
+  let tPhase = 0;
+  function drawBgField(t) {
+    bgCtx.clearRect(0, 0, bw, bh);
+    const step = 64;
+    bgCtx.lineWidth = 1.1;
+    for (let y = step * 0.5; y < bh; y += step) {
+      for (let x = step * 0.5; x < bw; x += step) {
+        const dx = ptrX - x, dy = ptrY - y;
+        const dist = Math.hypot(dx, dy);
+        const influence = dist < 240 ? (1 - dist / 240) : 0;
+        const waveA = Math.sin(x * 0.004 + t * 0.35) * 0.7 + Math.cos(y * 0.004 - t * 0.28) * 0.7;
+        const ang = influence > 0.01 ? waveA * (1 - influence * 0.7) + Math.atan2(dy, dx) * (influence * 0.7) : waveA;
+        const len = 8 + influence * 7;
+        bgCtx.strokeStyle = influence > 0.15
+          ? `rgba(234, 88, 12, ${(0.07 + influence * 0.22).toFixed(3)})`
+          : "rgba(15, 23, 42, 0.055)";
+        bgCtx.beginPath();
+        bgCtx.moveTo(x - Math.cos(ang) * len * 0.5, y - Math.sin(ang) * len * 0.5);
+        bgCtx.lineTo(x + Math.cos(ang) * len * 0.5, y + Math.sin(ang) * len * 0.5);
+        bgCtx.stroke();
+      }
+    }
+  }
+
+  function frame() {
+    if (!paused) {
+      tPhase += 0.016;
+      drawBgField(tPhase);
+      drawFeaturedPreview(tPhase);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  renderGrid();
+  drawBgField(0);
+  drawFeaturedPreview(0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

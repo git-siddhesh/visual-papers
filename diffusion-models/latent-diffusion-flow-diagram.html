@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CompVis Latent Diffusion Flow Diagram</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #1a1a2e;
+  color: #eee;
+  overflow: hidden;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+header {
+  text-align: center;
+  padding: 12px 20px;
+  background: #16213e;
+  border-bottom: 2px solid #0f3460;
+}
+header h1 { font-size: 1.4em; color: #4fc3f7; }
+header p { font-size: 0.82em; color: #aaa; margin-top: 3px; }
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  background: #16213e;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #0f3460;
+}
+.flow-btn {
+  padding: 6px 12px;
+  border: 1px solid #0f3460;
+  border-radius: 20px;
+  background: #1a1a2e;
+  color: #ccc;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 0.78em;
+}
+.flow-btn:hover { border-color: #4fc3f7; color: #4fc3f7; }
+.flow-btn.active { background: #0f3460; border-color: #4fc3f7; color: #4fc3f7; }
+
+.main-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.diagram-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.diagram-container {
+  flex: 1;
+  overflow: auto;
+  padding: 15px;
+}
+.diagram-surface {
+  position: relative;
+  width: 1150px;
+  height: 500px;
+  margin: 0 auto;
+}
+.diagram-background,
+.diagram-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.diagram-background { z-index: 1; }
+.diagram-overlay {
+  z-index: 3;
+  pointer-events: none;
+}
+.diagram-overlay .flow-arrow { pointer-events: none; }
+.components-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.sidebar {
+  width: 320px;
+  background: #16213e;
+  border-left: 1px solid #0f3460;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid #0f3460;
+  font-size: 0.88em;
+  color: #4fc3f7;
+  font-weight: 600;
+}
+.sidebar-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+.sidebar-empty {
+  padding: 20px 16px;
+  color: #666;
+  font-size: 0.82em;
+  font-style: italic;
+}
+.step-item {
+  padding: 9px 16px;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.8em;
+  color: #888;
+}
+.step-item:hover { background: #1a1a2e; }
+.step-item.active {
+  border-left-color: #4fc3f7;
+  background: #1a2a3e;
+  color: #eee;
+}
+.step-item.completed {
+  color: #aaa;
+  border-left-color: #333;
+}
+.step-item .step-num {
+  font-weight: bold;
+  margin-right: 5px;
+}
+.step-item.active .step-num { color: #4fc3f7; }
+.step-item .step-detail {
+  display: none;
+  margin-top: 6px;
+  padding: 6px 10px;
+  background: #12162e;
+  border-radius: 4px;
+  font-size: 0.9em;
+  color: #999;
+  line-height: 1.5;
+}
+.step-item.active .step-detail { display: block; }
+
+.sidebar-detail {
+  border-top: 1px solid #0f3460;
+  max-height: 200px;
+  overflow-y: auto;
+}
+.sidebar-detail:empty { display: none; }
+.detail-card { padding: 12px 16px; }
+.detail-card h3 { font-size: 0.88em; color: #4fc3f7; margin-bottom: 6px; }
+.detail-card p { font-size: 0.78em; color: #bbb; line-height: 1.5; margin-bottom: 6px; }
+.detail-card .detail-meta { font-size: 0.72em; color: #777; }
+.detail-card .detail-meta span { display: block; margin-top: 2px; }
+.detail-card .detail-apis { margin-top: 5px; padding: 0; list-style: none; }
+.detail-card .detail-apis li { font-size: 0.72em; color: #90caf9; padding: 1px 0; font-family: Consolas, monospace; }
+.detail-card a {
+  color: #90caf9;
+  text-decoration: none;
+}
+.detail-card a:hover {
+  color: #4fc3f7;
+  text-decoration: underline;
+}
+.detail-close { float: right; background: none; border: none; color: #666; cursor: pointer; font-size: 1.1em; }
+.detail-close:hover { color: #eee; }
+
+.sidebar-footer {
+  padding: 10px 16px;
+  border-top: 1px solid #0f3460;
+  font-size: 0.72em;
+  color: #666;
+  text-align: center;
+}
+.sidebar-footer kbd {
+  background: #2a2a4e;
+  border: 1px solid #444;
+  border-radius: 3px;
+  padding: 1px 5px;
+  color: #aaa;
+}
+
+/* Diagram Components */
+.component {
+  position: absolute;
+  cursor: pointer;
+  transition: filter 0.3s, opacity 0.3s, box-shadow 0.3s, border-color 0.3s;
+  border-style: solid;
+  border-width: 1.5px;
+  border-radius: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4px 8px;
+  line-height: 1.1;
+}
+.component:hover { filter: brightness(1.3); }
+.component.highlighted {
+  border-color: #4fc3f7 !important;
+  box-shadow: 0 0 0 2px rgba(79, 195, 247, 0.95), 0 0 14px rgba(79, 195, 247, 0.35);
+}
+.component.dimmed { opacity: 0.25; }
+.component-title {
+  font-size: 9px;
+  color: inherit;
+}
+.component-subtitle {
+  font-size: 8px;
+  color: inherit;
+  opacity: 0.95;
+  margin-top: 2px;
+}
+.component-single .component-title {
+  font-size: 10px;
+}
+.component-ellipse {
+  border-radius: 50% / 50%;
+}
+.component-compact { padding-top: 2px; padding-bottom: 2px; }
+.component-strong .component-title { font-weight: 600; }
+.service-outline {
+  fill: none;
+  stroke-width: 1;
+  stroke-dasharray: 6,3;
+  opacity: 0.7;
+}
+.service-label {
+  fill: currentColor;
+  font-size: 9px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.no-flow-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #555;
+  color: #d0d0d0;
+  font-size: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.08);
+}
+
+.flow-arrow {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  marker-end: url(#arrowhead-active);
+}
+.flow-arrow.drawing { animation: drawIn 300ms ease-out forwards; }
+.flow-arrow.dimmed { opacity: 0.35; marker-end: url(#arrowhead-dim); }
+
+@keyframes drawIn {
+  from { stroke-dashoffset: var(--path-length); }
+  to { stroke-dashoffset: 0; }
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 6px;
+  background: #16213e;
+  border-top: 1px solid #0f3460;
+  flex-wrap: wrap;
+}
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 0.72em; color: #aaa; }
+.legend-swatch { width: 11px; height: 11px; border-radius: 3px; }
+
+.legend a { color:#b9f1f0; } .controls button { min-height:36px; }
+.controls button:not(.flow-btn) { background:#253951; color:#e7f2ff; border:1px solid #6b86ac; border-radius:6px; padding:0 10px; }
+.component-title { font-size:12px; font-weight:650; } .component-subtitle { font-size:10px; }
+.diagram-container { overflow:auto; } .component:focus-visible { outline:2px solid white; }
+.flow-arrow.dimmed { opacity:.63; }
+.motion-off .flow-arrow.drawing { animation:none !important; stroke-dashoffset:0 !important; }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } .flow-arrow { stroke-dashoffset:0 !important; } }
+@media (max-width:1000px) { body { height:auto; overflow:auto; } .main-content { flex-direction:column; } .sidebar { width:100%; min-width:0; border-top:1px solid #536a84; } .diagram-container { max-height:330px; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>CompVis Latent Diffusion</h1>
+  <p>Interactive architecture & request flow diagram • Select a flow, use ← → to step through</p>
+</header>
+
+<div class="controls">
+  <button class="flow-btn" data-flow="train">Training: RGB to loss</button>
+<button class="flow-btn" data-flow="sample">Generation: noise to RGB</button>
+<button class="flow-btn" data-flow="condition">Conditioning: text to features</button><button id="map-prev" type="button">Previous</button><button id="map-next" type="button">Next</button><button id="map-motion" type="button" aria-pressed="false">Pause motion</button>
+  <!-- Example: <button class="flow-btn" data-flow="flowId">Flow Label</button> -->
+</div>
+
+<div class="main-content">
+  <div class="diagram-area">
+    <div class="diagram-container">
+      <div id="diagram" class="diagram-surface">
+        <svg class="diagram-background" width="1150" height="500" viewBox="0 0 1150 500" aria-hidden="true">
+          <text x="104" y="22" text-anchor="middle" fill="#b5c8e1" font-size="12">INPUT</text>
+<text x="328" y="22" text-anchor="middle" fill="#b5c8e1" font-size="12">ENCODERS</text>
+<text x="552" y="22" text-anchor="middle" fill="#b5c8e1" font-size="12">NOISY LATENT</text>
+<text x="776" y="22" text-anchor="middle" fill="#b5c8e1" font-size="12">DENOISER</text>
+<text x="1000" y="22" text-anchor="middle" fill="#b5c8e1" font-size="12">DESTINATION</text>
+          <!-- Example: <text x="65" y="22" fill="#555" font-size="9" text-anchor="middle" font-weight="600">CALLERS</text> -->
+
+          <path d="M231 36V490" stroke="#455875" stroke-dasharray="4,4"/>
+<path d="M455 36V490" stroke="#455875" stroke-dasharray="4,4"/>
+<path d="M679 36V490" stroke="#455875" stroke-dasharray="4,4"/>
+<path d="M903 36V490" stroke="#455875" stroke-dasharray="4,4"/>
+          <!-- Example: <line x1="145" y1="30" x2="145" y2="490" stroke="#282840" stroke-width="1" stroke-dasharray="4,4"/> -->
+
+          <rect class="service-outline" x="685" y="58" width="181" height="230" rx="8" stroke="#ffba72"/><text x="696" y="80" fill="#ffe4be" font-size="11">U-NET MODULES</text>
+          <!-- Example:
+          <rect class="service-outline" x="360" y="40" width="290" height="85" rx="8" stroke="#42a5f5"/>
+          <text x="505" y="55" fill="#42a5f5" font-size="9" font-weight="600" text-anchor="middle">GROUP NAME</text>
+          -->
+        </svg>
+
+        <div class="components-layer">
+          <div class="component" data-id="image" style="left:24px;top:100px;width:160px;height:44px;background:#2d4a3e;border-color:#81dc8e;color:#cdf5d1"><span class="component-title">Training image</span><span class="component-subtitle">[1,3,256,256]</span></div>
+<div class="component" data-id="noise" style="left:24px;top:360px;width:160px;height:44px;background:#2d4a3e;border-color:#81dc8e;color:#cdf5d1"><span class="component-title">Gaussian prior</span><span class="component-subtitle">[1,4,32,32]</span></div>
+<div class="component" data-id="encode" style="left:248px;top:100px;width:160px;height:44px;background:#3d2c4a;border-color:#b685e3;color:#ecd1ff"><span class="component-title">First-stage encoder</span><span class="component-subtitle">[1,4,32,32]</span></div>
+<div class="component" data-id="text" style="left:248px;top:225px;width:160px;height:44px;background:#3d2c4a;border-color:#b685e3;color:#ecd1ff"><span class="component-title">Text encoder</span><span class="component-subtitle">[1,77,1280]</span></div>
+<div class="component" data-id="corrupt" style="left:472px;top:100px;width:160px;height:44px;background:#293e59;border-color:#71afff;color:#c5e1ff"><span class="component-title">Forward corruption</span><span class="component-subtitle">z_t [1,4,32,32]</span></div>
+<div class="component" data-id="state" style="left:472px;top:360px;width:160px;height:44px;background:#293e59;border-color:#71afff;color:#c5e1ff"><span class="component-title">Current latent</span><span class="component-subtitle">z_t [1,4,32,32]</span></div>
+<div class="component" data-id="unet" style="left:696px;top:100px;width:160px;height:44px;background:#483421;border-color:#ffba72;color:#ffe4be"><span class="component-title">Time-conditioned U-Net</span><span class="component-subtitle">eps [1,4,32,32]</span></div>
+<div class="component" data-id="context" style="left:696px;top:225px;width:160px;height:44px;background:#483421;border-color:#ffba72;color:#ffe4be"><span class="component-title">Cross-attention</span><span class="component-subtitle">Q latent · K,V text</span></div>
+<div class="component" data-id="loss" style="left:920px;top:100px;width:160px;height:44px;background:#492e34;border-color:#f38a96;color:#ffd9df"><span class="component-title">Noise loss</span><span class="component-subtitle">scalar</span></div>
+<div class="component" data-id="update" style="left:920px;top:360px;width:160px;height:44px;background:#492e34;border-color:#f38a96;color:#ffd9df"><span class="component-title">DDIM update</span><span class="component-subtitle">z_s [1,4,32,32]</span></div>
+<div class="component" data-id="decode" style="left:920px;top:436px;width:160px;height:44px;background:#492e34;border-color:#f38a96;color:#ffd9df"><span class="component-title">VAE decode</span><span class="component-subtitle">[1,3,256,256]</span></div>
+          <!-- Example:
+          <div class="component component-single" data-id="comp-id" style="left: 10px; top: 60px; width: 110px; height: 34px; background: #2d4a3e; border-color: #4caf50; color: #a5d6a7;">
+            <span class="component-title">Component Name</span>
+          </div>
+          -->
+          <!-- For components with subtitle:
+          <div class="component" data-id="comp-id" style="left: 170px; top: 80px; width: 140px; height: 34px; background: #3d2c4a; border-color: #ab47bc; color: #ce93d8;">
+            <span class="component-title">Component Name</span>
+            <span class="component-subtitle">(Detail)</span>
+          </div>
+          -->
+          <!-- For external/ellipse components:
+          <div class="component component-ellipse" data-id="ext-id" style="left: 945px; top: 105px; width: 170px; height: 70px; background: #4a2c2c; border-color: #ef5350; color: #ef9a9a;">
+            <span class="component-title">External Service</span>
+            <span class="component-subtitle">(Protocol)</span>
+          </div>
+          -->
+          <!-- For non-flow components, add inside the div:
+          <span class="no-flow-badge" title="No flow associated with this component">⊘</span>
+          -->
+        </div>
+
+        <svg id="diagramOverlay" class="diagram-overlay" width="1150" height="500" viewBox="0 0 1150 500" aria-hidden="true" focusable="false">
+          <defs>
+            <marker id="arrowhead-active" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#4fc3f7"/>
+            </marker>
+            <marker id="arrowhead-dim" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#4fc3f7" opacity="0.35"/>
+            </marker>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+              <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <g id="arrowsLayer"></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="legend">
+      <a href="index.html#paper-flows">Return to the lesson</a> · <a href="https://github.com/CompVis/latent-diffusion/blob/a506df5756472e2ebaf9078affdde2c4f1502cd4/configs/latent-diffusion/txt2img-1p4B-eval.yaml">Pinned configuration</a> · Shapes are derived, not measured.
+      <!-- Example: <div class="legend-item"><div class="legend-swatch" style="background:#4caf50"></div>Callers</div> -->
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sidebar-header">Flow Steps</div>
+    <div class="sidebar-content" id="sidebarContent">
+      <div class="sidebar-empty">Select a flow to see its steps.<br><br>Use ← → arrow keys to navigate.<br>Click any component for details.</div>
+    </div>
+    <div class="sidebar-detail" id="sidebarDetail"></div>
+    <div class="sidebar-footer">
+      <kbd>→</kbd> Next &nbsp; <kbd>←</kbd> Previous &nbsp; <kbd>Esc</kbd> Reset
+    </div>
+  </div>
+</div>
+
+<!-- Not shown: image editing, classifier-free guidance and other sampler branches. -->
+<!-- Example: Additional flows not diagrammed: ListUsers, GetProfile (similar to CreateUser flow) -->
+<script>
+const componentDetails = {
+  "image": {"name": "Training image", "description": "A clean RGB training example and caption; pixels are not denoised by the latent U-Net.", "file": "ldm/models/diffusion/ddpm.py:654", "detail": "[1,3,256,256]"}, "noise": {"name": "Gaussian prior", "description": "DDIM starts from noise with latent shape when no x_T is provided.", "file": "ldm/models/diffusion/ddim.py:113", "detail": "[1,4,32,32]"}, "encode": {"name": "First-stage encoder", "description": "Encode, sample the latent posterior for AutoencoderKL and apply the latent scale.", "file": "ldm/models/diffusion/ddpm.py:654", "detail": "[1,4,32,32]"}, "text": {"name": "Text encoder", "description": "BERTEmbedder provides text context. 77 positions and width 1280 refer to the named configuration and tokenizer defaults.", "file": "ldm/modules/encoders/modules.py:80", "detail": "[1,77,1280]"}, "corrupt": {"name": "Forward corruption", "description": "Sample a time and Gaussian noise. q_sample creates noisy z_t; the sampled noise also supplies the training label.", "file": "ldm/models/diffusion/ddpm.py:1012", "detail": "z_t [1,4,32,32]"}, "state": {"name": "Current latent", "description": "Each DDIM pass consumes the previous sampler output, not the clean training image.", "file": "ldm/models/diffusion/ddim.py:113", "detail": "z_t [1,4,32,32]"}, "unet": {"name": "Time-conditioned U-Net", "description": "Down blocks save spatial skips. Up blocks concatenate those skips. Text cross-attention is a subblock, not a second denoiser.", "file": "ldm/modules/diffusionmodules/openaimodel.py:710", "detail": "eps [1,4,32,32]"}, "context": {"name": "Cross-attention", "description": "The latent feature stream supplies Q; the encoded caption supplies K and V. Attention output rejoins the latent stream.", "file": "ldm/modules/attention.py:152", "detail": "Q latent · K,V text"}, "loss": {"name": "Noise loss", "description": "Compare predicted and sampled noise; the paper's LDM simple objective describes the core term.", "file": "ldm/models/diffusion/ddpm.py:1012", "detail": "scalar"}, "update": {"name": "DDIM update", "description": "Combine the clean estimate, direction and optional innovation at the next time. Repeat on the shortened time grid.", "file": "ldm/models/diffusion/ddim.py:165", "detail": "z_s [1,4,32,32]"}, "decode": {"name": "VAE decode", "description": "After the loop decode the final latent after undoing its scale. This is not another denoising step.", "file": "ldm/models/diffusion/ddpm.py:706", "detail": "[1,3,256,256]"}
+  // Example:
+  // 'comp-id': { name: 'Display Name', description: 'Rich description of what this does and why.', file: 'path/to/File.cs', apis: ['POST /api/endpoint'], detail: 'Additional technical detail' },
+};
+
+const filePathMap = {
+  "ldm/models/diffusion/ddpm.py:654": "ldm/models/diffusion/ddpm.py#L654", "ldm/models/diffusion/ddim.py:113": "ldm/models/diffusion/ddim.py#L113", "ldm/modules/encoders/modules.py:80": "ldm/modules/encoders/modules.py#L80", "ldm/models/diffusion/ddpm.py:1012": "ldm/models/diffusion/ddpm.py#L1012", "ldm/modules/diffusionmodules/openaimodel.py:710": "ldm/modules/diffusionmodules/openaimodel.py#L710", "ldm/modules/attention.py:152": "ldm/modules/attention.py#L152", "ldm/models/diffusion/ddim.py:165": "ldm/models/diffusion/ddim.py#L165", "ldm/models/diffusion/ddpm.py:706": "ldm/models/diffusion/ddpm.py#L706"
+  // Example:
+  // 'path/to/File.cs': '/src/Project/path/to/File.cs',
+};
+
+const fileBaseUrl = "https://github.com/CompVis/latent-diffusion/blob/a506df5756472e2ebaf9078affdde2c4f1502cd4/";
+// ADO: 'https://dev.azure.com/{org}/{project}/_git/{repo}?path='
+// GitHub: 'https://github.com/{owner}/{repo}/blob/main/'
+
+const flows = {
+  "train": {"color": "#8ee8e0", "components": ["image", "encode", "corrupt", "unet", "loss"], "steps": [{"from": [184, 122], "to": [248, 122], "label": "Compress the image", "detail": "RGB [1,3,256,256] → latent [1,4,32,32]."}, {"from": [408, 122], "to": [472, 122], "label": "Make a training input", "detail": "Draw t [1] and epsilon [1,4,32,32]. Mix them with the scaled clean latent."}, {"from": [632, 122], "to": [696, 122], "label": "Predict the noise", "detail": "z_t [1,4,32,32] + t [1]; text enters at the attention subblock."}, {"from": [856, 122], "to": [920, 122], "label": "Score the prediction", "detail": "eps [1,4,32,32] is compared with the sampled epsilon; the loss updates denoising weights."}]}, "sample": {"color": "#bfa9ff", "components": ["noise", "state", "unet", "update", "decode"], "steps": [{"from": [184, 382], "to": [472, 382], "label": "Initialize without an image", "detail": "Independent Gaussian sample [1,4,32,32]."}, {"from": [632, 382], "to": [696, 122], "label": "Read z_t and time", "detail": "U-Net consumes this latent and the fixed text context."}, {"from": [856, 122], "to": [920, 382], "label": "Take a denoising step", "detail": "eps and z_t [1,4,32,32] → z_s [1,4,32,32]. Repeat the state → U-Net → update steps."}, {"from": [1000, 404], "to": [1000, 436], "label": "Decode only at the end", "detail": "Final latent [1,4,32,32] → RGB [1,3,256,256]."}]}, "condition": {"color": "#ffbf77", "components": ["text", "context", "unet"], "steps": [{"from": [408, 247], "to": [696, 247], "label": "Supply text keys and values", "detail": "77 context rows × 1280 features; projected to 8 heads × 40 at the shown full-resolution block."}, {"from": [776, 225], "to": [776, 144], "label": "Mix context into latent features", "detail": "Q [1,8,1024,40] reads K,V [1,8,77,40]; the result becomes [1,1024,320] after output projection."}]}
+  // Example:
+  // flowId: {
+  //   color: '#4fc3f7',
+  //   components: ['comp1', 'comp2', 'comp3'],
+  //   steps: [
+  //     { from: [x1, y1], to: [x2, y2], label: 'Step description', detail: 'Optional multi-line detail' },
+  //   ]
+  // },
+};
+
+let currentFlow = null;
+let currentStep = -1;
+let drawnArrows = [];
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderFileMeta(file) {
+  const mappedPath = filePathMap[file];
+  const span = document.createElement('span');
+  span.append(document.createTextNode('📁 '));
+
+  if (!mappedPath) {
+    span.append(document.createTextNode(String(file)));
+    return span.outerHTML;
+  }
+
+  const a = document.createElement('a');
+  a.textContent = String(file);
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  const safePath = fileBaseUrl.includes('?path=') ? encodeURIComponent(mappedPath) : encodeURI(mappedPath);
+  a.href = `${fileBaseUrl}${safePath}`;
+  span.appendChild(a);
+  return span.outerHTML;
+}
+
+// Button handlers
+document.querySelectorAll('.flow-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const flowId = btn.dataset.flow;
+    if (currentFlow === flowId) { resetDiagram(); return; }
+    document.querySelectorAll('.flow-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectFlow(flowId);
+  });
+});
+
+// Keyboard
+document.addEventListener('keydown', (e) => {
+  if (!currentFlow) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); stepForward(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); stepBackward(); }
+  else if (e.key === 'Escape') { e.preventDefault(); resetDiagram(); }
+});
+
+// Component click/hover
+document.querySelectorAll('.component').forEach(comp => {
+  comp.setAttribute('role', 'button');
+  comp.setAttribute('tabindex', '0');
+  const label = (componentDetails[comp.dataset.id] && componentDetails[comp.dataset.id].name) || comp.dataset.id;
+  comp.setAttribute('aria-label', label);
+
+  comp.addEventListener('click', () => showComponentDetail(comp.dataset.id));
+  comp.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      showComponentDetail(comp.dataset.id);
+    }
+  });
+  comp.addEventListener('mouseenter', () => {
+    if (currentFlow) return;
+    const id = comp.dataset.id;
+    const related = Object.entries(flows).filter(([_, f]) => f.components.includes(id));
+    if (related.length) {
+      const all = new Set();
+      related.forEach(([_, f]) => f.components.forEach(c => all.add(c)));
+      document.querySelectorAll('.component').forEach(c => {
+        c.classList.toggle('highlighted', all.has(c.dataset.id));
+        c.classList.toggle('dimmed', !all.has(c.dataset.id));
+      });
+    }
+  });
+  comp.addEventListener('mouseleave', () => {
+    if (currentFlow) return;
+    document.querySelectorAll('.component').forEach(c => c.classList.remove('highlighted', 'dimmed'));
+  });
+});
+
+function selectFlow(flowId) {
+  resetDiagram(true);
+  const flow = flows[flowId];
+  const btn = document.querySelector(`.flow-btn[data-flow="${flowId}"]`);
+  if (!flow || !btn) {
+    console.warn('Unknown flow:', flowId);
+    resetDiagram();
+    return;
+  }
+  currentFlow = flowId;
+  currentStep = -1;
+  btn.classList.add('active');
+  document.querySelectorAll('.component').forEach(c => {
+    c.classList.toggle('highlighted', flow.components.includes(c.dataset.id));
+    c.classList.toggle('dimmed', !flow.components.includes(c.dataset.id));
+  });
+  renderSidebar(flow);
+}
+
+function renderSidebar(flow) {
+  const content = document.getElementById('sidebarContent');
+  content.innerHTML = flow.steps.map((step, i) => {
+    const detailHtml = step.detail ? `<div class="step-detail">${escapeHtml(step.detail).replace(/\n/g, '<br>')}</div>` : '';
+    return `<div class="step-item" data-step="${i}" role="button" tabindex="0" onclick="goToStep(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToStep(${i});}">
+      <span class="step-num">${i + 1}.</span>${escapeHtml(step.label)}${detailHtml}
+    </div>`;
+  }).join('');
+}
+
+function updateSidebarHighlight() {
+  document.querySelectorAll('.step-item').forEach((item, i) => {
+    item.classList.remove('active', 'completed');
+    if (i < currentStep) item.classList.add('completed');
+    else if (i === currentStep) item.classList.add('active');
+  });
+  const active = document.querySelector('.step-item.active');
+  if (active) active.scrollIntoView({ block: 'nearest', behavior: (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('motion-off')) ? 'auto' : 'smooth' });
+}
+
+function stepForward() {
+  if (!currentFlow) return;
+  const flow = flows[currentFlow];
+  if (currentStep >= flow.steps.length - 1) return;
+  currentStep++;
+  drawArrow(currentStep);
+  dimPreviousArrows();
+  updateSidebarHighlight();
+}
+
+function stepBackward() {
+  if (!currentFlow || currentStep < 0) return;
+  removeArrow(currentStep);
+  currentStep--;
+  if (currentStep >= 0) brightenCurrentArrow();
+  updateSidebarHighlight();
+}
+
+function goToStep(target) {
+  if (!currentFlow) return;
+  if (target > currentStep) {
+    while (currentStep < target) {
+      currentStep++;
+      drawArrow(currentStep, currentStep === target);
+      if (currentStep < target) {
+        const a = drawnArrows[currentStep];
+        if (a) { a.classList.remove('drawing'); a.classList.add('dimmed'); }
+      }
+    }
+  } else if (target < currentStep) {
+    while (currentStep > target) { removeArrow(currentStep); currentStep--; }
+    if (currentStep >= 0) brightenCurrentArrow();
+  }
+  dimPreviousArrows();
+  updateSidebarHighlight();
+}
+
+function drawArrow(stepIndex, animate = true) {
+  const flow = flows[currentFlow];
+  const step = flow.steps[stepIndex];
+  const [x1, y1] = step.from;
+  const [x2, y2] = step.to;
+  const dx = x2 - x1, dy = y2 - y1;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  let d;
+
+  if (Math.abs(dx) < 20) {
+    const bulge = dist * 0.4;
+    const dir = (x1 < 400) ? -1 : 1;
+    d = `M${x1},${y1} Q${x1 + bulge * dir},${(y1 + y2) / 2} ${x2},${y2}`;
+  } else if (Math.abs(dy) > Math.abs(dx) * 2) {
+    const midX = (x1 + x2) / 2 + Math.sign(dx) * dist * 0.2;
+    d = `M${x1},${y1} Q${midX},${(y1 + y2) / 2} ${x2},${y2}`;
+  } else {
+    const cpOff = Math.max(Math.abs(dx) * 0.35, 30);
+    d = `M${x1},${y1} C${x1 + cpOff},${y1} ${x2 - cpOff},${y2} ${x2},${y2}`;
+  }
+
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', d);
+  path.setAttribute('stroke', flow.color);
+  path.setAttribute('class', 'flow-arrow');
+  document.getElementById('arrowsLayer').appendChild(path);
+  const len = path.getTotalLength();
+  path.style.strokeDasharray = len;
+  path.style.strokeDashoffset = animate ? len : 0;
+  path.style.setProperty('--path-length', len);
+  if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) path.classList.add('drawing');
+  drawnArrows[stepIndex] = path;
+}
+
+function removeArrow(i) {
+  if (drawnArrows[i]) { drawnArrows[i].remove(); drawnArrows[i] = null; }
+}
+
+function dimPreviousArrows() {
+  drawnArrows.forEach((a, i) => {
+    if (!a) return;
+    if (i < currentStep) { a.classList.remove('drawing'); a.classList.add('dimmed'); a.style.strokeDashoffset = 0; }
+    else if (i === currentStep) { a.classList.remove('dimmed'); a.style.strokeDashoffset = 0; }
+  });
+}
+
+function brightenCurrentArrow() {
+  const a = drawnArrows[currentStep];
+  if (a) { a.classList.remove('dimmed', 'drawing'); a.style.strokeDashoffset = 0; }
+}
+
+function showComponentDetail(id) {
+  const d = componentDetails[id];
+  if (!d) return;
+  const panel = document.getElementById('sidebarDetail');
+  let html = `<div class="detail-card"><button class="detail-close" onclick="closeDetail()">✕</button><h3>${escapeHtml(d.name)}</h3><p>${escapeHtml(d.description)}</p>`;
+  if (d.file) html += `<div class="detail-meta">${renderFileMeta(d.file)}</div>`;
+  if (d.detail) html += `<div class="detail-meta"><span>ℹ️ ${escapeHtml(d.detail)}</span></div>`;
+  if (d.apis && d.apis.length) {
+    html += `<ul class="detail-apis">`;
+    d.apis.forEach(a => html += `<li>→ ${escapeHtml(a)}</li>`);
+    html += `</ul>`;
+  }
+  html += `</div>`;
+  panel.innerHTML = html;
+}
+
+function closeDetail() { document.getElementById('sidebarDetail').innerHTML = ''; }
+
+function resetDiagram(keepButtons) {
+  closeDetail();
+  document.getElementById('arrowsLayer').innerHTML = '';
+  drawnArrows = [];
+  currentStep = -1;
+  currentFlow = null;
+  if (!keepButtons) document.querySelectorAll('.flow-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.component').forEach(c => c.classList.remove('highlighted', 'dimmed'));
+  document.getElementById('sidebarContent').innerHTML = '<div class="sidebar-empty">Select a flow to see its steps.<br><br>Use ← → arrow keys to navigate.<br>Click any component for details.</div>';
+}
+
+document.getElementById('map-prev').addEventListener('click', stepBackward);
+document.getElementById('map-next').addEventListener('click', stepForward);
+document.getElementById('map-motion').addEventListener('click', event => {
+  const off = document.documentElement.classList.toggle('motion-off');
+  event.currentTarget.setAttribute('aria-pressed', String(off));
+  event.currentTarget.textContent = off ? 'Resume motion' : 'Pause motion';
+});
+selectFlow('train');
+</script>
+</body>
+</html>

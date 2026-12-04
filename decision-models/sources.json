@@ -1,0 +1,115 @@
+{
+  "scope": "Primary visual evidence for the eight-chapter lesson. The atlas links the research papers for individual methods, not an exhaustive image dump of each paper.",
+  "reviewed_on": "2026-11-20",
+  "reading": ["research/README.md", "research/03-data-config-training.md", "research/04-clone-and-run.md", "research/08-gap-research-report.md"],
+  "media": [
+    {
+      "id": "waypoint-figure",
+      "title": "Waypoint Transformer — Figure 4",
+      "source": "https://arxiv.org/html/2306.14069v2#S6.F4",
+      "source_asset": "https://arxiv.org/html/2306.14069v2/fig_heatmap.png",
+      "version": "arXiv:2306.14069v2",
+      "credit": "Anirudhan Badrinath, Yannis Flet-Berliac, Allen Nie and Emma Brunskill",
+      "license": "CC BY 4.0",
+      "license_basis": "https://arxiv.org/abs/2306.14069v2",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "original_dimensions": [855, 694],
+      "original_sha256": "5bec245a623ab7e1a549a194c752561c516a0ee542bc170c5339fb3948289538",
+      "embed": {"path": "src/assets/waypoint.webp", "dimensions": [855, 694], "sha256": "4e6f28de4c8c4e5c1cd92986eb6f25ce0e922b0eb4b5d9d8a484d0f09f7b04ae"},
+      "modification": "Converted to WebP; no crop or label changes.",
+      "alt": "Four panels show AntMaze rollout traces with waypoints, traces without waypoints, blue predicted intermediate goals, and completion curves against timestep.",
+      "notice": "Follow the blue intermediate goals in panel (c) around the maze turns, then compare the coverage of the rollout traces in (a) and (b). This is an author experiment on one task, not a result of the labs above."
+    },
+    {
+      "id": "oxe-figure",
+      "title": "Open X-Embodiment — dataset mosaic",
+      "source": "https://github.com/google-deepmind/open_x_embodiment/tree/9eeb68b989efbcf474e8fb9019e01d02b962a604#open-x-embodiment",
+      "source_asset": "https://raw.githubusercontent.com/google-deepmind/open_x_embodiment/9eeb68b989efbcf474e8fb9019e01d02b962a604/imgs/teaser.png",
+      "version": "9eeb68b989efbcf474e8fb9019e01d02b962a604",
+      "credit": "Open X-Embodiment Collaboration / DeepMind Technologies Limited",
+      "license": "CC BY 4.0",
+      "license_basis": "https://github.com/google-deepmind/open_x_embodiment/blob/9eeb68b989efbcf474e8fb9019e01d02b962a604/README.md#license-and-disclaimer",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "original_dimensions": [2870, 1612],
+      "original_sha256": "f46d5dbde44ce8f6c30f5d2ef039b9eb7a55cdd6d4b2cc42f920c35bf9242caf",
+      "embed": {"path": "src/assets/oxe.webp", "dimensions": [1120, 629], "sha256": "32de2764bce4b6c09f124ca894ee464b1160a9c5cd1c7caa8911dbd6aac50b61"},
+      "modification": "Downscaled to 1,120 pixels wide and converted to WebP; no crop.",
+      "alt": "A grid of photos shows robots with different arms, grippers, camera viewpoints and workspaces, stacking or moving everyday objects.",
+      "notice": "Notice that the camera viewpoint and gripper are not fixed across the photos. Standardizing the episode container does not standardize the meaning of every action coordinate."
+    },
+    {
+      "id": "dt-figure",
+      "title": "Decision Transformer — architecture",
+      "source": "https://ar5iv.labs.arxiv.org/html/2106.01345#S0.F1",
+      "source_asset": "https://github.com/kzl/decision-transformer/blob/e2d82e68f330c00f763507b3b01d774740bee53f/architecture.png",
+      "version": "arXiv:2106.01345v2; repo e2d82e68",
+      "credit": "Lili Chen and coauthors",
+      "rights_note": "Linked: no CC BY reuse basis established for the exact figure (including the game image). The project code license is separate.",
+      "notice": "Look straight up from sₜ, not aₜ, to the action output. The paper gives a game-image example; the chapter's shape contracts and continuous-action head are for the Gym release."
+    },
+    {
+      "id": "dt-evaluation-figures",
+      "title": "Decision Transformer — experiments and ablations",
+      "source": "https://ar5iv.labs.arxiv.org/html/2106.01345#S5",
+      "version": "arXiv:2106.01345v2",
+      "credit": "Lili Chen and coauthors",
+      "rights_note": "Linked: the paper's arXiv deposit license is not an image reuse grant.",
+      "notice": "Figures 2 and 6 illustrate the graph task and its walk lengths; Figures 3–5 report evaluation curves, return conditioning, and a Key-to-Door diagnostic. The tables span different environments and baselines; keep the task and protocol with each score."
+    },
+    {
+      "id": "ope-figure",
+      "title": "Offline policy selection — Figure 2",
+      "source": "https://arxiv.org/html/2007.09055v1#S2.F2",
+      "version": "arXiv:2007.09055v1",
+      "credit": "Tom Le Paine and coauthors",
+      "rights_note": "Linked: no reusable Figure 2 license established.",
+      "notice": "A point is one candidate policy. Read the scatter twice: once for value accuracy, once for ranking candidates. Those are different tests of an evaluator."
+    },
+    {
+      "id": "cdt-figure",
+      "title": "Constrained DT — Figure 2",
+      "source": "https://arxiv.org/html/2302.07351v2#S4.F2",
+      "version": "arXiv:2302.07351v2",
+      "credit": "Zuxin Liu and coauthors",
+      "rights_note": "Linked: code license does not establish figure reuse rights.",
+      "notice": "Follow reward and cost conditioning separately. Changing a cost condition is not equivalent to adding a shield that enforces a hard constraint."
+    },
+    {
+      "id": "octo-figure",
+      "title": "Octo — architecture and training mixture",
+      "source": "https://octo-models.github.io/",
+      "source_asset": "https://octo-models.github.io/architecture.jpg",
+      "version": "Octo arXiv:2405.12213v1 / project site",
+      "credit": "Octo Model Team",
+      "rights_note": "Linked: the MIT repository license does not by itself clear the website's graphics.",
+      "notice": "The readout token feeds a separate action head. Look for causal masking across observation time and for the mixture chart below it; Octo's subset is not the whole OXE release."
+    },
+    {
+      "id": "gao-figure",
+      "title": "Reward overoptimization — Figures 1 and 2",
+      "source": "https://ar5iv.labs.arxiv.org/html/2210.10760#S1.F1",
+      "version": "arXiv:2210.10760; ICML 2023",
+      "credit": "Leo Gao, John Schulman and Jacob Hilton",
+      "rights_note": "Linked: exact figure reuse basis not established.",
+      "notice": "The gold scorer is a fixed reward model. Compare PPO and best-of-n against their distance axes; this is not the same experiment as our hand-built proxy/gold curve."
+    },
+    {
+      "id": "rlaif-figure",
+      "title": "RLAIF and direct RLAIF — Figures 2 and 4",
+      "source": "https://arxiv.org/html/2309.00267v3#S2.F4",
+      "version": "arXiv:2309.00267v3",
+      "credit": "Harrison Lee and coauthors",
+      "rights_note": "Linked: exact figure reuse basis not established.",
+      "notice": "Ask where the AI judge is called: before fitting the reward model in the canonical version, during policy optimization in the direct version."
+    },
+    {
+      "id": "bottou-figure",
+      "title": "Counterfactual ad placement — Figure 13",
+      "source": "https://www.jmlr.org/papers/volume14/bottou13a/bottou13a.pdf#page=22",
+      "version": "JMLR 14(101), 2013, pp. 3227–3229",
+      "credit": "Léon Bottou and coauthors",
+      "rights_note": "Linked: published figure is not rehosted.",
+      "notice": "Look at the intervals as proposed reserves move beyond the randomized range, and locate the separate validation bucket. This is a system intervention, not an examination-propensity estimator."
+    }
+  ]
+}

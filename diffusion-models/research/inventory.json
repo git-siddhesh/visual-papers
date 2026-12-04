@@ -1,0 +1,3947 @@
+{
+  "papers": {
+    "ddpm": {
+      "key": "ddpm",
+      "id": "2006.11239",
+      "track": "Continuous",
+      "focus": "Forward/reverse Gaussian chains, U-Net, denoising and likelihood.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\ddpm",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S0.F1",
+          "page": 1,
+          "images": 2,
+          "visual_page": "page-001.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S2.F2",
+          "page": 2,
+          "images": 1,
+          "visual_page": "page-002.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S4.F4.fig1",
+          "page": 6,
+          "images": 1,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "S4.F4.fig2",
+          "page": 6,
+          "images": 1,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "S4.F5",
+          "page": 7,
+          "images": 3,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "figure 6",
+          "anchor": "S4.F6",
+          "page": 7,
+          "images": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "S4.F7",
+          "page": 7,
+          "images": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "figure 8",
+          "anchor": "S4.F8",
+          "page": 8,
+          "images": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "figure 9",
+          "anchor": "A4.F9",
+          "page": 16,
+          "images": 1,
+          "visual_page": "page-016.png"
+        },
+        {
+          "label": "figure 10",
+          "anchor": "A4.F10",
+          "page": 16,
+          "images": 2,
+          "visual_page": "page-016.png"
+        },
+        {
+          "label": "figure 11",
+          "anchor": "A4.F11",
+          "page": 17,
+          "images": 1,
+          "visual_page": "page-017.png"
+        },
+        {
+          "label": "figure 12",
+          "anchor": "A4.F12",
+          "page": 18,
+          "images": 2,
+          "visual_page": "page-018.png"
+        },
+        {
+          "label": "figure 13",
+          "anchor": "A4.F13",
+          "page": 19,
+          "images": 1,
+          "visual_page": "page-019.png"
+        },
+        {
+          "label": "figure 14",
+          "anchor": "A4.F14",
+          "page": 20,
+          "images": 1,
+          "visual_page": "page-020.png"
+        },
+        {
+          "label": "figure 15",
+          "anchor": "A4.F15",
+          "page": 21,
+          "images": 2,
+          "visual_page": "page-021.png"
+        },
+        {
+          "label": "figure 16",
+          "anchor": "A4.F16",
+          "page": 22,
+          "images": 1,
+          "visual_page": "page-022.png"
+        },
+        {
+          "label": "figure 17",
+          "anchor": "A4.F17",
+          "page": 23,
+          "images": 1,
+          "visual_page": "page-023.png"
+        },
+        {
+          "label": "figure 18",
+          "anchor": "A4.F18",
+          "page": 24,
+          "images": 1,
+          "visual_page": "page-024.png"
+        },
+        {
+          "label": "figure 19",
+          "anchor": "A4.F19",
+          "page": 25,
+          "images": 1,
+          "visual_page": "page-025.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S4.T1",
+          "page": 5,
+          "subtables": 1,
+          "visual_page": "page-005.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S4.T2",
+          "page": 5,
+          "subtables": 1,
+          "visual_page": "page-005.png"
+        },
+        {
+          "label": "table 3",
+          "anchor": "Ax1.T3",
+          "page": 13,
+          "subtables": 1,
+          "visual_page": "page-013.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "Ax1.T4",
+          "page": 13,
+          "subtables": 1,
+          "visual_page": "page-013.png"
+        }
+      ],
+      "version": "2006.11239v2",
+      "title": "Denoising Diffusion Probabilistic Models",
+      "author": [
+        "Ho, Jonathan",
+        "Jain, Ajay",
+        "Abbeel, Pieter"
+      ],
+      "license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+      "pdf_url": "https://arxiv.org/pdf/2006.11239v2",
+      "html_url": "https://arxiv.org/html/2006.11239v2",
+      "pdf_sha256": "aee5e07a802e8dfd2a386374c94fd61d1d056cb7e1e0fec4f28e8120ff5d8505",
+      "status": "extracted",
+      "page_count": 25,
+      "page_bytes": 10267274,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "c3c850b6cb15622dde174d94b30b30ca7fc9f9a44d3bda81027615f8650012ab"
+    },
+    "sde": {
+      "key": "sde",
+      "id": "2011.13456",
+      "track": "Continuous",
+      "focus": "Reverse-time SDE, probability-flow ODE and predictor–corrector.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\sde",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S1.F1",
+          "page": null,
+          "images": 1,
+          "visual_page": null
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S3.F2",
+          "page": 4,
+          "images": 1,
+          "visual_page": "page-004.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S4.F3",
+          "page": 8,
+          "images": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "S5.F4",
+          "page": 9,
+          "images": 2,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "A3.F5",
+          "page": 16,
+          "images": 0,
+          "visual_page": "page-016.png"
+        },
+        {
+          "label": "figure 6",
+          "anchor": "A4.F6",
+          "page": 20,
+          "images": 2,
+          "visual_page": "page-020.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "A4.F7",
+          "page": 19,
+          "images": 0,
+          "visual_page": "page-019.png"
+        },
+        {
+          "label": "figure 8",
+          "anchor": "A4.F8",
+          "page": 21,
+          "images": 0,
+          "visual_page": "page-021.png"
+        },
+        {
+          "label": "figure 9",
+          "anchor": "A7.F9",
+          "page": 23,
+          "images": 2,
+          "visual_page": "page-023.png"
+        },
+        {
+          "label": "figure 10",
+          "anchor": "A8.F10",
+          "page": 25,
+          "images": 0,
+          "visual_page": "page-025.png"
+        },
+        {
+          "label": "figure 11",
+          "anchor": "A8.F11",
+          "page": 27,
+          "images": 1,
+          "visual_page": "page-027.png"
+        },
+        {
+          "label": "figure 12",
+          "anchor": "A8.F12",
+          "page": 28,
+          "images": 1,
+          "visual_page": "page-028.png"
+        },
+        {
+          "label": "figure 13",
+          "anchor": "A9.F13",
+          "page": 30,
+          "images": 10,
+          "visual_page": "page-030.png"
+        },
+        {
+          "label": "figure 14",
+          "anchor": "A9.F14",
+          "page": 33,
+          "images": 1,
+          "visual_page": "page-033.png"
+        },
+        {
+          "label": "figure 15",
+          "anchor": "A9.F15",
+          "page": 34,
+          "images": 1,
+          "visual_page": "page-034.png"
+        },
+        {
+          "label": "figure 16",
+          "anchor": "A9.F16",
+          "page": 35,
+          "images": 1,
+          "visual_page": "page-035.png"
+        },
+        {
+          "label": "figure 17",
+          "anchor": "A9.F17",
+          "page": 36,
+          "images": 1,
+          "visual_page": "page-036.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S4.T1",
+          "page": 6,
+          "subtables": 0,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S4.T2",
+          "page": 7,
+          "subtables": 0,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 3",
+          "anchor": "S4.T3",
+          "page": 7,
+          "subtables": 0,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "A7.T4",
+          "page": 24,
+          "subtables": 0,
+          "visual_page": "page-024.png"
+        },
+        {
+          "label": "table 5",
+          "anchor": "A7.T5",
+          "page": 24,
+          "subtables": 0,
+          "visual_page": "page-024.png"
+        }
+      ],
+      "version": "2011.13456v2",
+      "title": "Score-Based Generative Modeling through Stochastic Differential Equations",
+      "author": [
+        "Song, Yang",
+        "Sohl-Dickstein, Jascha",
+        "Kingma, Diederik P.",
+        "Kumar, Abhishek",
+        "Ermon, Stefano",
+        "Poole, Ben"
+      ],
+      "license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+      "pdf_url": "https://arxiv.org/pdf/2011.13456v2",
+      "html_url": "https://arxiv.org/html/2011.13456v2",
+      "pdf_sha256": "b244b740e60628d01bc3d4b98d721c2343be1fb9b67ad22593c8555e66f4d4a6",
+      "status": "extracted",
+      "page_count": 36,
+      "page_bytes": 26918820,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "9a1a4b731b7498317357753e860ccac893b39eb38b322f6c03a67db41928898c"
+    },
+    "ddim": {
+      "key": "ddim",
+      "id": "2010.02502",
+      "track": "Continuous",
+      "focus": "Non-Markovian construction and reduced-step sampling.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\ddim",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S2.F1",
+          "page": 2,
+          "images": 2,
+          "visual_page": "page-002.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S4.F2",
+          "page": 5,
+          "images": 1,
+          "visual_page": "page-005.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S5.F3",
+          "page": 7,
+          "images": 4,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "S5.F4",
+          "page": 8,
+          "images": 2,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "S5.F5",
+          "page": 8,
+          "images": 3,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "figure 6",
+          "anchor": "S5.F6",
+          "page": 8,
+          "images": 3,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "A4.F7",
+          "page": 19,
+          "images": 3,
+          "visual_page": "page-019.png"
+        },
+        {
+          "label": "figure 8",
+          "anchor": "A4.F8",
+          "page": 20,
+          "images": 3,
+          "visual_page": "page-020.png"
+        },
+        {
+          "label": "figure 9",
+          "anchor": "A4.F9",
+          "page": 20,
+          "images": 1,
+          "visual_page": "page-020.png"
+        },
+        {
+          "label": "figure 10",
+          "anchor": "A4.F10",
+          "page": 20,
+          "images": 2,
+          "visual_page": "page-020.png"
+        },
+        {
+          "label": "figure 11",
+          "anchor": "A4.F11",
+          "page": 21,
+          "images": 1,
+          "visual_page": "page-021.png"
+        },
+        {
+          "label": "figure 12",
+          "anchor": "A4.F12",
+          "page": 21,
+          "images": 1,
+          "visual_page": "page-021.png"
+        },
+        {
+          "label": "figure 13",
+          "anchor": "A4.F13",
+          "page": 22,
+          "images": 1,
+          "visual_page": "page-022.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S5.T1",
+          "page": 7,
+          "subtables": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S5.T2",
+          "page": 9,
+          "subtables": 1,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "table 3",
+          "anchor": "A4.T3",
+          "page": 18,
+          "subtables": 1,
+          "visual_page": "page-018.png"
+        }
+      ],
+      "version": "2010.02502v4",
+      "title": "Denoising Diffusion Implicit Models",
+      "author": [
+        "Song, Jiaming",
+        "Meng, Chenlin",
+        "Ermon, Stefano"
+      ],
+      "license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+      "pdf_url": "https://arxiv.org/pdf/2010.02502v4",
+      "html_url": "https://arxiv.org/html/2010.02502v4",
+      "pdf_sha256": "07cb8796d7c100bf7c02bc575f16aab72c32630a8f85abd54ad45dc4f63e80fb",
+      "status": "extracted",
+      "page_count": 22,
+      "page_bytes": 10857218,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "db166c01488a58340fe465f231c642a688f906d9c3655c985388a3e1f1323c7a"
+    },
+    "edm": {
+      "key": "edm",
+      "id": "2206.00364",
+      "track": "Continuous",
+      "focus": "Noise parameterization, preconditioning and solver ablations.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\edm",
+      "issues": [
+        "https://arxiv.org/html/2206.00364v2: curl: (22) The requested URL returned error: 404"
+      ],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": null,
+          "page": 2,
+          "visual_page": "page-002.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": null,
+          "page": 4,
+          "visual_page": "page-004.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": null,
+          "page": 6,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": null,
+          "page": 8,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": null,
+          "page": 10,
+          "visual_page": "page-010.png"
+        },
+        {
+          "label": "figure 6",
+          "anchor": null,
+          "page": 14,
+          "visual_page": "page-014.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": null,
+          "page": 15,
+          "visual_page": "page-015.png"
+        },
+        {
+          "label": "figure 8",
+          "anchor": null,
+          "page": 16,
+          "visual_page": "page-016.png"
+        },
+        {
+          "label": "figure 9",
+          "anchor": null,
+          "page": 17,
+          "visual_page": "page-017.png"
+        },
+        {
+          "label": "figure 10",
+          "anchor": null,
+          "page": 18,
+          "visual_page": "page-018.png"
+        },
+        {
+          "label": "figure 11",
+          "anchor": null,
+          "page": 19,
+          "visual_page": "page-019.png"
+        },
+        {
+          "label": "figure 12",
+          "anchor": null,
+          "page": 20,
+          "visual_page": "page-020.png"
+        },
+        {
+          "label": "figure 13",
+          "anchor": null,
+          "page": 39,
+          "visual_page": "page-039.png"
+        },
+        {
+          "label": "figure 14",
+          "anchor": null,
+          "page": 42,
+          "visual_page": "page-042.png"
+        },
+        {
+          "label": "figure 15",
+          "anchor": null,
+          "page": 43,
+          "visual_page": "page-043.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": null,
+          "page": 3,
+          "visual_page": "page-003.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": null,
+          "page": 9,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "table 3",
+          "anchor": null,
+          "page": 21,
+          "visual_page": "page-021.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": null,
+          "page": 21,
+          "visual_page": "page-021.png"
+        },
+        {
+          "label": "table 5",
+          "anchor": null,
+          "page": 43,
+          "visual_page": "page-043.png"
+        },
+        {
+          "label": "table 6",
+          "anchor": null,
+          "page": 44,
+          "visual_page": "page-044.png"
+        },
+        {
+          "label": "table 7",
+          "anchor": null,
+          "page": 45,
+          "visual_page": "page-045.png"
+        },
+        {
+          "label": "table 8",
+          "anchor": null,
+          "page": 46,
+          "visual_page": "page-046.png"
+        }
+      ],
+      "version": "2206.00364v2",
+      "title": "Elucidating the Design Space of Diffusion-Based Generative Models",
+      "author": [
+        "Karras, Tero",
+        "Aittala, Miika",
+        "Aila, Timo",
+        "Laine, Samuli"
+      ],
+      "license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+      "pdf_url": "https://arxiv.org/pdf/2206.00364v2",
+      "html_url": "https://arxiv.org/html/2206.00364v2",
+      "pdf_sha256": "0cf53de9ac234366fdba08d472afa236d46edd8202fda340f579aa2db866087a",
+      "status": "extracted",
+      "page_count": 47,
+      "page_bytes": 19211841,
+      "html_status": "unavailable; use PDF",
+      "text_sha256": "5b0c87ca4cdeb379fff31b9593e16399df38fec12713341b73a8b840843e94ac"
+    },
+    "flow-matching": {
+      "key": "flow-matching",
+      "id": "2210.02747",
+      "track": "Continuous",
+      "focus": "Conditional probability paths and vector-field regression.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\flow-matching",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S1.F1",
+          "page": 1,
+          "images": 1,
+          "visual_page": "page-001.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S4.F2",
+          "page": 6,
+          "images": 1,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S4.F3",
+          "page": 6,
+          "images": 2,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "S5.F4",
+          "page": 7,
+          "images": 15,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "S6.F5",
+          "page": null,
+          "images": 0,
+          "visual_page": null
+        },
+        {
+          "label": "figure 6",
+          "anchor": "S6.F6",
+          "page": 8,
+          "images": 3,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "S6.F7",
+          "page": 9,
+          "images": 0,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "figure 8",
+          "anchor": "A4.F8",
+          "page": 19,
+          "images": 1,
+          "visual_page": "page-019.png"
+        },
+        {
+          "label": "figure 9",
+          "anchor": "A4.F9",
+          "page": 19,
+          "images": 2,
+          "visual_page": "page-019.png"
+        },
+        {
+          "label": "figure 10",
+          "anchor": "A6.F10",
+          "page": 21,
+          "images": 0,
+          "visual_page": "page-021.png"
+        },
+        {
+          "label": "figure 11",
+          "anchor": "A6.F11",
+          "page": 22,
+          "images": 1,
+          "visual_page": "page-022.png"
+        },
+        {
+          "label": "figure 12",
+          "anchor": "A6.F12",
+          "page": 23,
+          "images": 1,
+          "visual_page": "page-023.png"
+        },
+        {
+          "label": "figure 13",
+          "anchor": "A6.F13",
+          "page": 24,
+          "images": 1,
+          "visual_page": "page-024.png"
+        },
+        {
+          "label": "figure 14",
+          "anchor": "A6.F14",
+          "page": 25,
+          "images": 12,
+          "visual_page": "page-025.png"
+        },
+        {
+          "label": "figure 15",
+          "anchor": "A6.F15",
+          "page": 26,
+          "images": 12,
+          "visual_page": "page-026.png"
+        },
+        {
+          "label": "figure 17",
+          "anchor": "A6.F17",
+          "page": 28,
+          "images": 96,
+          "visual_page": "page-028.png"
+        },
+        {
+          "label": "figure 18",
+          "anchor": "A6.F18",
+          "page": null,
+          "images": 40,
+          "visual_page": null
+        },
+        {
+          "label": "figure 16",
+          "anchor": null,
+          "page": 27,
+          "visual_page": "page-027.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S6.T1",
+          "page": 8,
+          "subtables": 2,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S6.T2",
+          "page": 9,
+          "subtables": 1,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "table 3",
+          "anchor": "A5.T3",
+          "page": 20,
+          "subtables": 1,
+          "visual_page": "page-020.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "A6.T4",
+          "page": 21,
+          "subtables": 1,
+          "visual_page": "page-021.png"
+        }
+      ],
+      "version": "2210.02747v2",
+      "title": "Flow Matching for Generative Modeling",
+      "author": [
+        "Lipman, Yaron",
+        "Chen, Ricky T. Q.",
+        "Ben-Hamu, Heli",
+        "Nickel, Maximilian",
+        "Le, Matt"
+      ],
+      "license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+      "pdf_url": "https://arxiv.org/pdf/2210.02747v2",
+      "html_url": "https://arxiv.org/html/2210.02747v2",
+      "pdf_sha256": "5eeb39ba516396924aba4787452f9d0abdee88467a4d0c264d9f66cad0c5ee14",
+      "status": "extracted",
+      "page_count": 28,
+      "page_bytes": 25147129,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "5fb7708b41575f89920cc183c4c811c49927fb61f2886e595921921c1151ba97"
+    },
+    "ldm": {
+      "key": "ldm",
+      "id": "2112.10752",
+      "track": "Continuous",
+      "focus": "Autoencoder, latent-space denoiser, conditioning via cross-attention.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\ldm",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S1.F1",
+          "page": null,
+          "images": 8,
+          "visual_page": null
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S1.F2",
+          "page": 2,
+          "images": 1,
+          "visual_page": "page-002.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S3.F3",
+          "page": null,
+          "images": 0,
+          "visual_page": null
+        },
+        {
+          "label": "figure 4",
+          "anchor": "S3.F4",
+          "page": null,
+          "images": 45,
+          "visual_page": null
+        },
+        {
+          "label": "figure 5",
+          "anchor": "S4.F5",
+          "page": null,
+          "images": 14,
+          "visual_page": null
+        },
+        {
+          "label": "figure 6",
+          "anchor": "S4.F6",
+          "page": 6,
+          "images": 2,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "S4.F7",
+          "page": null,
+          "images": 2,
+          "visual_page": null
+        },
+        {
+          "label": "figure 8",
+          "anchor": "S4.F8",
+          "page": 7,
+          "images": 15,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "figure 9",
+          "anchor": "S4.F9",
+          "page": null,
+          "images": 1,
+          "visual_page": null
+        },
+        {
+          "label": "figure 10",
+          "anchor": "S4.F10",
+          "page": 8,
+          "images": 6,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "figure 11",
+          "anchor": "S4.F11",
+          "page": 9,
+          "images": 6,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "figure 12",
+          "anchor": "A0.F12",
+          "page": 14,
+          "images": 3,
+          "visual_page": "page-014.png"
+        },
+        {
+          "label": "figure 13",
+          "anchor": "A0.F13",
+          "page": 15,
+          "images": 4,
+          "visual_page": "page-015.png"
+        },
+        {
+          "label": "figure 14",
+          "anchor": "A3.F14",
+          "page": 18,
+          "images": 9,
+          "visual_page": "page-018.png"
+        },
+        {
+          "label": "figure 15",
+          "anchor": "A4.F15",
+          "page": 20,
+          "images": 9,
+          "visual_page": "page-020.png"
+        },
+        {
+          "label": "figure 16",
+          "anchor": "A4.F16",
+          "page": 21,
+          "images": 40,
+          "visual_page": "page-021.png"
+        },
+        {
+          "label": "figure 17",
+          "anchor": "A4.F17",
+          "page": 22,
+          "images": 2,
+          "visual_page": "page-022.png"
+        },
+        {
+          "label": "figure 18",
+          "anchor": "A4.F18",
+          "page": null,
+          "images": 6,
+          "visual_page": null
+        },
+        {
+          "label": "figure 19",
+          "anchor": "A4.F19",
+          "page": 30,
+          "images": 6,
+          "visual_page": "page-030.png"
+        },
+        {
+          "label": "figure 20",
+          "anchor": "A4.F20",
+          "page": 31,
+          "images": 48,
+          "visual_page": "page-031.png"
+        },
+        {
+          "label": "figure 21",
+          "anchor": "A5.F21",
+          "page": null,
+          "images": 48,
+          "visual_page": null
+        },
+        {
+          "label": "figure 22",
+          "anchor": "A5.F22",
+          "page": 33,
+          "images": 20,
+          "visual_page": "page-033.png"
+        },
+        {
+          "label": "figure 23",
+          "anchor": "A8.F23",
+          "page": 34,
+          "images": 3,
+          "visual_page": "page-034.png"
+        },
+        {
+          "label": "figure 24",
+          "anchor": "A8.F24",
+          "page": 35,
+          "images": 1,
+          "visual_page": "page-035.png"
+        },
+        {
+          "label": "figure 25",
+          "anchor": "A8.F25",
+          "page": 36,
+          "images": 4,
+          "visual_page": "page-036.png"
+        },
+        {
+          "label": "figure 26",
+          "anchor": "A8.F26",
+          "page": 37,
+          "images": 1,
+          "visual_page": "page-037.png"
+        },
+        {
+          "label": "figure 27",
+          "anchor": "A8.F27",
+          "page": 38,
+          "images": 1,
+          "visual_page": "page-038.png"
+        },
+        {
+          "label": "figure 28",
+          "anchor": "A8.F28",
+          "page": 39,
+          "images": 1,
+          "visual_page": "page-039.png"
+        },
+        {
+          "label": "figure 29",
+          "anchor": "A8.F29",
+          "page": 40,
+          "images": 1,
+          "visual_page": "page-040.png"
+        },
+        {
+          "label": "figure 30",
+          "anchor": "A8.F30",
+          "page": 41,
+          "images": 1,
+          "visual_page": "page-041.png"
+        },
+        {
+          "label": "figure 31",
+          "anchor": "A8.F31",
+          "page": 42,
+          "images": 1,
+          "visual_page": "page-042.png"
+        },
+        {
+          "label": "figure 32",
+          "anchor": "A8.F32",
+          "page": 43,
+          "images": 10,
+          "visual_page": "page-043.png"
+        },
+        {
+          "label": "figure 33",
+          "anchor": "A8.F33",
+          "page": 44,
+          "images": 10,
+          "visual_page": "page-044.png"
+        },
+        {
+          "label": "figure 34",
+          "anchor": "A8.F34",
+          "page": 45,
+          "images": 10,
+          "visual_page": "page-045.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S4.T1",
+          "page": null,
+          "subtables": 0,
+          "visual_page": null
+        },
+        {
+          "label": "table 2",
+          "anchor": "S4.T2",
+          "page": null,
+          "subtables": 0,
+          "visual_page": null
+        },
+        {
+          "label": "table 3",
+          "anchor": "S4.T3",
+          "page": 7,
+          "subtables": 0,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "S4.T4",
+          "page": 8,
+          "subtables": 0,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 5",
+          "anchor": "S4.T5",
+          "page": 8,
+          "subtables": 0,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 9",
+          "anchor": "A4.T9",
+          "page": 22,
+          "subtables": 0,
+          "visual_page": "page-022.png"
+        },
+        {
+          "label": "table 10",
+          "anchor": "A4.T10",
+          "page": 22,
+          "subtables": 0,
+          "visual_page": "page-022.png"
+        },
+        {
+          "label": "table 11",
+          "anchor": "A4.T11",
+          "page": 23,
+          "subtables": 0,
+          "visual_page": "page-023.png"
+        },
+        {
+          "label": "table 12",
+          "anchor": "A5.T12",
+          "page": 24,
+          "subtables": 0,
+          "visual_page": "page-024.png"
+        },
+        {
+          "label": "table 13",
+          "anchor": "A5.T13",
+          "page": 24,
+          "subtables": 0,
+          "visual_page": "page-024.png"
+        },
+        {
+          "label": "table 14",
+          "anchor": "A5.T14",
+          "page": 25,
+          "subtables": 0,
+          "visual_page": "page-025.png"
+        },
+        {
+          "label": "table 15",
+          "anchor": "A5.T15",
+          "page": 25,
+          "subtables": 0,
+          "visual_page": "page-025.png"
+        },
+        {
+          "label": "table 16",
+          "anchor": "A5.T16",
+          "page": 26,
+          "subtables": 0,
+          "visual_page": "page-026.png"
+        },
+        {
+          "label": "table 17",
+          "anchor": "A5.T17",
+          "page": 26,
+          "subtables": 0,
+          "visual_page": "page-026.png"
+        },
+        {
+          "label": "table 18",
+          "anchor": "A6.T18",
+          "page": 28,
+          "subtables": 0,
+          "visual_page": "page-028.png"
+        },
+        {
+          "label": "table 6",
+          "anchor": null,
+          "page": 8,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 7",
+          "anchor": null,
+          "page": 9,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "table 8",
+          "anchor": null,
+          "page": 21,
+          "visual_page": "page-021.png"
+        }
+      ],
+      "version": "2112.10752v2",
+      "title": "High-Resolution Image Synthesis with Latent Diffusion Models",
+      "author": [
+        "Rombach, Robin",
+        "Blattmann, Andreas",
+        "Lorenz, Dominik",
+        "Esser, Patrick",
+        "Ommer, Björn"
+      ],
+      "license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+      "pdf_url": "https://arxiv.org/pdf/2112.10752v2",
+      "html_url": "https://arxiv.org/html/2112.10752v2",
+      "pdf_sha256": "46ede043a8dc07ca1f0f445620523fe1ad8b2436bd83856a3835612a47e9f79e",
+      "status": "extracted",
+      "page_count": 45,
+      "page_bytes": 40842586,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "4c289603c948f4e3a2423ac97f0c1c1725b608334a93d0d8f9c45565155a10e0"
+    },
+    "dit": {
+      "key": "dit",
+      "id": "2212.09748",
+      "track": "Continuous",
+      "focus": "Latent patches, adaptive normalization, token count and scaling.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\dit",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S0.F1",
+          "page": 1,
+          "images": 0,
+          "visual_page": "page-001.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S1.F2",
+          "page": 2,
+          "images": 0,
+          "visual_page": "page-002.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S1.F3",
+          "page": 3,
+          "images": 0,
+          "visual_page": "page-003.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "S3.F4",
+          "page": 4,
+          "images": 0,
+          "visual_page": "page-004.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "S3.F5",
+          "page": 5,
+          "images": 0,
+          "visual_page": "page-005.png"
+        },
+        {
+          "label": "figure 6",
+          "anchor": "S3.F6",
+          "page": 6,
+          "images": 0,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "S5.F7",
+          "page": 7,
+          "images": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "figure 8",
+          "anchor": "S5.F8",
+          "page": 8,
+          "images": 0,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "figure 9",
+          "anchor": "S5.F9",
+          "page": null,
+          "images": 0,
+          "visual_page": null
+        },
+        {
+          "label": "figure 10",
+          "anchor": "S5.F10",
+          "page": 9,
+          "images": 0,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "figure 11",
+          "anchor": "A0.F11",
+          "page": 12,
+          "images": 0,
+          "visual_page": "page-012.png"
+        },
+        {
+          "label": "figure 12",
+          "anchor": "A1.F12",
+          "page": 14,
+          "images": 0,
+          "visual_page": "page-014.png"
+        },
+        {
+          "label": "figure 13",
+          "anchor": "A1.F13",
+          "page": 15,
+          "images": 1,
+          "visual_page": "page-015.png"
+        },
+        {
+          "label": "figure 14",
+          "anchor": "A4.F14",
+          "page": 16,
+          "images": 1,
+          "visual_page": "page-016.png"
+        },
+        {
+          "label": "figure 15",
+          "anchor": "A4.F15",
+          "page": 16,
+          "images": 1,
+          "visual_page": "page-016.png"
+        },
+        {
+          "label": "figure 16",
+          "anchor": "A4.F16",
+          "page": 17,
+          "images": 1,
+          "visual_page": "page-017.png"
+        },
+        {
+          "label": "figure 17",
+          "anchor": "A4.F17",
+          "page": 17,
+          "images": 1,
+          "visual_page": "page-017.png"
+        },
+        {
+          "label": "figure 18",
+          "anchor": "A4.F18",
+          "page": 18,
+          "images": 1,
+          "visual_page": "page-018.png"
+        },
+        {
+          "label": "figure 19",
+          "anchor": "A4.F19",
+          "page": 18,
+          "images": 1,
+          "visual_page": "page-018.png"
+        },
+        {
+          "label": "figure 20",
+          "anchor": "A4.F20",
+          "page": 19,
+          "images": 1,
+          "visual_page": "page-019.png"
+        },
+        {
+          "label": "figure 21",
+          "anchor": "A4.F21",
+          "page": 19,
+          "images": 1,
+          "visual_page": "page-019.png"
+        },
+        {
+          "label": "figure 22",
+          "anchor": "A4.F22",
+          "page": 20,
+          "images": 1,
+          "visual_page": "page-020.png"
+        },
+        {
+          "label": "figure 23",
+          "anchor": "A4.F23",
+          "page": 20,
+          "images": 1,
+          "visual_page": "page-020.png"
+        },
+        {
+          "label": "figure 24",
+          "anchor": "A4.F24",
+          "page": 21,
+          "images": 1,
+          "visual_page": "page-021.png"
+        },
+        {
+          "label": "figure 25",
+          "anchor": "A4.F25",
+          "page": 21,
+          "images": 1,
+          "visual_page": "page-021.png"
+        },
+        {
+          "label": "figure 26",
+          "anchor": "A4.F26",
+          "page": 22,
+          "images": 1,
+          "visual_page": "page-022.png"
+        },
+        {
+          "label": "figure 27",
+          "anchor": "A4.F27",
+          "page": 22,
+          "images": 1,
+          "visual_page": "page-022.png"
+        },
+        {
+          "label": "figure 28",
+          "anchor": "A4.F28",
+          "page": 23,
+          "images": 1,
+          "visual_page": "page-023.png"
+        },
+        {
+          "label": "figure 29",
+          "anchor": "A4.F29",
+          "page": 23,
+          "images": 1,
+          "visual_page": "page-023.png"
+        },
+        {
+          "label": "figure 30",
+          "anchor": "A4.F30",
+          "page": 24,
+          "images": 1,
+          "visual_page": "page-024.png"
+        },
+        {
+          "label": "figure 31",
+          "anchor": "A4.F31",
+          "page": 24,
+          "images": 1,
+          "visual_page": "page-024.png"
+        },
+        {
+          "label": "figure 32",
+          "anchor": "A4.F32",
+          "page": 25,
+          "images": 1,
+          "visual_page": "page-025.png"
+        },
+        {
+          "label": "figure 33",
+          "anchor": "A4.F33",
+          "page": 25,
+          "images": 1,
+          "visual_page": "page-025.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S3.T1",
+          "page": 5,
+          "subtables": 1,
+          "visual_page": "page-005.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S5.T3",
+          "page": 9,
+          "subtables": 2,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "A0.T4",
+          "page": 13,
+          "subtables": 1,
+          "visual_page": "page-013.png"
+        },
+        {
+          "label": "table 5",
+          "anchor": "A4.T5",
+          "page": 13,
+          "subtables": 1,
+          "visual_page": "page-013.png"
+        },
+        {
+          "label": "table 6",
+          "anchor": "A4.T6",
+          "page": 13,
+          "subtables": 1,
+          "visual_page": "page-013.png"
+        },
+        {
+          "label": "table 3",
+          "anchor": null,
+          "page": 9,
+          "visual_page": "page-009.png"
+        }
+      ],
+      "version": "2212.09748v2",
+      "title": "Scalable Diffusion Models with Transformers",
+      "author": [
+        "Peebles, William",
+        "Xie, Saining"
+      ],
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "pdf_url": "https://arxiv.org/pdf/2212.09748v2",
+      "html_url": "https://arxiv.org/html/2212.09748v2",
+      "pdf_sha256": "5fbb0ec35e3ae76826240171ca63ed4c27de6cb43180367453019e9d28a8b076",
+      "status": "extracted",
+      "page_count": 25,
+      "page_bytes": 43824062,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "ab607fd30463f930c8c3669d48e669f734d38e0cbc8bd9be0c2ee4cd0bf958cf"
+    },
+    "sd3": {
+      "key": "sd3",
+      "id": "2403.03206",
+      "track": "Continuous",
+      "focus": "Rectified flow, timestep density and joint text/image attention.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\sd3",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S0.F1",
+          "page": 1,
+          "images": 0,
+          "visual_page": "page-001.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S4.F2",
+          "page": 5,
+          "images": 2,
+          "visual_page": "page-005.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S5.F3",
+          "page": 7,
+          "images": 0,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "S5.F4",
+          "page": 9,
+          "images": 2,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "S5.F5",
+          "page": 9,
+          "images": 2,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "figure 6",
+          "anchor": "S5.F6",
+          "page": 10,
+          "images": 3,
+          "visual_page": "page-010.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "S5.F7",
+          "page": 10,
+          "images": 1,
+          "visual_page": "page-010.png"
+        },
+        {
+          "label": "figure 8",
+          "anchor": "S5.F8",
+          "page": 12,
+          "images": 8,
+          "visual_page": "page-012.png"
+        },
+        {
+          "label": "figure 9",
+          "anchor": "S5.F9",
+          "page": 12,
+          "images": 6,
+          "visual_page": "page-012.png"
+        },
+        {
+          "label": "figure 10",
+          "anchor": "A2.F10",
+          "page": 21,
+          "images": 1,
+          "visual_page": "page-021.png"
+        },
+        {
+          "label": "figure 11",
+          "anchor": "A2.F11",
+          "page": 22,
+          "images": 2,
+          "visual_page": "page-022.png"
+        },
+        {
+          "label": "figure 12",
+          "anchor": "A2.F12",
+          "page": 22,
+          "images": 4,
+          "visual_page": "page-022.png"
+        },
+        {
+          "label": "figure 13",
+          "anchor": "A3.F13",
+          "page": 23,
+          "images": 8,
+          "visual_page": "page-023.png"
+        },
+        {
+          "label": "figure 14",
+          "anchor": "A3.F14",
+          "page": 24,
+          "images": 0,
+          "visual_page": "page-024.png"
+        },
+        {
+          "label": "figure 15",
+          "anchor": "A4.F15",
+          "page": 25,
+          "images": 12,
+          "visual_page": "page-025.png"
+        },
+        {
+          "label": "figure 16",
+          "anchor": "A5.F16",
+          "page": 27,
+          "images": 2,
+          "visual_page": "page-027.png"
+        },
+        {
+          "label": "figure 17",
+          "anchor": "A5.F17",
+          "page": 28,
+          "images": 1,
+          "visual_page": "page-028.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S5.T1",
+          "page": 6,
+          "subtables": 1,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S5.T2",
+          "page": 6,
+          "subtables": 1,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "table 3",
+          "anchor": "S5.T3",
+          "page": 7,
+          "subtables": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "S5.T4",
+          "page": 7,
+          "subtables": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 5",
+          "anchor": "S5.T5",
+          "page": 11,
+          "subtables": 1,
+          "visual_page": "page-011.png"
+        },
+        {
+          "label": "table 6",
+          "anchor": "S5.T6",
+          "page": 11,
+          "subtables": 1,
+          "visual_page": "page-011.png"
+        },
+        {
+          "label": "table 7",
+          "anchor": "A5.T7",
+          "page": 24,
+          "subtables": 1,
+          "visual_page": "page-024.png"
+        }
+      ],
+      "version": "2403.03206v1",
+      "title": "Scaling Rectified Flow Transformers for High-Resolution Image Synthesis",
+      "author": [
+        "Esser, Patrick",
+        "Kulal, Sumith",
+        "Blattmann, Andreas",
+        "Entezari, Rahim",
+        "Müller, Jonas",
+        "Saini, Harry",
+        "Levi, Yam",
+        "Lorenz, Dominik",
+        "Sauer, Axel",
+        "Boesel, Frederic",
+        "Podell, Dustin",
+        "Dockhorn, Tim",
+        "English, Zion",
+        "Lacey, Kyle",
+        "Goodwin, Alex",
+        "Marek, Yannik",
+        "Rombach, Robin"
+      ],
+      "license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+      "pdf_url": "https://arxiv.org/pdf/2403.03206v1",
+      "html_url": "https://arxiv.org/html/2403.03206v1",
+      "pdf_sha256": "7ba352b6ded12859cda4d47df203d5fe38ee884c45f3b67ff227549d82db1487",
+      "status": "extracted",
+      "page_count": 28,
+      "page_bytes": 33973124,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "bcce0c2bc9524bdfc886d5261b7df65ad096a9b07e0296629ae2a25363ee7923"
+    },
+    "cfg": {
+      "key": "cfg",
+      "id": "2207.12598",
+      "track": "Continuous",
+      "focus": "Conditional/unconditional score combination and tradeoffs.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\cfg",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S1.F1",
+          "page": 1,
+          "images": 4,
+          "visual_page": "page-001.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S1.F2",
+          "page": 2,
+          "images": 1,
+          "visual_page": "page-002.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S4.F3",
+          "page": 6,
+          "images": 1,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "S4.F4",
+          "page": 7,
+          "images": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "S4.F5",
+          "page": 9,
+          "images": 1,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "figure 6",
+          "anchor": "A1.F6",
+          "page": 12,
+          "images": 3,
+          "visual_page": "page-012.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "A1.F7",
+          "page": 13,
+          "images": 3,
+          "visual_page": "page-013.png"
+        },
+        {
+          "label": "figure 8",
+          "anchor": "A1.F8",
+          "page": 14,
+          "images": 1,
+          "visual_page": "page-014.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S4.T1",
+          "page": 7,
+          "subtables": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S4.T2",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        }
+      ],
+      "version": "2207.12598v1",
+      "title": "Classifier-Free Diffusion Guidance",
+      "author": [
+        "Ho, Jonathan",
+        "Salimans, Tim"
+      ],
+      "license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+      "pdf_url": "https://arxiv.org/pdf/2207.12598v1",
+      "html_url": "https://arxiv.org/html/2207.12598v1",
+      "pdf_sha256": "ccbdf2da65903ed579d35240165aba2d0e9ad6f015ade81af6e30823eb0a7f24",
+      "status": "extracted",
+      "page_count": 14,
+      "page_bytes": 3773509,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "54302ede39e979086e461766e67cacfa97474ed897bbafcea8df68a4292ae22c"
+    },
+    "d3pm": {
+      "key": "d3pm",
+      "id": "2107.03006",
+      "track": "Language",
+      "focus": "Categorical transition kernels and the absorbing mask.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\d3pm",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S1.F1",
+          "page": 2,
+          "images": 1,
+          "visual_page": "page-002.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S5.F2",
+          "page": 7,
+          "images": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S6.F3",
+          "page": 8,
+          "images": 3,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "A1.F4",
+          "page": 16,
+          "images": 1,
+          "visual_page": "page-016.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "A1.F5",
+          "page": 16,
+          "images": 1,
+          "visual_page": "page-016.png"
+        },
+        {
+          "label": "figure 6",
+          "anchor": "A1.F6",
+          "page": 18,
+          "images": 1,
+          "visual_page": "page-018.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "A2.F7",
+          "page": 24,
+          "images": 3,
+          "visual_page": "page-024.png"
+        },
+        {
+          "label": "figure 8",
+          "anchor": "A2.F8",
+          "page": 27,
+          "images": 1,
+          "visual_page": "page-027.png"
+        },
+        {
+          "label": "figure 9",
+          "anchor": "A2.F9",
+          "page": 27,
+          "images": 1,
+          "visual_page": "page-027.png"
+        },
+        {
+          "label": "figure 10",
+          "anchor": "A2.F10",
+          "page": 28,
+          "images": 0,
+          "visual_page": "page-028.png"
+        },
+        {
+          "label": "figure 11",
+          "anchor": "A2.F11",
+          "page": 29,
+          "images": 0,
+          "visual_page": "page-029.png"
+        },
+        {
+          "label": "figure 12",
+          "anchor": "A2.F12",
+          "page": 30,
+          "images": 0,
+          "visual_page": "page-030.png"
+        },
+        {
+          "label": "figure 13",
+          "anchor": "A2.F13",
+          "page": 31,
+          "images": 0,
+          "visual_page": "page-031.png"
+        },
+        {
+          "label": "figure 14",
+          "anchor": "A2.F14",
+          "page": 32,
+          "images": 0,
+          "visual_page": "page-032.png"
+        },
+        {
+          "label": "figure 15",
+          "anchor": "A2.F15",
+          "page": 33,
+          "images": 0,
+          "visual_page": "page-033.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S5.T1",
+          "page": 6,
+          "subtables": 1,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S5.T2",
+          "page": 7,
+          "subtables": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 3",
+          "anchor": "S6.T3",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "A2.T4",
+          "page": 25,
+          "subtables": 1,
+          "visual_page": "page-025.png"
+        },
+        {
+          "label": "table 5",
+          "anchor": "A2.T5",
+          "page": 26,
+          "subtables": 1,
+          "visual_page": "page-026.png"
+        },
+        {
+          "label": "table 6",
+          "anchor": "A2.T6",
+          "page": 26,
+          "subtables": 1,
+          "visual_page": "page-026.png"
+        },
+        {
+          "label": "table 7",
+          "anchor": "A2.T7",
+          "page": 27,
+          "subtables": 1,
+          "visual_page": "page-027.png"
+        }
+      ],
+      "version": "2107.03006v3",
+      "title": "Structured Denoising Diffusion Models in Discrete State-Spaces",
+      "author": [
+        "Austin, Jacob",
+        "Johnson, Daniel D.",
+        "Ho, Jonathan",
+        "Tarlow, Daniel",
+        "Berg, Rianne van den"
+      ],
+      "license": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "pdf_url": "https://arxiv.org/pdf/2107.03006v3",
+      "html_url": "https://arxiv.org/html/2107.03006v3",
+      "pdf_sha256": "80406c2c520bac1e202013aca713f0ed7d90d85ea5057165361f02ef4727d14b",
+      "status": "extracted",
+      "page_count": 33,
+      "page_bytes": 4561360,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "e0e55d63203c3f8d8ef6a45d43c675fce14642b2d1a2f875b93ffbe687665e38"
+    },
+    "sedd": {
+      "key": "sedd",
+      "id": "2310.16834",
+      "track": "Language",
+      "focus": "Score entropy, ratios on a discrete state space.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\sedd",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S5.F1",
+          "page": 7,
+          "images": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "A4.F2",
+          "page": 17,
+          "images": 1,
+          "visual_page": "page-017.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "A4.F3",
+          "page": 19,
+          "images": 0,
+          "visual_page": "page-019.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "A4.F4",
+          "page": 20,
+          "images": 0,
+          "visual_page": "page-020.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "A4.F5",
+          "page": 21,
+          "images": 0,
+          "visual_page": "page-021.png"
+        },
+        {
+          "label": "figure 6",
+          "anchor": "A4.F6",
+          "page": 22,
+          "images": 0,
+          "visual_page": "page-022.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "A4.F7",
+          "page": 23,
+          "images": 0,
+          "visual_page": "page-023.png"
+        },
+        {
+          "label": "figure 8",
+          "anchor": "A4.F8",
+          "page": 24,
+          "images": 0,
+          "visual_page": "page-024.png"
+        },
+        {
+          "label": "figure 9",
+          "anchor": "A4.F9",
+          "page": 25,
+          "images": 0,
+          "visual_page": "page-025.png"
+        },
+        {
+          "label": "figure 10",
+          "anchor": "A4.F10",
+          "page": 26,
+          "images": 0,
+          "visual_page": "page-026.png"
+        },
+        {
+          "label": "figure 11",
+          "anchor": "A4.F11",
+          "page": 27,
+          "images": 0,
+          "visual_page": "page-027.png"
+        },
+        {
+          "label": "figure 12",
+          "anchor": "A4.F12",
+          "page": 28,
+          "images": 0,
+          "visual_page": "page-028.png"
+        },
+        {
+          "label": "figure 13",
+          "anchor": "A4.F13",
+          "page": 29,
+          "images": 0,
+          "visual_page": "page-029.png"
+        },
+        {
+          "label": "figure 14",
+          "anchor": "A4.F14",
+          "page": 30,
+          "images": 0,
+          "visual_page": "page-030.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S5.T1",
+          "page": 6,
+          "subtables": 1,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S5.T2",
+          "page": null,
+          "subtables": 1,
+          "visual_page": null
+        },
+        {
+          "label": "table 3",
+          "anchor": "S5.T3",
+          "page": 6,
+          "subtables": 1,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "S5.T4",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 5",
+          "anchor": "S5.T5",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        }
+      ],
+      "version": "2310.16834v3",
+      "title": "Discrete Diffusion Modeling by Estimating the Ratios of the Data Distribution",
+      "author": [
+        "Lou, Aaron",
+        "Meng, Chenlin",
+        "Ermon, Stefano"
+      ],
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "pdf_url": "https://arxiv.org/pdf/2310.16834v3",
+      "html_url": "https://arxiv.org/html/2310.16834v3",
+      "pdf_sha256": "1f3a135a52346270ef4b0872d52f17954af7ea0fa53d0a0b31a9183599ec976e",
+      "status": "extracted",
+      "page_count": 30,
+      "page_bytes": 1069705,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "d5e3a686754436813e8e563f959610e1cb7ab0291623d1adf15101ee7f229e39"
+    },
+    "mdlm": {
+      "key": "mdlm",
+      "id": "2406.07524",
+      "track": "Language",
+      "focus": "SUBS reverse parameterization and weighted masked-token likelihood.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\mdlm",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S1.F1",
+          "page": 2,
+          "images": 1,
+          "visual_page": "page-002.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "A5.F2",
+          "page": 35,
+          "images": 0,
+          "visual_page": "page-035.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "A5.F3",
+          "page": 36,
+          "images": 0,
+          "visual_page": "page-036.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S5.T1",
+          "page": 7,
+          "subtables": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S5.T2",
+          "page": null,
+          "subtables": 1,
+          "visual_page": null
+        },
+        {
+          "label": "table 3",
+          "anchor": "S5.T3",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "S5.T4",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 5",
+          "anchor": "S5.T5",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 6",
+          "anchor": "S5.T6",
+          "page": 9,
+          "subtables": 1,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "table 7",
+          "anchor": "S5.T7",
+          "page": 9,
+          "subtables": 7,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "table 8",
+          "anchor": "S5.T8",
+          "page": 9,
+          "subtables": 1,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "table 9",
+          "anchor": "A5.T9",
+          "page": 34,
+          "subtables": 1,
+          "visual_page": "page-034.png"
+        },
+        {
+          "label": "table 10",
+          "anchor": "A5.T10",
+          "page": 34,
+          "subtables": 1,
+          "visual_page": "page-034.png"
+        },
+        {
+          "label": "table 11",
+          "anchor": "A5.T11",
+          "page": 35,
+          "subtables": 1,
+          "visual_page": "page-035.png"
+        },
+        {
+          "label": "table 12",
+          "anchor": "A5.T12",
+          "page": 36,
+          "subtables": 1,
+          "visual_page": "page-036.png"
+        }
+      ],
+      "version": "2406.07524v2",
+      "title": "Simple and Effective Masked Diffusion Language Models",
+      "author": [
+        "Sahoo, Subham Sekhar",
+        "Arriola, Marianne",
+        "Schiff, Yair",
+        "Gokaslan, Aaron",
+        "Marroquin, Edgar",
+        "Chiu, Justin T",
+        "Rush, Alexander",
+        "Kuleshov, Volodymyr"
+      ],
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "pdf_url": "https://arxiv.org/pdf/2406.07524v2",
+      "html_url": "https://arxiv.org/html/2406.07524v2",
+      "pdf_sha256": "d3f6e01211777db2145d55fb51826eff0f9c1bfe315b142540973f35b626be35",
+      "status": "extracted",
+      "page_count": 49,
+      "page_bytes": 1034628,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "79350db9a374d8e10f4085038c05a976e33aeb2f57b86f11b570781296bd5c24"
+    },
+    "llada": {
+      "key": "llada",
+      "id": "2502.09992",
+      "track": "Language",
+      "focus": "Large-scale masked text training, fixed prompt and sampled completion.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\llada",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S1.F1",
+          "page": 2,
+          "images": 0,
+          "visual_page": "page-002.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S1.F2",
+          "page": 3,
+          "images": 1,
+          "visual_page": "page-003.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S3.F3",
+          "page": 6,
+          "images": 0,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "A2.F4",
+          "page": 24,
+          "images": 3,
+          "visual_page": "page-024.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "A2.F5",
+          "page": 26,
+          "images": 0,
+          "visual_page": "page-026.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S3.T1",
+          "page": 7,
+          "subtables": 0,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S3.T2",
+          "page": 7,
+          "subtables": 0,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 3",
+          "anchor": "S3.T3",
+          "page": 8,
+          "subtables": 0,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "S3.T4",
+          "page": 9,
+          "subtables": 0,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "table 5",
+          "anchor": "A2.T5",
+          "page": 23,
+          "subtables": 0,
+          "visual_page": "page-023.png"
+        },
+        {
+          "label": "table 6",
+          "anchor": "A2.T6",
+          "page": 23,
+          "subtables": 0,
+          "visual_page": "page-023.png"
+        },
+        {
+          "label": "table 7",
+          "anchor": "A2.T7",
+          "page": 24,
+          "subtables": 0,
+          "visual_page": "page-024.png"
+        },
+        {
+          "label": "table 8",
+          "anchor": "A2.T8",
+          "page": 24,
+          "subtables": 0,
+          "visual_page": "page-024.png"
+        },
+        {
+          "label": "table 9",
+          "anchor": "A2.T9",
+          "page": 25,
+          "subtables": 0,
+          "visual_page": "page-025.png"
+        },
+        {
+          "label": "table 10",
+          "anchor": "A2.T10",
+          "page": 25,
+          "subtables": 0,
+          "visual_page": "page-025.png"
+        },
+        {
+          "label": "table 11",
+          "anchor": "A2.T11",
+          "page": 27,
+          "subtables": 0,
+          "visual_page": "page-027.png"
+        },
+        {
+          "label": "table 12",
+          "anchor": "A2.T12",
+          "page": 28,
+          "subtables": 1,
+          "visual_page": "page-028.png"
+        },
+        {
+          "label": "table 13",
+          "anchor": "A3.T13",
+          "page": 29,
+          "subtables": 0,
+          "visual_page": "page-029.png"
+        },
+        {
+          "label": "table 14",
+          "anchor": "A3.T14.fig1",
+          "page": 30,
+          "subtables": 0,
+          "visual_page": "page-030.png"
+        },
+        {
+          "label": "table 15",
+          "anchor": "A3.T15.fig1",
+          "page": 31,
+          "subtables": 0,
+          "visual_page": "page-031.png"
+        },
+        {
+          "label": "table 16",
+          "anchor": "A3.T16.fig1",
+          "page": 32,
+          "subtables": 0,
+          "visual_page": "page-032.png"
+        },
+        {
+          "label": "table 17",
+          "anchor": "A3.T17.fig1",
+          "page": 32,
+          "subtables": 0,
+          "visual_page": "page-032.png"
+        },
+        {
+          "label": "table 18",
+          "anchor": "A3.T18",
+          "page": 33,
+          "subtables": 0,
+          "visual_page": "page-033.png"
+        },
+        {
+          "label": "table 19",
+          "anchor": "A3.T19",
+          "page": 33,
+          "subtables": 0,
+          "visual_page": "page-033.png"
+        }
+      ],
+      "version": "2502.09992v3",
+      "title": "Large Language Diffusion Models",
+      "author": [
+        "Nie, Shen",
+        "Zhu, Fengqi",
+        "You, Zebin",
+        "Zhang, Xiaolu",
+        "Ou, Jingyang",
+        "Hu, Jun",
+        "Zhou, Jun",
+        "Lin, Yankai",
+        "Wen, Ji-Rong",
+        "Li, Chongxuan"
+      ],
+      "license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+      "pdf_url": "https://arxiv.org/pdf/2502.09992v3",
+      "html_url": "https://arxiv.org/html/2502.09992v3",
+      "pdf_sha256": "18942f14544d696bef711acd43c84017e51b8428b15edc74130761218e66f73b",
+      "status": "extracted",
+      "page_count": 33,
+      "page_bytes": 2497382,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "f1df7392b715a86b2941e7a9b3aeceaf98d67fed8074bfe0980526fed0aae403"
+    },
+    "block-diffusion": {
+      "key": "block-diffusion",
+      "id": "2503.09573",
+      "track": "Language",
+      "focus": "AR across blocks, diffusion within, block-causal conditioning and KV reuse.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\block-diffusion",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S1.F1",
+          "page": 2,
+          "images": 0,
+          "visual_page": "page-002.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S4.F2",
+          "page": 6,
+          "images": 0,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "A2.F3",
+          "page": 21,
+          "images": 1,
+          "visual_page": "page-021.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "A2.F4",
+          "page": 22,
+          "images": 0,
+          "visual_page": "page-022.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "A2.F5",
+          "page": 23,
+          "images": 0,
+          "visual_page": "page-023.png"
+        },
+        {
+          "label": "figure 6",
+          "anchor": "A4.F6",
+          "page": 26,
+          "images": 0,
+          "visual_page": "page-026.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "A4.F7",
+          "page": 27,
+          "images": 0,
+          "visual_page": "page-027.png"
+        },
+        {
+          "label": "figure 8",
+          "anchor": "A4.F8",
+          "page": 28,
+          "images": 0,
+          "visual_page": "page-028.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S4.T1",
+          "page": 5,
+          "subtables": 1,
+          "visual_page": "page-005.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S5.T2",
+          "page": 7,
+          "subtables": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 3",
+          "anchor": "S5.T3",
+          "page": 7,
+          "subtables": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "S6.T4",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 5",
+          "anchor": "S6.T5",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 6",
+          "anchor": "S6.T6",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 7",
+          "anchor": "S6.T7",
+          "page": 9,
+          "subtables": 1,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "table 8",
+          "anchor": "S6.T8",
+          "page": 9,
+          "subtables": 1,
+          "visual_page": "page-009.png"
+        }
+      ],
+      "version": "2503.09573v3",
+      "title": "Block Diffusion: Interpolating Between Autoregressive and Diffusion Language Models",
+      "author": [
+        "Arriola, Marianne",
+        "Gokaslan, Aaron",
+        "Chiu, Justin T.",
+        "Yang, Zhihan",
+        "Qi, Zhixuan",
+        "Han, Jiaqi",
+        "Sahoo, Subham Sekhar",
+        "Kuleshov, Volodymyr"
+      ],
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "pdf_url": "https://arxiv.org/pdf/2503.09573v3",
+      "html_url": "https://arxiv.org/html/2503.09573v3",
+      "pdf_sha256": "d57ae21f556a9c1d5d5a95b2067d3232933be2d421b484bea7cc2b39b980ce92",
+      "status": "extracted",
+      "page_count": 28,
+      "page_bytes": 862037,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "bd0d19772011f787c5c36a2b0b9b50aa2d386d02d0f3f73ed7ab93c266a7f945"
+    },
+    "remdm": {
+      "key": "remdm",
+      "id": "2503.00307",
+      "track": "Language",
+      "focus": "A modified reverse chain can mask a previously revealed token.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\remdm",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S1.F1",
+          "page": 2,
+          "images": 0,
+          "visual_page": "page-002.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S4.F2",
+          "page": 6,
+          "images": 0,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S5.F3",
+          "page": 6,
+          "images": 0,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "S5.F4",
+          "page": 8,
+          "images": 0,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "A5.F5",
+          "page": 27,
+          "images": 0,
+          "visual_page": "page-027.png"
+        },
+        {
+          "label": "figure 6",
+          "anchor": "A5.F6",
+          "page": 29,
+          "images": 0,
+          "visual_page": "page-029.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "A5.F7",
+          "page": 29,
+          "images": 0,
+          "visual_page": "page-029.png"
+        },
+        {
+          "label": "figure 8",
+          "anchor": "A5.F8",
+          "page": 29,
+          "images": 0,
+          "visual_page": "page-029.png"
+        },
+        {
+          "label": "figure 9",
+          "anchor": "A5.F9",
+          "page": 31,
+          "images": 0,
+          "visual_page": "page-031.png"
+        },
+        {
+          "label": "figure 10",
+          "anchor": "A5.F10",
+          "page": 32,
+          "images": 0,
+          "visual_page": "page-032.png"
+        },
+        {
+          "label": "figure 11",
+          "anchor": "A5.F11",
+          "page": 33,
+          "images": 0,
+          "visual_page": "page-033.png"
+        },
+        {
+          "label": "figure 12",
+          "anchor": "A5.F12",
+          "page": 34,
+          "images": 0,
+          "visual_page": "page-034.png"
+        },
+        {
+          "label": "figure 13",
+          "anchor": "A5.F13",
+          "page": 35,
+          "images": 0,
+          "visual_page": "page-035.png"
+        },
+        {
+          "label": "figure 14",
+          "anchor": "A5.F14",
+          "page": 36,
+          "images": 0,
+          "visual_page": "page-036.png"
+        },
+        {
+          "label": "figure 15",
+          "anchor": "A5.F15",
+          "page": 37,
+          "images": 0,
+          "visual_page": "page-037.png"
+        },
+        {
+          "label": "figure 16",
+          "anchor": "A5.F16",
+          "page": 38,
+          "images": 0,
+          "visual_page": "page-038.png"
+        },
+        {
+          "label": "figure 17",
+          "anchor": "A5.F17",
+          "page": 39,
+          "images": 0,
+          "visual_page": "page-039.png"
+        },
+        {
+          "label": "figure 18",
+          "anchor": "A5.F18",
+          "page": 40,
+          "images": 0,
+          "visual_page": "page-040.png"
+        },
+        {
+          "label": "figure 19",
+          "anchor": "A5.F19",
+          "page": 41,
+          "images": 0,
+          "visual_page": "page-041.png"
+        },
+        {
+          "label": "figure 20",
+          "anchor": "A5.F20",
+          "page": 42,
+          "images": 0,
+          "visual_page": "page-042.png"
+        },
+        {
+          "label": "figure 21",
+          "anchor": "A5.F21",
+          "page": 43,
+          "images": 0,
+          "visual_page": "page-043.png"
+        },
+        {
+          "label": "figure 22",
+          "anchor": "A5.F22",
+          "page": 44,
+          "images": 0,
+          "visual_page": "page-044.png"
+        },
+        {
+          "label": "figure 23",
+          "anchor": "A5.F23",
+          "page": 45,
+          "images": 0,
+          "visual_page": "page-045.png"
+        },
+        {
+          "label": "figure 24",
+          "anchor": "A5.F24",
+          "page": 46,
+          "images": 0,
+          "visual_page": "page-046.png"
+        },
+        {
+          "label": "figure 25",
+          "anchor": "A5.F25",
+          "page": 47,
+          "images": 0,
+          "visual_page": "page-047.png"
+        },
+        {
+          "label": "figure 26",
+          "anchor": "A7.F26",
+          "page": 48,
+          "images": 0,
+          "visual_page": "page-048.png"
+        },
+        {
+          "label": "figure 27",
+          "anchor": "A7.F27",
+          "page": 49,
+          "images": 0,
+          "visual_page": "page-049.png"
+        },
+        {
+          "label": "figure 28",
+          "anchor": "A7.F28",
+          "page": 50,
+          "images": 0,
+          "visual_page": "page-050.png"
+        },
+        {
+          "label": "figure 29",
+          "anchor": "A7.F29",
+          "page": 51,
+          "images": 0,
+          "visual_page": "page-051.png"
+        },
+        {
+          "label": "figure 30",
+          "anchor": "A7.F30",
+          "page": 52,
+          "images": 0,
+          "visual_page": "page-052.png"
+        },
+        {
+          "label": "figure 31",
+          "anchor": "A7.F31",
+          "page": 52,
+          "images": 0,
+          "visual_page": "page-052.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S5.T1",
+          "page": 7,
+          "subtables": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S5.T2",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 3",
+          "anchor": "S5.T3",
+          "page": 9,
+          "subtables": 1,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "A5.T4",
+          "page": 26,
+          "subtables": 1,
+          "visual_page": "page-026.png"
+        },
+        {
+          "label": "table 5",
+          "anchor": "A5.T5",
+          "page": 27,
+          "subtables": 1,
+          "visual_page": "page-027.png"
+        },
+        {
+          "label": "table 6",
+          "anchor": "A5.T6",
+          "page": 28,
+          "subtables": 1,
+          "visual_page": "page-028.png"
+        },
+        {
+          "label": "table 7",
+          "anchor": "A5.T7",
+          "page": 30,
+          "subtables": 1,
+          "visual_page": "page-030.png"
+        },
+        {
+          "label": "table 8",
+          "anchor": "A5.T8",
+          "page": 32,
+          "subtables": 1,
+          "visual_page": "page-032.png"
+        },
+        {
+          "label": "table 9",
+          "anchor": "A7.T9",
+          "page": 33,
+          "subtables": 1,
+          "visual_page": "page-033.png"
+        },
+        {
+          "label": "table 10",
+          "anchor": "A7.T10",
+          "page": 34,
+          "subtables": 1,
+          "visual_page": "page-034.png"
+        }
+      ],
+      "version": "2503.00307v4",
+      "title": "Remasking Discrete Diffusion Models with Inference-Time Scaling",
+      "author": [
+        "Wang, Guanghan",
+        "Schiff, Yair",
+        "Sahoo, Subham Sekhar",
+        "Kuleshov, Volodymyr"
+      ],
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "pdf_url": "https://arxiv.org/pdf/2503.00307v4",
+      "html_url": "https://arxiv.org/html/2503.00307v4",
+      "pdf_sha256": "223ef9b62734af98a7261e6632ed1057d125f1a0864ac2cc9eadac98ae823a4e",
+      "status": "extracted",
+      "page_count": 52,
+      "page_bytes": 2473995,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "5c91318a42045073992745c45a1064bd16aa9bfeb35e9fbfdb1037a13d1d3642"
+    },
+    "speculative-decoding": {
+      "key": "speculative-decoding",
+      "id": "2211.17192",
+      "track": "Drafting",
+      "focus": "Target-law preservation by acceptance and residual sampling.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\speculative-decoding",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S0.F1",
+          "page": 2,
+          "images": 1,
+          "visual_page": "page-002.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S3.F2",
+          "page": 3,
+          "images": 0,
+          "visual_page": "page-003.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S3.F3",
+          "page": 5,
+          "images": 0,
+          "visual_page": "page-005.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "S3.F4",
+          "page": 5,
+          "images": 0,
+          "visual_page": "page-005.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "S3.F5",
+          "page": 6,
+          "images": 1,
+          "visual_page": "page-006.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S3.T1",
+          "page": 5,
+          "subtables": 1,
+          "visual_page": "page-005.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S4.T2",
+          "page": 6,
+          "subtables": 1,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "table 3",
+          "anchor": "S4.T3",
+          "page": 7,
+          "subtables": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "A1.T4",
+          "page": 12,
+          "subtables": 1,
+          "visual_page": "page-012.png"
+        },
+        {
+          "label": "table 5",
+          "anchor": "A1.T5",
+          "page": 12,
+          "subtables": 1,
+          "visual_page": "page-012.png"
+        }
+      ],
+      "version": "2211.17192v2",
+      "title": "Fast Inference from Transformers via Speculative Decoding",
+      "author": [
+        "Leviathan, Yaniv",
+        "Kalman, Matan",
+        "Matias, Yossi"
+      ],
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "pdf_url": "https://arxiv.org/pdf/2211.17192v2",
+      "html_url": "https://arxiv.org/html/2211.17192v2",
+      "pdf_sha256": "8967e2daab74178b8a73a6f0b0780c5cbb40f9f6dcbd5c456b24a89c128c52ed",
+      "status": "extracted",
+      "page_count": 13,
+      "page_bytes": 574982,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "8002f2c691a3ec5695242afa69f28b8a6606edee7c1e3445f614c5d551f67a49"
+    },
+    "eagle3": {
+      "key": "eagle3",
+      "id": "2503.01840",
+      "track": "Drafting",
+      "focus": "Autoregressive draft, feature fusion and training-time test.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\eagle3",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S0.F1",
+          "page": 1,
+          "images": 0,
+          "visual_page": "page-001.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S1.F2",
+          "page": 2,
+          "images": 0,
+          "visual_page": "page-002.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S1.F3",
+          "page": 3,
+          "images": 0,
+          "visual_page": "page-003.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "S1.F4",
+          "page": 3,
+          "images": 0,
+          "visual_page": "page-003.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "S3.F5",
+          "page": 4,
+          "images": 1,
+          "visual_page": "page-004.png"
+        },
+        {
+          "label": "figure 6",
+          "anchor": "S3.F6",
+          "page": 6,
+          "images": 0,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "S4.F7",
+          "page": 8,
+          "images": 0,
+          "visual_page": "page-008.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S4.T1",
+          "page": 7,
+          "subtables": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S4.T2",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 3",
+          "anchor": "S4.T3",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "S4.T4",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 5",
+          "anchor": "S4.T5",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        }
+      ],
+      "version": "2503.01840v3",
+      "title": "EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test",
+      "author": [
+        "Li, Yuhui",
+        "Wei, Fangyun",
+        "Zhang, Chao",
+        "Zhang, Hongyang"
+      ],
+      "license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+      "pdf_url": "https://arxiv.org/pdf/2503.01840v3",
+      "html_url": "https://arxiv.org/html/2503.01840v3",
+      "pdf_sha256": "8a178337a1b05067907167dd81a43a7184596d71d4b795d6a0c73e6235fe1a27",
+      "status": "extracted",
+      "page_count": 12,
+      "page_bytes": 946062,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "b7e3dcfb118726dd516b82e09ca0359ee75ac16fadaa85987b4c00a4f5e24288"
+    },
+    "dflash": {
+      "key": "dflash",
+      "id": "2602.06036",
+      "track": "Drafting",
+      "focus": "Target-conditioned parallel block drafting.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\dflash",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S1.F1",
+          "page": 2,
+          "images": 0,
+          "visual_page": "page-002.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S3.F2",
+          "page": 4,
+          "images": 0,
+          "visual_page": "page-004.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S3.F3",
+          "page": 3,
+          "images": 0,
+          "visual_page": "page-003.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "S4.F4",
+          "page": 5,
+          "images": 0,
+          "visual_page": "page-005.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "A1.F5",
+          "page": 13,
+          "images": 0,
+          "visual_page": "page-013.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S4.T1",
+          "page": 6,
+          "subtables": 1,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S5.T2",
+          "page": 7,
+          "subtables": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 3",
+          "anchor": "S5.T3",
+          "page": 7,
+          "subtables": 1,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "S5.T4",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 5",
+          "anchor": "S5.T5",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 6",
+          "anchor": "S5.T6",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 7",
+          "anchor": "S5.T7",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 8",
+          "anchor": "S5.T8",
+          "page": 8,
+          "subtables": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "table 9",
+          "anchor": "S5.T9",
+          "page": 9,
+          "subtables": 1,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "table 10",
+          "anchor": "A1.T10",
+          "page": 12,
+          "subtables": 1,
+          "visual_page": "page-012.png"
+        },
+        {
+          "label": "table 11",
+          "anchor": "A1.T11",
+          "page": 12,
+          "subtables": 1,
+          "visual_page": "page-012.png"
+        },
+        {
+          "label": "table 12",
+          "anchor": "A1.T12",
+          "page": 12,
+          "subtables": 1,
+          "visual_page": "page-012.png"
+        },
+        {
+          "label": "table 13",
+          "anchor": "A1.T13",
+          "page": 13,
+          "subtables": 1,
+          "visual_page": "page-013.png"
+        }
+      ],
+      "version": "2602.06036v2",
+      "title": "DFlash: Block Diffusion for Flash Speculative Decoding",
+      "author": [
+        "Chen, Jian",
+        "Liang, Yesheng",
+        "Liu, Zhijian"
+      ],
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "pdf_url": "https://arxiv.org/pdf/2602.06036v2",
+      "html_url": "https://arxiv.org/html/2602.06036v2",
+      "pdf_sha256": "ffa514e6ce180eb1f7a39c49372f3b8170b99f8bc142d4a4daa0f087bf2ceb91",
+      "status": "extracted",
+      "page_count": 13,
+      "page_bytes": 499459,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "b442459d194589235202480e468adf61fbb8a054ef02351f4c1d37945ef64125"
+    },
+    "dspark": {
+      "key": "dspark",
+      "id": "2607.05147",
+      "track": "Drafting",
+      "focus": "Parallel backbone, Markov refiner, confidence, budgeted prefix selection and verification.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\dspark",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S3.F1",
+          "page": 5,
+          "images": 0,
+          "visual_page": "page-005.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S4.F2",
+          "page": 12,
+          "images": 0,
+          "visual_page": "page-012.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S4.F3",
+          "page": 13,
+          "images": 0,
+          "visual_page": "page-013.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "S4.F4",
+          "page": 13,
+          "images": 0,
+          "visual_page": "page-013.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "S4.F5",
+          "page": 15,
+          "images": 0,
+          "visual_page": "page-015.png"
+        },
+        {
+          "label": "figure 6",
+          "anchor": "S4.F6",
+          "page": 15,
+          "images": 0,
+          "visual_page": "page-015.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "S5.F7",
+          "page": 18,
+          "images": 1,
+          "visual_page": "page-018.png"
+        },
+        {
+          "label": "figure 8",
+          "anchor": "S5.F8",
+          "page": 19,
+          "images": 1,
+          "visual_page": "page-019.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S4.T1",
+          "page": 11,
+          "subtables": 1,
+          "visual_page": "page-011.png"
+        }
+      ],
+      "version": "2607.05147v1",
+      "title": "DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation",
+      "author": [
+        "Cheng, Xin",
+        "Yu, Xingkai",
+        "Shao, Chenze",
+        "Li, Jiashi",
+        "Xiong, Yunfan",
+        "Qian, Yi",
+        "Zhu, Jiaqi",
+        "Ma, Shirong",
+        "Zhang, Xiaokang",
+        "Ye, Jiasheng",
+        "Chen, Qinyu",
+        "Deng, Chengqi",
+        "Yu, Jiping",
+        "Dai, Damai",
+        "Zhang, Zhengyan",
+        "Wei, Yixuan",
+        "Tan, Yixuan",
+        "Yang, Wenkai",
+        "Xu, Runxin",
+        "Wu, Yu",
+        "Xu, Zhean",
+        "Wang, Xuanyu",
+        "Chen, Muyang",
+        "Tian, Rui",
+        "Bi, Xiao",
+        "Hao, Zhewen",
+        "Chen, Shaoyuan",
+        "Cao, Huanqi",
+        "Zhang, Wentao",
+        "Xu, Anyi",
+        "Zhang, Huishuai",
+        "Zhao, Dongyan",
+        "Liang, Wenfeng"
+      ],
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "pdf_url": "https://arxiv.org/pdf/2607.05147v1",
+      "html_url": "https://arxiv.org/html/2607.05147v1",
+      "pdf_sha256": "522036b0cc16ad4678bd7c278dd0a0ab4da31170af7b97c2041067cc09a8289a",
+      "status": "extracted",
+      "page_count": 33,
+      "page_bytes": 1055890,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "e100b2d823ad5c42608ed50bf23db063f67028f502306a84cd2b0cab172ddc54"
+    },
+    "dream": {
+      "key": "dream",
+      "id": "2508.15487",
+      "track": "Language",
+      "focus": "Warm-started text diffusion, token rescheduling and unusual output orders.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\dream",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S0.F1",
+          "page": null,
+          "images": 0,
+          "visual_page": null
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S4.F2",
+          "page": null,
+          "images": 0,
+          "visual_page": null
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S4.F3",
+          "page": null,
+          "images": 0,
+          "visual_page": null
+        },
+        {
+          "label": "figure 4",
+          "anchor": "S5.F4",
+          "page": 8,
+          "images": 1,
+          "visual_page": "page-008.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "S5.F5",
+          "page": 9,
+          "images": 1,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "figure 6",
+          "anchor": "S5.F6",
+          "page": 9,
+          "images": 0,
+          "visual_page": "page-009.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "S5.F7",
+          "page": 9,
+          "images": 1,
+          "visual_page": "page-009.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S5.T1",
+          "page": null,
+          "subtables": 1,
+          "visual_page": null
+        },
+        {
+          "label": "table 2",
+          "anchor": "S5.T2",
+          "page": 7,
+          "subtables": 1,
+          "visual_page": "page-007.png"
+        }
+      ],
+      "version": "2508.15487v1",
+      "title": "Dream 7B: Diffusion Large Language Models",
+      "author": [
+        "Ye, Jiacheng",
+        "Xie, Zhihui",
+        "Zheng, Lin",
+        "Gao, Jiahui",
+        "Wu, Zirui",
+        "Jiang, Xin",
+        "Li, Zhenguo",
+        "Kong, Lingpeng"
+      ],
+      "license": "http://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+      "pdf_url": "https://arxiv.org/pdf/2508.15487v1",
+      "html_url": "https://arxiv.org/html/2508.15487v1",
+      "pdf_sha256": "461f5ac618e86dd398af3662958178c3c243ee97b7e5ee9c20f5ed6399107a0d",
+      "status": "extracted",
+      "page_count": 17,
+      "page_bytes": 1264507,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "615de35e6e46718f87fe673b181ef16abd3465fbcbf9726e00a2b986aaeda3f0"
+    },
+    "diffusiongemma": {
+      "key": "diffusiongemma",
+      "id": "2608.00146",
+      "track": "Language",
+      "focus": "Encoder/decoder cache boundary, canvas denoising, sampler distillation and reinforcement learning.",
+      "local": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\papers\\diffusiongemma",
+      "issues": [],
+      "figures": [
+        {
+          "label": "figure 1",
+          "anchor": "S0.F1",
+          "page": 1,
+          "images": 1,
+          "visual_page": "page-001.png"
+        },
+        {
+          "label": "figure 2",
+          "anchor": "S1.F2",
+          "page": 2,
+          "images": 0,
+          "visual_page": "page-002.png"
+        },
+        {
+          "label": "figure 3",
+          "anchor": "S2.F3",
+          "page": 6,
+          "images": 1,
+          "visual_page": "page-006.png"
+        },
+        {
+          "label": "figure 4",
+          "anchor": "S3.F4",
+          "page": 7,
+          "images": 0,
+          "visual_page": "page-007.png"
+        },
+        {
+          "label": "figure 5",
+          "anchor": "S3.F5",
+          "page": 11,
+          "images": 1,
+          "visual_page": "page-011.png"
+        },
+        {
+          "label": "figure 6",
+          "anchor": "S4.F6",
+          "page": 13,
+          "images": 1,
+          "visual_page": "page-013.png"
+        },
+        {
+          "label": "figure 7",
+          "anchor": "S4.F7.fig1",
+          "page": 13,
+          "images": 1,
+          "visual_page": "page-013.png"
+        },
+        {
+          "label": "figure 8",
+          "anchor": "S5.F8",
+          "page": 14,
+          "images": 1,
+          "visual_page": "page-014.png"
+        },
+        {
+          "label": "figure 9",
+          "anchor": "S5.F9",
+          "page": 15,
+          "images": 1,
+          "visual_page": "page-015.png"
+        },
+        {
+          "label": "figure 10",
+          "anchor": "S5.F10",
+          "page": 16,
+          "images": 1,
+          "visual_page": "page-016.png"
+        },
+        {
+          "label": "figure 11",
+          "anchor": "S6.F11",
+          "page": 17,
+          "images": 1,
+          "visual_page": "page-017.png"
+        },
+        {
+          "label": "figure 12",
+          "anchor": "S6.F12",
+          "page": 18,
+          "images": 1,
+          "visual_page": "page-018.png"
+        },
+        {
+          "label": "figure 13",
+          "anchor": "S7.F13",
+          "page": 20,
+          "images": 1,
+          "visual_page": "page-020.png"
+        },
+        {
+          "label": "figure 14",
+          "anchor": "S8.F14",
+          "page": 23,
+          "images": 0,
+          "visual_page": "page-023.png"
+        },
+        {
+          "label": "figure 15",
+          "anchor": "S9.F15",
+          "page": 25,
+          "images": 4,
+          "visual_page": "page-025.png"
+        },
+        {
+          "label": "figure 16",
+          "anchor": "A2.F16",
+          "page": 40,
+          "images": 0,
+          "visual_page": "page-040.png"
+        },
+        {
+          "label": "figure 17",
+          "anchor": "A2.F17",
+          "page": 41,
+          "images": 0,
+          "visual_page": "page-041.png"
+        },
+        {
+          "label": "figure 18",
+          "anchor": "A3.F18",
+          "page": 43,
+          "images": 0,
+          "visual_page": "page-043.png"
+        },
+        {
+          "label": "figure 19",
+          "anchor": "A5.F19",
+          "page": 46,
+          "images": 1,
+          "visual_page": "page-046.png"
+        },
+        {
+          "label": "figure 20",
+          "anchor": "A5.F20",
+          "page": 47,
+          "images": 1,
+          "visual_page": "page-047.png"
+        },
+        {
+          "label": "figure 21",
+          "anchor": "A5.F21",
+          "page": 48,
+          "images": 1,
+          "visual_page": "page-048.png"
+        },
+        {
+          "label": "figure 22",
+          "anchor": "A6.F22",
+          "page": 49,
+          "images": 1,
+          "visual_page": "page-049.png"
+        },
+        {
+          "label": "figure 23",
+          "anchor": "A7.F23",
+          "page": 51,
+          "images": 4,
+          "visual_page": "page-051.png"
+        },
+        {
+          "label": "figure 24",
+          "anchor": "A7.F24",
+          "page": 52,
+          "images": 3,
+          "visual_page": "page-052.png"
+        },
+        {
+          "label": "figure 25",
+          "anchor": "A7.F25",
+          "page": 53,
+          "images": 3,
+          "visual_page": "page-053.png"
+        },
+        {
+          "label": "figure 26",
+          "anchor": "A7.F27",
+          "page": 54,
+          "images": 3,
+          "visual_page": "page-054.png"
+        },
+        {
+          "label": "figure 28",
+          "anchor": "A7.F29",
+          "page": 55,
+          "images": 3,
+          "visual_page": "page-055.png"
+        },
+        {
+          "label": "figure 27",
+          "anchor": null,
+          "page": 54,
+          "visual_page": "page-054.png"
+        },
+        {
+          "label": "figure 29",
+          "anchor": null,
+          "page": 55,
+          "visual_page": "page-055.png"
+        }
+      ],
+      "tables": [
+        {
+          "label": "table 1",
+          "anchor": "S1.T2.fig1",
+          "page": 3,
+          "subtables": 1,
+          "visual_page": "page-003.png"
+        },
+        {
+          "label": "table 2",
+          "anchor": "S1.T2.fig2",
+          "page": 3,
+          "subtables": 1,
+          "visual_page": "page-003.png"
+        },
+        {
+          "label": "table 3",
+          "anchor": "S7.T3",
+          "page": 19,
+          "subtables": 1,
+          "visual_page": "page-019.png"
+        },
+        {
+          "label": "table 4",
+          "anchor": "S7.T4",
+          "page": 22,
+          "subtables": 1,
+          "visual_page": "page-022.png"
+        },
+        {
+          "label": "table 5",
+          "anchor": "S8.T5",
+          "page": 23,
+          "subtables": 1,
+          "visual_page": "page-023.png"
+        },
+        {
+          "label": "table 6",
+          "anchor": "A3.T6",
+          "page": 42,
+          "subtables": 1,
+          "visual_page": "page-042.png"
+        },
+        {
+          "label": "table 7",
+          "anchor": "A3.T7",
+          "page": 42,
+          "subtables": 1,
+          "visual_page": "page-042.png"
+        }
+      ],
+      "version": "2608.00146v1",
+      "title": "DiffusionGemma Technical Report",
+      "author": [
+        "DiffusionGemma Team",
+        "Taïga, Adrien Ali",
+        "Assiene, James",
+        "Calandriello, Daniele",
+        "Chaabouni, Rahma",
+        "Gante, João",
+        "von Glehn, Tamara",
+        "Keating, Nate",
+        "Knutsen, Chris",
+        "Kukla, Martin",
+        "Liu, Tianlin",
+        "Lobov, Ivan",
+        "Nabati, Ofir",
+        "Oliveira, João Gabriel",
+        "Perez-Nieves, Nicolas",
+        "Prutianova, Nastasia",
+        "Shahriari, Bobak",
+        "Tarbouriech, Jean",
+        "Tyletski, Pavel",
+        "Ünlü, Çağlar",
+        "Wu, Cindy",
+        "Cameron, Glenn",
+        "Connor, Jerome",
+        "Girgin, Sertan",
+        "Grootendorst, Maarten",
+        "Levkovitch, Alon",
+        "Nachmani, Eliya",
+        "Sanseviero, Omar",
+        "Stanczyk, Piotr",
+        "Berthet, Quentin",
+        "Campbell, Andrew",
+        "Crepy, Clément",
+        "De Bortoli, Valentin",
+        "Doucet, Arnaud",
+        "Elie, Romuald",
+        "Galashov, Alexandre",
+        "Greff, Klaus",
+        "Jacq, Alexis",
+        "Ruhe, David",
+        "Wu, Yu-Han",
+        "Flennerhag, Sebastian",
+        "O'Donoghue, Brendan",
+        "Scrivener, George",
+        "Thakoor, Shantanu"
+      ],
+      "license": "http://creativecommons.org/licenses/by/4.0/",
+      "pdf_url": "https://arxiv.org/pdf/2608.00146v1",
+      "html_url": "https://arxiv.org/html/2608.00146v1",
+      "pdf_sha256": "9c8e0cef08271873ff0ce560e0c6149912ce5ce2fa056394de4feec205bb2064",
+      "status": "extracted",
+      "page_count": 55,
+      "page_bytes": 8148160,
+      "html_status": "LaTeXML parsed",
+      "text_sha256": "c217bfd51a55c9d8a5eeadcefa1667766af8009d55f6a9b5f73ec0d164c87d0d"
+    }
+  },
+  "word": {
+    "sha256": "1cb3c90a192f4ad61a973c3dd6b7250bdcbc09afc93a081afe366ce6ce22ff60",
+    "markdown": "./.copilot\\session-state\\50f975ba-6203-4095-9af3-67a23eb321fa\\files\\diffusion-evidence\\word\\report.md",
+    "table_files": [
+      "table-01.csv",
+      "table-02.csv",
+      "table-03.csv",
+      "table-04.csv",
+      "table-05.csv",
+      "table-06.csv",
+      "table-07.csv",
+      "table-08.csv",
+      "table-09.csv",
+      "table-10.csv",
+      "table-11.csv",
+      "table-12.csv",
+      "table-13.csv",
+      "table-14.csv",
+      "table-15.csv",
+      "table-16.csv",
+      "table-17.csv",
+      "table-18.csv",
+      "table-19.csv",
+      "table-20.csv",
+      "table-21.csv",
+      "table-22.csv",
+      "table-23.csv",
+      "table-24.csv"
+    ],
+    "media_files": [],
+    "source_links": 82
+  }
+}

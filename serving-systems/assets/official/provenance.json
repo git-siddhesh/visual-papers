@@ -1,0 +1,77 @@
+{
+  "retrieved_on": "2026-11-17",
+  "purpose": "Unmodified official explanatory figures, distinct from the lesson's original teaching illustrations.",
+  "reuse_basis": "These project-authored documentation figures are distributed in their official repositories under the pinned root Apache-2.0 licenses. No figure-specific contrary license was identified. License texts and the FlashStates NOTICE are retained locally. No endorsement is implied.",
+  "transformations": "None. Downloaded PNG bytes are unchanged; responsive display resizes them without cropping. All figures are static.",
+  "figures": [
+    {
+      "id": "vllm-prefix-before",
+      "project": "vLLM",
+      "attribution": "vLLM contributors",
+      "revision": "4dd68d139757b84757d126b7ca279e12d39e91e5",
+      "original_url": "https://raw.githubusercontent.com/vllm-project/vllm/4dd68d139757b84757d126b7ca279e12d39e91e5/docs/assets/design/prefix_caching/example-time-1.png",
+      "context_url": "https://github.com/vllm-project/vllm/blob/4dd68d139757b84757d126b7ca279e12d39e91e5/docs/design/prefix_caching.md",
+      "license_url": "https://github.com/vllm-project/vllm/blob/4dd68d139757b84757d126b7ca279e12d39e91e5/LICENSE",
+      "license": "Apache-2.0",
+      "local_license": "assets/official/LICENSE-vllm.txt",
+      "local_path": "assets/official/vllm-prefix-before.png",
+      "sha256": "fac1f9299c12b0385efcaf8732bea88d97c7f3a5515a0f510f4be63429f18e69",
+      "size_bytes": 47947,
+      "width": 676,
+      "height": 256,
+      "interpretation": "Complete prefix blocks have hashes; the partial MNO block has no hash. This illustrates the pinned documentation's full-block policy, not all partial-entry paths in pinned code."
+    },
+    {
+      "id": "vllm-prefix-after",
+      "project": "vLLM",
+      "attribution": "vLLM contributors",
+      "revision": "4dd68d139757b84757d126b7ca279e12d39e91e5",
+      "original_url": "https://raw.githubusercontent.com/vllm-project/vllm/4dd68d139757b84757d126b7ca279e12d39e91e5/docs/assets/design/prefix_caching/example-time-3.png",
+      "context_url": "https://github.com/vllm-project/vllm/blob/4dd68d139757b84757d126b7ca279e12d39e91e5/docs/design/prefix_caching.md",
+      "license_url": "https://github.com/vllm-project/vllm/blob/4dd68d139757b84757d126b7ca279e12d39e91e5/LICENSE",
+      "license": "Apache-2.0",
+      "local_license": "assets/official/LICENSE-vllm.txt",
+      "local_path": "assets/official/vllm-prefix-after.png",
+      "sha256": "870cb026ec0864d22a7068be6432ed65d8f441cb298162d017e6b2c9990d3ded",
+      "size_bytes": 51241,
+      "width": 676,
+      "height": 276,
+      "interpretation": "The same request grows: MNOP is complete and hashed A-P; Q begins a new incomplete block. This is not a second-request reuse or reference-count diagram."
+    },
+    {
+      "id": "flashstates-overview",
+      "project": "FlashStates",
+      "attribution": "FutureMLS-Lab / FlashStates authors",
+      "revision": "e2ea9a7864b41081a0147a3968e73bd5c6875a7d",
+      "original_url": "https://raw.githubusercontent.com/FutureMLS-Lab/FlashStates/e2ea9a7864b41081a0147a3968e73bd5c6875a7d/docs/figures/overview.png",
+      "context_url": "https://github.com/FutureMLS-Lab/FlashStates/blob/e2ea9a7864b41081a0147a3968e73bd5c6875a7d/README.md",
+      "benchmark_scope_url": "https://github.com/FutureMLS-Lab/FlashStates/blob/e2ea9a7864b41081a0147a3968e73bd5c6875a7d/benchmarks/README.md",
+      "license_url": "https://github.com/FutureMLS-Lab/FlashStates/blob/e2ea9a7864b41081a0147a3968e73bd5c6875a7d/LICENSE",
+      "notice_url": "https://github.com/FutureMLS-Lab/FlashStates/blob/e2ea9a7864b41081a0147a3968e73bd5c6875a7d/NOTICE",
+      "license": "Apache-2.0",
+      "local_license": "assets/official/LICENSE-FlashStates.txt",
+      "local_notice": "assets/official/NOTICE-FlashStates.txt",
+      "local_path": "assets/official/flashstates-overview.png",
+      "sha256": "35f78f46fc504702e6faf829f6118d2043849d4d5eda20c6db40aaeaee63a724",
+      "size_bytes": 418871,
+      "width": 1960,
+      "height": 1110,
+      "interpretation": "Left: checkpoint/end gaps and replay work in the authors' version-specific scenarios. Right: authors' historical GLM-5.3-Flash 1M-context 48-session results, not lesson measurements or a universal modern-engine ranking."
+    }
+  ],
+  "linked_not_rehosted": [
+    {
+      "project": "SGLang / LMSYS authors",
+      "page_url": "https://www.lmsys.org/blog/2024-01-17-sglang/",
+      "figure_url": "https://www.lmsys.org/images/blog/sglang/radix_attn.jpg",
+      "status": "Rights unresolved; linked only. Image bytes were not downloaded, embedded or rehosted.",
+      "reason": "A clearly applicable reuse license for this authors' blog figure was not established. Official SGLang code repositories were searched at current, pinned and historical releases; logos/adoption/performance images were not substituted for the needed radix mechanism. The official paper was also checked at https://arxiv.org/abs/2312.07104v2: its license link is http://arxiv.org/licenses/nonexclusive-distrib/1.0/, not an established CC reuse grant for rehosting its figures.",
+      "interpretation": "A radix index shares token beginnings and branches at divergence. The article's tiny trip/meal tree is an independently authored teaching illustration, not an official figure or a tracing."
+    }
+  ],
+  "pedagogy_inspiration": {
+    "url": "https://jalammar.github.io/illustrated-transformer/",
+    "use": "General progression only: whole task, open one box, tiny numerical operation, reassembly and optional detail.",
+    "not_used": "No copied prose, artwork, layout identity or older technical simplifications."
+  }
+}

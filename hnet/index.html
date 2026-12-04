@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An illustrated, example-led introduction to H-Net: learn why every byte need not take the deepest path.">
+<title>H-Net, one byte at a time</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="lesson.css?v=grounded-v3-1">
+<style>
+@scope (.world-basics) {
+
+:scope{color-scheme:light;--bg:#eef2f3;--card:#eef2f3;--fg:#2d3142;--muted:#4f5d75;--line:#bfc0c0;--cyan:#2d3142;--green:#4f5d75;--purple:#ef8354;--amber:#ef8354}
+*{box-sizing:border-box}:scope{margin:0;background:var(--bg);color:var(--fg);font:17px/1.8 system-ui,sans-serif}header,.lesson-main,footer{max-width:1200px;margin:auto;padding:30px}header{padding-top:48px}h1{font-size:clamp(34px,5vw,55px);line-height:1.2;margin:16px 0}h2{font-size:29px;line-height:1.3}h3{font-size:20px;line-height:1.4;margin-top:0}p{margin:12px 0}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:.14em;font-weight:750}.lead{font-size:21px;max-width:900px;color:var(--muted)}a{color:var(--cyan)}nav{position:sticky;top:0;background:#eef2f3f5;z-index:10;border-block:1px solid var(--line);padding:12px 24px;display:flex;gap:18px;overflow-x:auto}nav a{white-space:nowrap;text-decoration:none;font-size:14px}section{padding:35px 0 45px;border-bottom:1px solid var(--line);scroll-margin-top:85px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}.card{padding:24px;border:1px solid var(--line);background:var(--card);border-radius:13px;min-width:0}.wide{grid-column:1/-1}.notice{padding:16px 20px;border-left:4px solid var(--amber);background:#eef2f3;border-radius:5px}.plain{padding:16px 20px;border-left:4px solid var(--cyan);background:#eef2f3;border-radius:5px}.muted,small,.caption{color:var(--muted)}small,.caption{font-size:14px}.math{padding:16px;background:#eef2f3;border:1px solid var(--line);border-radius:9px;font:15px/1.9 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0}button,select,input{font:inherit}button,select{background:#eef2f3;color:var(--fg);padding:9px 14px;border:1px solid #bfc0c0;border-radius:8px}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:hover:not(:disabled){border-color:var(--cyan)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:4px}label{display:block;margin:14px 0 6px;color:var(--muted)}input[type=range]{width:100%;accent-color:var(--cyan)}output{color:var(--cyan);font-weight:700}.ribbon{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.byte{border:1px solid var(--line);padding:10px 18px;border-radius:8px;background:#eef2f3;font:20px ui-monospace,monospace;min-width:74px;text-align:center}.byte small{display:block;font:12px system-ui}.byte.read{border-color:var(--green)}.byte.now{outline:2px solid var(--amber)}.status{padding:14px;border:1px solid var(--line);border-radius:8px;background:#eef2f3}.process{display:grid;grid-template-columns:1fr 1fr;gap:16px}.process article{padding:20px;border-radius:10px;border:1px solid var(--line);background:#eef2f3;min-width:0}.process article.deep{border-color:var(--purple)}.process article.skip{border-style:dashed}.process .number{display:block;color:var(--cyan);font-size:12px;letter-spacing:.08em;margin-bottom:8px}.value{font-size:29px;color:var(--cyan);font-variant-numeric:tabular-nums}.bars{display:grid;gap:12px;margin:20px 0}.barline{display:grid;grid-template-columns:75px 1fr 65px;gap:10px;align-items:center;font-size:14px}.track{background:#eef2f3;height:18px;border-radius:7px;overflow:hidden}.fill{height:100%;background:var(--cyan);width:0}.fill.old{background:var(--purple)}.path{display:flex;flex-direction:column;gap:10px;margin:18px 0}.path .row{padding:16px;border:1px solid var(--line);border-radius:9px;background:#eef2f3}.row strong{color:var(--cyan)}.row .items{font:16px ui-monospace,monospace;display:block;margin:8px 0;overflow-wrap:anywhere}.down{font-size:14px;color:var(--muted);text-align:center}.question{margin:14px 0;border:1px solid var(--line);border-radius:8px;padding:17px;background:#eef2f3}summary{cursor:pointer;font-weight:700}.chip{display:inline-block;padding:3px 8px;border-radius:6px;background:#eef2f3;color:var(--green);font-family:ui-monospace,monospace}li{margin:9px 0}.error{color:#2d3142}.target{font-size:14px}.reading{font-size:15px;color:var(--muted)}
+@media(max-width:740px){header,.lesson-main,footer{padding:20px}.grid,.process{grid-template-columns:1fr}.card{padding:18px}nav{padding:10px 16px}section{padding:28px 0}h2{font-size:25px}.byte{padding:10px 14px;min-width:60px}.barline{grid-template-columns:60px 1fr 60px}}
+
+}
+</style>
+<style>
+@scope (.world-full) {
+
+:scope{color-scheme:light;--bg:#eef2f3;--panel:#eef2f3;--line:#bfc0c0;--fg:#2d3142;--muted:#4f5d75;--cyan:#2d3142;--purple:#ef8354;--green:#4f5d75;--amber:#ef8354}
+*{box-sizing:border-box}:scope{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,sans-serif}a{color:var(--cyan)}button,input,select{font:inherit}button,select{background:#eef2f3;border:1px solid #bfc0c0;color:var(--fg);border-radius:8px;padding:8px 13px}button{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:var(--cyan);background:#eef2f3}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amber);outline-offset:4px}header{max-width:1320px;margin:auto;padding:44px 32px 24px}.eyebrow{letter-spacing:.16em;font-size:12px;color:var(--cyan);font-weight:700}h1{font-size:clamp(32px,5vw,58px);line-height:1.12;max-width:960px;margin:18px 0}h2{font-size:30px;line-height:1.3;margin:12px 0 18px}h3{font-size:20px;margin:0 0 12px}p{margin:12px 0}small,.caption{font-size:13px;color:var(--muted)}.lead{font-size:19px;max-width:880px;color:var(--muted)}.badge{padding:14px 18px;border:1px solid #bfc0c0;background:#eef2f3;border-radius:8px;max-width:1040px}.nav{position:sticky;top:0;z-index:10;background:#eef2f3f5;border-block:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;padding:12px max(18px,calc((100vw - 1256px)/2));align-items:center}.nav a{white-space:nowrap;text-decoration:none;font-size:14px;padding:5px 8px}.nav button{white-space:nowrap;font-size:13px}.lesson-main{max-width:1320px;margin:auto;padding:0 32px 60px}section{padding:50px 0;border-bottom:1px solid var(--line);scroll-margin-top:100px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.card{padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:14px;min-width:0}.wide{grid-column:1/-1}.callout{border-left:3px solid var(--cyan);padding:12px 18px;background:#eef2f3}.equation{font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#eef2f3;padding:18px;border:1px solid #bfc0c0;border-radius:8px;font-size:15px;line-height:1.8}.equation .c{color:var(--cyan)}label{display:block;color:var(--muted);margin:12px 0 4px}input[type=text]{width:100%;background:#eef2f3;color:#2d3142;border:1px solid #bfc0c0;border-radius:8px;padding:9px}input[type=range]{width:100%;accent-color:var(--cyan)}output{color:var(--cyan);font-variant-numeric:tabular-nums}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}.metrics{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}.metric{flex:1;min-width:120px;padding:14px;background:#eef2f3;border-radius:8px}.metric strong{display:block;font-size:27px;color:var(--cyan)}.metric span{font-size:12px;color:var(--muted)}.error{color:#2d3142;min-height:26px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;border-bottom:1px solid #bfc0c0;padding:10px;white-space:nowrap}th{color:var(--cyan)}.selected{background:#eef2f3}.current{outline:2px solid var(--amber);outline-offset:-2px}.chiprow{display:flex;flex-wrap:wrap;gap:7px}.chip{padding:8px 11px;background:#eef2f3;border:1px solid var(--line);border-radius:7px;font:14px ui-monospace,monospace}.chip.keep{border-color:var(--green);color:var(--green)}.chip small{display:block;font:11px system-ui}.plot{width:100%;height:auto;display:block;background:#eef2f3;border:1px solid var(--line);border-radius:8px}.plot text{fill:var(--muted);font:13px system-ui}.plot .axis{stroke:#bfc0c0}.plot .curve{fill:none;stroke:var(--cyan);stroke-width:3}.plot .point{fill:var(--amber)}
+.diagram-container{overflow:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:#eef2f3}.diagram-surface{position:relative;width:1150px;height:850px;margin:auto}.diagram-background,.diagram-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.diagram-background{z-index:1}.components-layer{position:absolute;inset:0;z-index:2}.diagram-overlay{z-index:3}.component{position:absolute;display:flex;flex-direction:column;justify-content:center;text-align:center;border:1.5px solid #bfc0c0;border-radius:9px;background:#eef2f3;color:var(--fg);padding:10px;line-height:1.4;cursor:pointer}.component-title{font-weight:700;font-size:15px}.component-subtitle{font-size:12px;color:var(--muted);margin-top:6px}.component.highlighted{border-color:var(--amber);box-shadow:0 0 0 2px #ef835444}.component[data-kind=route]{border-color:var(--purple);background:#eef2f3}.component[data-kind=byte]{border-color:var(--green);background:#eef2f3}.service-outline{fill:none;stroke:#bfc0c0;stroke-dasharray:6 4}.diagram-background text,.diagram-overlay text{font:12px system-ui;fill:var(--muted)}.edge{fill:none;stroke:var(--cyan);stroke-width:2;marker-end:url(#full-head)}.edge.skip{stroke:var(--green);stroke-dasharray:6 4}.flow-motion{stroke-dasharray:7 9;animation:flow 1.8s linear infinite}.paused .flow-motion{animation-play-state:paused}@keyframes flow{to{stroke-dashoffset:-32}}.diagram-detail{padding:18px;background:#eef2f3;border:1px solid var(--line);border-radius:9px;min-height:120px}.step-item{padding:12px;border-left:3px solid var(--cyan)}.tag{font-size:12px;color:var(--green)}details{background:#eef2f3;border:1px solid var(--line);padding:18px;margin:12px 0;border-radius:9px}summary{cursor:pointer;font-weight:650}footer{padding:30px;color:var(--muted);font-size:14px}ul,ol{padding-left:24px}li{margin:8px 0}.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted)}.purple{color:var(--purple)}.green{color:var(--green)}.amber{color:var(--amber)}
+@media(max-width:780px){header,.lesson-main{padding-left:18px;padding-right:18px}.grid{grid-template-columns:1fr}.card{padding:18px}section{padding:35px 0}h2{font-size:25px}.diagram-surface{margin:0}.nav{padding:10px}.metric{min-width:100px}th,td{padding:8px}}
+@media(prefers-reduced-motion:reduce){.flow-motion{animation:none}:scope{scroll-behavior:auto}}
+
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#story">Skip to the reading journey</a>
+<div class="journey">
+<header class="masthead">
+<a class="wordmark" href="#top">Small examples / big ideas</a>
+<a href="#references">Numerical labs &amp; source deep dive ↓</a>
+</header>
+<main id="story">
+<header class="hero" id="top">
+<p class="kicker">An illustrated reading journey · H-Net</p>
+<h1>Does every byte need<br>the deepest thought?</h1>
+<p class="standfirst">A language model still has to predict the next byte. H-Net learns which positions deserve a deeper update—and keeps a lighter path running at every position.</p>
+<div class="source-scope"><strong>Which H-Net?</strong> The mechanism below is the <a href="https://arxiv.org/html/2507.07955v2">July 2025 paper v2</a> and its public implementation. Your <a href="#versions">two October 2026 Cartesia blogs</a> also describe an improved internal successor. They are not interchangeable. This correction separates their claims, opens the complete computation, and labels every invented numerical fixture.</div>
+<div class="promise"><strong>Follow one whole process, then zoom into its parts.</strong><br>We use <code>cat!</code> to keep the arithmetic small. The displayed vectors are teaching inputs, not outputs from a trained H-Net.</div>
+<nav class="contents" aria-label="Reading journey">
+<a href="#job">The job</a><a href="#bytes">The input</a><a href="#encoder">Encoder &amp; router</a><a href="#process">Complete forward process</a><a href="#causal">Causal reading</a><a href="#gate">Router</a><a href="#mix">Smoothing</a><a href="#detail">Decoder &amp; head</a><a href="#official">Official figures</a><a href="#learning">Training &amp; generation</a><a href="#ablations">Why these parts</a><a href="#costs">Published costs</a><a href="#metrics">Reading the numbers</a><a href="#versions">Both blogs &amp; versions</a><a href="#recap">Reassemble</a>
+</nav>
+<figure class="overview">
+<svg viewBox="0 0 760 280" role="img" aria-labelledby="overview-title overview-desc">
+<title id="overview-title">Two resolutions, one next-byte prediction task</title>
+<desc id="overview-desc">All four byte positions pass through a light encoder and decoder. Only positions zero and two enter a shorter main path in this invented example. The fine-detail path bypasses that main path. Both paths meet before next-byte prediction.</desc>
+<defs><marker id="story-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8" fill="currentColor"/></marker></defs>
+<g class="diagram-lines"><path d="M82 204H166M285 204H480M600 204H686" marker-end="url(#story-arrow)"/><path class="deep-line" d="M270 176V68H331M433 68H466V204" marker-end="url(#story-arrow)"/></g>
+<rect x="17" y="176" width="65" height="58" rx="10" class="paper-box"/><text x="49" y="211" text-anchor="middle">bytes</text>
+<rect x="166" y="176" width="119" height="58" rx="10" class="fine-box"/><text x="225" y="211" text-anchor="middle">encoder</text>
+<rect x="331" y="37" width="102" height="62" rx="10" class="deep-box"/><text x="382" y="64" text-anchor="middle">main</text><text x="382" y="84" text-anchor="middle" class="svg-small">shorter path</text>
+<rect x="480" y="176" width="120" height="58" rx="10" class="fine-box"/><text x="540" y="211" text-anchor="middle">decoder</text>
+<text x="702" y="201" text-anchor="middle">next</text><text x="702" y="221" text-anchor="middle">byte?</text>
+<text x="381" y="249" text-anchor="middle" class="svg-small">fine detail · every position</text>
+<text x="381" y="134" text-anchor="middle" class="svg-small deep-label">route → gather → main → smooth → repeat → add</text>
+<text x="49" y="155" text-anchor="middle" class="svg-mono">c a t !</text>
+<text x="381" y="21" text-anchor="middle" class="svg-mono">0  →  2</text>
+</svg>
+<figcaption><strong>Start here:</strong> follow the horizontal path first, then the raised detour. The encoder reads the seen bytes into numbers; the decoder combines the two paths. This original teaching sketch omits internal layers. We will open each operation below.</figcaption>
+</figure>
+</header>
+
+<section id="job" class="chapter">
+<p class="kicker">01 / The job, before the machinery</p>
+<h2>What are we trying to predict?</h2>
+<p>Imagine the model has read <code>ca</code>. Its immediate job is not “understand the whole word.” It must assign scores to possible <em>next bytes</em>. The next byte might be <code>t</code>, <code>r</code>, or something else.</p>
+<div class="fork" role="img" aria-label="The same seen prefix ca could continue as cat! or car!. The suffix is not yet known.">
+<div><span class="label">Already read</span><strong class="prefix">ca</strong></div>
+<span class="fork-mark" aria-hidden="true">↗<br>↘</span>
+<div><p><code>t!</code> <span>possible future</span></p><p><code>r!</code> <span>another possible future</span></p></div>
+</div>
+<p>A powerful network can do this at every byte. But that makes its deepest layers process a long sequence. H-Net asks a narrower question: <strong>can the deep network work on fewer positions, while the outer network still handles every byte?</strong></p>
+<p class="prediction"><strong>Predict:</strong> if the deep network waits on the next position, must the entire model stop? Keep that question in mind.</p>
+<p class="takeaway"><strong>Takeaway 01.</strong> H-Net changes the internal route, not the next-byte prediction task.</p>
+</section>
+
+<section id="bytes" class="chapter">
+<p class="kicker">02 / Make the input tangible</p>
+<h2>What actually enters the model?</h2>
+<p>Bytes: integers from 0 to 255. In our deliberately simple ASCII example, each visible character is one byte. A lookup table turns each byte ID into a list of numbers called an <strong>embedding</strong>. A small causal encoder updates that representation using only the prefix already read.</p>
+<div class="byte-ledger" aria-label="cat! byte positions and decimal IDs">
+<div><span>position 0</span><strong>c</strong><code>99</code></div><div><span>position 1</span><strong>a</strong><code>97</code></div><div><span>position 2</span><strong>t</strong><code>116</code></div><div><span>position 3</span><strong>!</strong><code>33</code></div>
+</div>
+<p class="notice">Notice the difference: <code>99</code> is an input byte ID, not an embedding value or a boundary score.</p>
+<div class="lab">
+<label for="encoding">Try a non-ASCII input</label>
+<select id="encoding"><option value="cat!">cat!</option><option value="é">é</option><option value="猫">猫</option></select>
+<output id="encoding-result" aria-live="polite"></output>
+<p class="small">UTF-8 encodes <code>é</code> with two bytes and <code>猫</code> with three. Real byte-level modeling cannot assume “one position = one letter.” Special sequence markers are omitted here.</p>
+</div>
+<p class="prediction"><strong>Predict:</strong> does the model need a pre-built dictionary entry for the whole string <code>cat!</code>? No—it starts from byte IDs.</p>
+<p class="takeaway"><strong>Takeaway 02.</strong> A byte ID is fixed; its contextual representation changes with the bytes seen so far.</p>
+</section>
+
+<section id="encoder" class="chapter">
+<p class="kicker">Before the router / how a retained vector remembers</p>
+<h2>Can one retained vector know about bytes that were skipped?</h2>
+<p>Yes—through the causal encoder. Gather copies the encoder's <strong>vector</strong> at a selected position; it does not copy that position's raw byte. By then, the vector has already been updated by every earlier byte. The router also decides from those vectors, so an earlier byte can change both <em>what</em> is sent deeper and <em>whether</em> a later position is sent.</p>
+<p class="source-link">Grounding: <a href="https://arxiv.org/html/2507.07955v2#S2.SS1">v2 §2.1.2</a> gives encoders two jobs—preserve fine detail for the residual and compress context into vectors for the main network. Appendix E.1 compares the default gather with max/mean pooling and cross-attention and reports parity, which the authors interpret as the encoder already compressing context into boundary vectors.</p>
+<div class="lab" id="encoder-lab">
+<p class="fixture-warning"><strong>A declared toy encoder, not Mamba and not learned.</strong> Each known byte has a chosen two-number embedding. The encoder is the simplest causal memory: <code>h[t] = 0.5·h[t−1] + E[byte t]</code>. The router projections are chosen non-identity matrices: <code>Wq = [[1, 0.5],[0, 1]]</code> and <code>Wk = I</code>. All values are teaching constants; they show the dependency, not what a trained encoder learned.</p>
+<div class="control-row"><label for="encoder-text">Input bytes</label><select id="encoder-text"><option value="cat!">cat!</option><option value="cot!">cot!</option><option value="cat cot!">cat cot!</option></select><label for="encoder-position">Inspect encoder state at t</label><select id="encoder-position"></select></div>
+<output id="encoder-summary" class="state" aria-live="polite"></output>
+<div id="encoder-panel"></div>
+</div>
+<h3>The controlled experiment: change only a skipped byte.</h3>
+<p>Compare <code>cat!</code> with <code>cot!</code>. Position 1 is skipped in both. Yet the encoder state at position 2 differs by exactly <code>0.5 × (E[a] − E[o])</code>, and the router's decision at <code>t</code> flips. The deep network therefore never receives an isolated byte: it receives a vector whose history includes a byte that was never gathered.</p>
+<div id="encoder-compare"></div>
+<p class="takeaway"><strong>Why gather can work.</strong> Selection is cheap because the outer encoder has already summarized the past. The real encoder is a stack of causal Mamba-2 layers; this chapter shows the dependency, not their learned features.</p>
+</section>
+
+<section id="process" class="chapter">
+<p class="kicker">The missing bridge / one whole forward pass</p>
+<h2>What happens between the bytes and the next-byte scores?</h2>
+<p>The main network is <strong>not</strong> a mysterious source of the numbers 2 and 10. It is the large sequence model that performs most of the high-capacity processing, on a shorter sequence of continuous vectors. Here is the full composition before any isolated scalar experiment.</p>
+<div class="process-route" role="list" aria-label="Complete H-Net computation order">
+<span role="listitem">byte IDs → embedding</span><span role="listitem">causal encoder + norm</span><span role="listitem">router → gather vectors</span><span role="listitem">main network / nested H-Net</span><span role="listitem">smooth → repeat + STE</span><span role="listitem">add projected encoder residual</span><span role="listitem">causal decoder + norm</span><span role="listitem">byte head → 256 logits</span>
+</div>
+<p class="source-link">Grounding: <a href="https://arxiv.org/html/2507.07955v2#S2.SS1">v2 §2.1 / Eqs. 1–3</a>, <a href="https://arxiv.org/html/2507.07955v2#S2.SS2">§2.2 / Eqs. 4–9</a>, <a href="https://arxiv.org/html/2507.07955v2#S2.SS3">§2.3</a>; <a href="assets/official/hnet.source.py">pinned implementation</a>. B is batch size; K is the learned number of selected positions, not a fixed sequence length.</p>
+<div class="process-scroll" tabindex="0" role="region" aria-label="Released one-stage Large tensor contracts">
+<table class="process-table"><caption>Concrete public configuration: one-stage Large, not the blogs' newer internal model</caption><thead><tr><th>Operation</th><th>Input → output</th><th>What really happens</th></tr></thead><tbody>
+<tr><th>Embedding + encoder</th><td>IDs [B,L] → [B,L,1024]</td><td>Learned byte lookup; four causal Mamba-2 layers, then network RMSNorm. Every position gets a contextual vector.</td></tr>
+<tr><th>Router + gather</th><td>[B,L,1024] → selected [B,K,1024]</td><td>Compare adjacent projected encoder vectors; gather those marked b=1. There is no chunk-average operation in the default downsampler.</td></tr>
+<tr><th>Main network</th><td>[B,K,1024] → [B,K,1536] → [B,K,1024]</td><td>Append a shared learned 512-coordinate vector, run the 22-layer Transformer main network, apply RMSNorm at width 1536, then take the first 1024 coordinates on return.</td></tr>
+<tr><th>Dechunk</th><td>[B,K,1024] → [B,L,1024]</td><td>EMA over the selected outputs using their selected scores; repeat the latest smoothed vector. The STE factor is 1 in the forward pass.</td></tr>
+<tr><th>Residual + decoder</th><td>two [B,L,1024] paths → [B,L,1024]</td><td>Add the learned linear projection of the encoder outputs, then run four causal Mamba-2 decoder layers and RMSNorm.</td></tr>
+<tr><th>Byte head</th><td>[B,L,1024] → [B,L,256]</td><td>The untied linear head supplies next-byte scores at every original position. Softmax gives a distribution; a generation policy can sample from it.</td></tr>
+</tbody></table>
+</div>
+<p class="small">Shape notation is logical and per sequence: K can differ across batch members. The release handles variable-length inputs using packing/masks; [B,K,D] is not a promise of one rectangular physical layout for every batch.</p>
+<p class="small">Exact configuration and head: <a href="https://github.com/goombalab/hnet/blob/3673fe1217ebeb0d1438c7c71d58d32bdd190ec2/configs/hnet_1stage_L.json">one-stage Large config</a> · <a href="https://github.com/goombalab/hnet/blob/3673fe1217ebeb0d1438c7c71d58d32bdd190ec2/hnet/models/mixer_seq.py">LM wrapper</a>. Widths and layer counts are one concrete release, not universal H-Net constants.</p>
+<h3>Open the main network, rather than skipping it.</h3>
+<p>For a Transformer main network, each selected vector becomes an input position. Learned Q/K/V projections and causal self-attention let it use <em>earlier selected vectors</em>; feed-forward blocks transform the resulting features. “Selected” does not mean “understood already.” The main network does the expensive modeling on those selected inputs. H-Net is the surrounding architecture, not a replacement attention equation.</p>
+<div class="lab" id="forward-lab">
+<p class="fixture-warning"><strong>Connected numerical example from supplied encoder states to illustrative next-byte scores. Not checkpoint inference.</strong> Actual bytes are [99,97,116,33]. Embeddings E[99], E[97], E[116], E[33] and the trained Mamba encoder are <strong>not evaluated</strong>. We supply invented two-coordinate encoder outputs. The deepest main stand-in is one causal attention head with Q=K=V=I—not a full Transformer block or T22. Residual W=0.25I; outer decoder=identity; no width expansion or network norms. A two-stage option adds an explicitly invented causal inner encoder and decoder. Head weights are hand-defined. These choices explain composition, not learned segmentation or language ability.</p>
+<div class="control-row"><label for="process-vector">Supplied encoder vector at position 2</label><select id="process-vector"><option value="selected">[−0.8, 0.6] · selected</option><option value="tie">[−0.6, 0.8] · exact tie</option><option value="merge">[1, 0] · not selected here</option></select></div>
+<div class="control-row"><label for="process-convention">Boundary convention</label><select id="process-convention"><option value="code">Public release: p &gt; 0.5</option><option value="paper">Paper v2 Eq. 4: p ≥ 0.5</option></select><label><input id="process-clamp" type="checkbox"> Include release EMA score clamp</label></div>
+<div class="control-row"><label for="process-source">Encoder states</label><select id="process-source"><option value="supplied">Supplied vectors: the original four</option><option value="cat!">Computed from bytes: cat! (toy encoder above)</option><option value="cat cot!">Computed from bytes: cat cot! (eight bytes; two deepest events)</option></select></div>
+<div class="control-row"><label for="process-stages">Hierarchy depth</label><select id="process-stages"><option value="1">One stage: gathered vectors → attention</option><option value="2">Two stages: gathered vectors → inner H-Net → return</option></select></div>
+<p class="small">Encoder matrix for the supplied option: [[1,0], [0.8,0.6], selected option, [−1,0]]; its router uses identity Wq/Wk, so strict selection means negative adjacent cosine and the paper/release projection-order difference is hidden. The computed options use the encoder chapter's embeddings, recurrence and non-identity Wq/Wk, so the convention switch changes the actual scores. In the eight-byte two-stage release-convention example the stage-0 selected positions are [0, 2, 3, 4] and the deepest main receives two vectors; under the paper convention the inner stage keeps fewer. The vector selector applies only to the supplied option. Coefficients use ordinary JavaScript arithmetic, not CUDA/dtype equivalence. A single sequence starts at position 0; zero-norm vectors are invalid in this toy.</p>
+<output id="process-summary" class="state" aria-live="polite"></output>
+<ol class="process-steps" aria-label="Inspect the forward process">
+<li><button type="button" data-process-step="0">1 Encoder states</button></li><li><button type="button" data-process-step="1">2 Route</button></li><li><button type="button" data-process-step="2">3 Gather</button></li><li><button type="button" data-process-step="3">4 Main / inner stage</button></li><li><button type="button" data-process-step="4">5 Smooth</button></li><li><button type="button" data-process-step="5">6 Repeat / STE</button></li><li><button type="button" data-process-step="6">7 Residual / decode</button></li><li><button type="button" data-process-step="7">8 Head / loss</button></li>
+</ol>
+<div class="control-row"><button id="process-back" type="button">Previous operation</button><button id="process-next" type="button">Next operation</button><button id="process-reset" type="button">Reset complete trace</button></div>
+<div id="process-panel" aria-live="polite"></div>
+<p class="small">Tables show a full causally masked four-position calculation, not permission for earlier outputs to see later rows. Change position 2: positions 0 and 1 stay unchanged. “Not selected here” does not guarantee no later selection; later cosine scores are recalculated too.</p>
+</div>
+<h3>Where does the second hierarchy go?</h3>
+<div class="hierarchy-trace"><p><strong>Inward:</strong> bytes → E⁰ → Chunk⁰ → E¹ → Chunk¹ → M</p><p><strong>Outward:</strong> M → Dechunk¹ + Linear(E¹) → D¹ → Dechunk⁰ + Linear(E⁰) → D⁰ → byte head</p></div>
+<p>A two-stage H-Net replaces the first stage's main block with another complete encoder/chunk/main/dechunk/decoder system. Stage 1 receives <em>the selected vectors from stage 0</em>, not raw bytes again. Each stage has its own routing scores, selection map, smoothing state and residual. The outer smoother consumes <strong>the inner decoder's returned vectors</strong>, not the deepest main output directly.</p>
+<p>Neither “stage 0 = characters” nor “stage 1 = words” is guaranteed. Those are interpretations of learned behavior, not architectural type constraints. <a href="https://arxiv.org/html/2507.07955v2#S2.SS1">v2 §2.1</a>.</p>
+<p class="takeaway"><strong>Whole-process takeaway.</strong> H-Net learns which contextual vectors the large inner model processes, and how its shorter output informs every outer prediction. Routing alone is not H-Net.</p>
+</section>
+
+<section id="causal" class="chapter">
+<p class="kicker">03 / A four-beat reading strip</p>
+<h2>What can the model know right now?</h2>
+<p>Read our example one byte at a time. The strip deliberately hides unread positions. A selected position sends its <em>current encoder vector</em> deeper. It does not collect a completed future word.</p>
+<p class="prediction"><strong>Predict before clicking:</strong> after reading <code>ca</code>, changing the future from <code>t!</code> to <code>r!</code> should leave all earlier results unchanged.</p>
+<div class="lab">
+<div class="control-row"><label for="story-sequence">Prepared future</label><select id="story-sequence"><option value="cat!">cat!</option><option value="car!">car!</option></select><span class="small">A teaching choice, not information given to the model.</span></div>
+<div id="story-strip" class="reading-strip" aria-label="Seen bytes and hidden future"></div>
+<div class="control-row"><button id="story-back" type="button">← One byte back</button><button id="story-next" type="button" class="primary">Read next byte →</button><button id="story-reset" type="button">Reset reader</button></div>
+<output id="story-state" class="state" aria-live="polite"></output>
+<div class="two-lanes">
+<div><span class="lane-label fine-text">Outer path · every byte</span><div id="outer-lane" class="lane"></div></div>
+<div><span class="lane-label deep-text">Deep path · selected positions</span><div id="deep-lane" class="lane"></div></div>
+</div>
+<p id="story-action" class="action"></p>
+<p class="small"><strong>Separate scalar zoom, not the complete trace above.</strong> Invented scores: [1, 0.2, 0.8, 0.1] by default. Hypothetical main outputs at selected positions: 2 and 10. We compute selection and smoothing here, not learned encoder or main-network vectors.</p>
+</div>
+<p class="notice">Notice that the “outer path” count increases even when the deep count does not.</p>
+<p class="takeaway"><strong>Takeaway 03.</strong> Causal means “no unread future.” Waiting deeper does not mean waiting everywhere.</p>
+</section>
+
+<section id="gate" class="chapter">
+<p class="kicker">04 / Open the selector</p>
+<h2>Which positions get the deeper update?</h2>
+<p>The router compares neighboring contextual representations and produces a score between 0 and 1. A large score signals a change. The released code keeps a position when its score is <strong>strictly greater than 0.5</strong>; the first position is forced to be kept.</p>
+<p>In this toy we choose the score ourselves. Keep the four input bytes fixed for this experiment, and change only the score at position 2. That isolates the decision from everything else.</p>
+<p class="prediction"><strong>Predict:</strong> at exactly 0.50, will position 2 be kept? Make your prediction, then set the score.</p>
+<div class="lab">
+<label for="story-score">Toy routing score at position 2: <output id="story-score-value">0.80</output></label>
+<input id="story-score" type="range" min="0" max="1" step="0.01" value="0.8">
+<div class="gate-line" aria-hidden="true"><span>0 · reuse only</span><span>0.50 · not kept</span><span>1 · keep</span></div>
+<div class="control-row"><button type="button" data-score="0.49">Try 0.49</button><button type="button" data-score="0.5">Try the tie</button><button type="button" data-score="0.8">Restore 0.80</button></div>
+<output id="gate-result" class="state" aria-live="polite"></output>
+<div id="selection-map" class="selection-map" aria-label="Selection at all four positions"></div>
+</div>
+<p class="notice">Notice what crosses the gate: a vector of numbers at one position, not a string token. An earlier unselected byte can still influence a later encoder vector through the causal encoder.</p>
+<figure class="official-panel">
+<p class="notice"><strong>Notice this:</strong> in the authors' routing panel, each little circle sits above a contextual vector. The diagonal arrows compare neighboring vectors—not whole words.</p>
+<a href="assets/official/arch.png"><img src="assets/official/routing-crop.png" width="1281" height="515" alt="Cropped official routing panel: adjacent vector pairs feed circles representing boundary scores."></a>
+<figcaption><strong>Read it bottom to top:</strong> vectors → neighboring comparison → score p. <strong>Takeaway:</strong> our hand-set 0.8 stands in for one learned score.<br><span class="credit">Official H-Net figure, panel (a), cropped from the <a href="https://github.com/goombalab/hnet/blob/3673fe1217ebeb0d1438c7c71d58d32bdd190ec2/assets/arch.png">authors' PNG</a>; Hwang, Wang &amp; Gu (2025), repository © 2025 brwa-cartesia, <a href="assets/official/LICENSE">MIT</a>. <a href="provenance.json">Exact crop and hashes</a>. Not simulated model activity.</span></figcaption>
+</figure>
+<details class="deeper"><summary>Why a “change” score? Show the source distinction.</summary>
+<p>The score derives from cosine similarity of learned projections of adjacent encoder states. Similar directions give a low score; different directions can give a larger score. This is not a word-boundary detector with a dictionary.</p>
+<p>Paper §2.2.1 / Eq. 4 writes <code>p = (1 − cos(Wq x_current, Wk x_previous))/2</code> and uses <code>p ≥ 0.5</code>. The pinned release compares <code>Wq x_previous</code> with <code>Wk x_current</code> and uses strict <code>p &gt; 0.5</code>. Learned unequal projections can make the scores differ. This lesson's toys use the release's strict decision; they do not simulate the learned projections.</p>
+<a href="#full-router">Open the retained angle and paper/code lab ↓</a>
+</details>
+<p class="takeaway"><strong>Takeaway 04.</strong> The router learns which contextual positions to retain; it does not wait to recognize whole words.</p>
+</section>
+
+<section id="mix" class="chapter">
+<p class="kicker">05 / One number before a whole vector</p>
+<h2>How do we avoid an abrupt replacement?</h2>
+<p>Suppose the previous smoothed deep value is <strong class="old-text">2</strong>. At position 2, the main network hypothetically returns <strong class="new-text">10</strong>. Rather than completely replacing the old value, H-Net uses the routing score to mix old and new.</p>
+<p>For now we use one number instead of a whole vector. Both numbers are invented, not the byte IDs 99 and 116.</p>
+<p class="prediction"><strong>Predict:</strong> with score 0.8, should the result be closer to the new 10 or the old 2?</p>
+<div class="mix-worked">
+<div class="contribution new-part"><span>New contribution</span><strong id="new-contribution">0.8 × 10 = 8</strong></div>
+<span class="math-sign" aria-hidden="true">+</span>
+<div class="contribution old-part"><span>Old contribution</span><strong id="old-contribution">0.2 × 2 = 0.4</strong></div>
+<span class="math-sign" aria-hidden="true">=</span>
+<output id="mix-value" class="mix-answer">8.4</output>
+</div>
+<div class="lab">
+<label for="mix-score">Same position-2 score: <output id="mix-score-value">0.80</output></label>
+<input id="mix-score" type="range" min="0" max="1" step="0.01" value="0.8">
+<div class="mixture" aria-label="Contribution weights"><div id="new-share"></div><div id="old-share"></div></div>
+<output id="mix-explanation" class="state" aria-live="polite"></output>
+<p class="small">These controls share the score with the selector above. Below or at 0.5, the new main output is not consumed: the correct result is “reuse 2,” not an interpolation with 10.</p>
+</div>
+<p class="notice">Notice the two jobs of the score: it decides whether to keep a position, and—at a kept position—weights the smoothing update.</p>
+<figure class="official-panel">
+<p class="notice"><strong>Notice this:</strong> each upper square receives one arrow from the new output below and one from the preceding smoothed state on the left.</p>
+<a href="assets/official/arch.png"><img src="assets/official/smoothing-crop.png" width="1281" height="575" alt="Cropped official smoothing panel: a chain of smoothed vectors receives new selected outputs weighted by P, and previous state weighted by one minus P."></a>
+<figcaption><strong>Read it left to right:</strong> the horizontal weight is 1 − P; the incoming new value has weight P. <strong>Takeaway:</strong> 0.2 × 2 + 0.8 × 10 = 8.4 is one coordinate of this recurrence.<br><span class="credit">Official H-Net figure, panel (c), cropped from the <a href="https://github.com/goombalab/hnet/blob/3673fe1217ebeb0d1438c7c71d58d32bdd190ec2/assets/arch.png">authors' PNG</a>; Hwang, Wang &amp; Gu (2025), repository © 2025 brwa-cartesia, <a href="assets/official/LICENSE">MIT</a>. <a href="provenance.json">Exact crop and hashes</a>. Illustrative static source material.</span></figcaption>
+</figure>
+<details class="deeper"><summary>Generalize the one-number calculation to vectors.</summary>
+<p>At selected index <code>j</code>, each coordinate uses the same scalar weight: <code>smoothed[j] = P[j] × main[j] + (1 − P[j]) × smoothed[j−1]</code>. This recurrence is evaluated over selected positions, not all original byte positions.</p>
+<p>Our first selected value is exactly 2 in the unclamped conceptual toy. The released kernel clamps selected scores to <code>[0.0001, 0.9999]</code>, so numerical execution has small differences. The retained dry-run offers the kernel-clamp option.</p><a href="#full-dryrun">Open the full editable numerical trace ↓</a>
+</details>
+<p class="takeaway"><strong>Takeaway 05.</strong> Smoothing blends selected deep outputs; it does not secretly process skipped positions.</p>
+</section>
+
+<section id="detail" class="chapter">
+<p class="kicker">06 / Return to every position</p>
+<h2>If the deep value repeats, why don't predictions repeat?</h2>
+<p>After processing fewer positions, we need one coarse value per original byte position again. Reuse the most recent smoothed value until another selected position arrives. This is causal repetition, not recovery of deleted bytes.</p>
+<div class="restore-table-wrap"><table class="restore-table"><caption>Separate scalar dechunking toy · values update with the shared score</caption><thead><tr><th>Position / byte</th><th>0 / c</th><th>1 / a</th><th id="table-byte2">2 / t</th><th>3 / !</th></tr></thead><tbody><tr><th>Deeper update?</th><td>yes</td><td>no</td><td id="table-selected">yes</td><td>no</td></tr><tr><th>Restored coarse value</th><td>2</td><td>2</td><td id="table-coarse2">8.4</td><td id="table-coarse3">8.4</td></tr></tbody></table></div>
+<p>But the coarse path is only half the story. The encoder also sends a projected <strong>fine-detail residual</strong> directly to the decoder at every position. “Residual” just means an additional signal added to the coarse one. The decoder still updates on every byte, and its output head still scores the next byte.</p>
+<p class="prediction"><strong>Predict:</strong> hold the coarse vector fixed. Can changing only the fine detail change the next prediction? Try it.</p>
+<div class="lab">
+<p class="small"><strong>New zoom level:</strong> to illustrate addition and an output head, switch from the earlier scalar 8.4 to a separate invented two-number vector [2, 1]. This is not a conversion between those examples.</p>
+<label for="detail-coordinate">Fine detail's second coordinate: <output id="detail-coordinate-value">0</output></label>
+<input id="detail-coordinate" type="range" min="-2" max="2" step="0.1" value="0">
+<div class="sum-line"><span class="deep-text">[2, 1]<small>fixed coarse</small></span><b>+</b><span id="detail-vector" class="fine-text">[0, 0]</span><b>=</b><output id="joined-vector">[2, 1]</output></div>
+<div id="head-bars" class="head-bars" aria-label="Toy next-ID probabilities"></div>
+<output id="head-explanation" class="small" aria-live="polite"></output>
+<p class="small">Identity toy decoder; three invented candidate IDs A/B/C, not actual letters or trained predictions. The real byte-level head has 256 scores. Our head computes logits [first coordinate, second coordinate, −their sum], then softmax.</p>
+</div>
+<p class="takeaway"><strong>Takeaway 06.</strong> A reused coarse state does not force reused predictions: the fine-detail path and decoder still change.</p>
+</section>
+
+<section id="official" class="chapter">
+<p class="kicker">07 / Connect the toy to the real design</p>
+<h2>Where are those operations in the authors' figure?</h2>
+<p>Now open the real architecture, after the small example makes its arrows meaningful. This is the official H-Net repository's static architecture figure—not a live simulation and not our drawing.</p>
+<figure class="official-figure">
+<p class="notice"><strong>Notice this:</strong> start at the bottom-left E, climb through the shorter middle, and finish at the top-left D. The right-hand panels open the operations we just computed.</p>
+<a href="assets/official/arch.png" aria-label="Open full-size official H-Net architecture figure"><img src="assets/official/arch.png" width="3176" height="2720" alt="Official H-Net architecture: encoder E at bottom, chunking, recursively nested main network M, dechunking, decoder D at top; right panels show routing, downsampling, smoothing and upsampling."></a>
+<figcaption><strong>How to read it:</strong> (a) scores neighboring vectors; (b) retains selected vectors; (c) blends returned vectors with past smoothed state; (d) repeats the latest smoothed vector back to the original positions. E = encoder; M = main network; D = decoder. The circles marked c at the upper right are confidence/straight-through factors, not byte values. The large left blue block can itself contain another H-Net, which makes the hierarchy recursive.<br><strong>Takeaway:</strong> our four-byte example is one stage of a design that can nest the same idea.<br><span class="credit">Official figure: H-Net project / Sukjun Hwang, Brandon Wang &amp; Albert Gu (2025). Repository copyright © 2025 brwa-cartesia. <a href="https://github.com/goombalab/hnet/blob/3673fe1217ebeb0d1438c7c71d58d32bdd190ec2/assets/arch.png">Pinned original</a> · <a href="assets/official/LICENSE">MIT notice</a> · <a href="provenance.json">Revision, hash &amp; reuse evidence</a>. Original PNG, unmodified.</span></figcaption>
+</figure>
+<p>Read the official panels again using the separate scalar lab's default score of 0.8: two selected outputs instead of four original positions, one blend producing 8.4, then restoration to [2, 2, 8.4, 8.4]. The full figure uses its own example and more positions; its colors are not our toy's byte IDs.</p>
+<figure class="official-figure">
+<p class="notice"><strong>The authors' own explanation of an easily missed problem:</strong> a returned chunk representation can be misaligned with the position that needs it.</p>
+<a href="assets/official/paper-v2-smoothing.png"><img src="assets/official/paper-v2-smoothing.png" alt="Official paper Figure 2 compares oracle tokenization with hard routing without smoothing and routing with EMA smoothing for the text new product. Boundary probabilities and colored representations illustrate how uncertain selection can misalign returned states, and how smoothing mitigates that problem."></a>
+<figcaption><strong>Read the three cases:</strong> the oracle panel is a comparison, not H-Net's algorithm. In the hard-routing panel a small boundary-score change can switch which contextual vector reaches the main network. The smoothed panel blends selected returned vectors instead of abruptly replacing them. Labels describe contextual information in vectors; they are not dictionary tokens or evidence that a selected current vector contains unread bytes. This paper illustration uses its own example and inclusive-threshold convention; the public implementation rejects an exact 0.5 tie.<br><strong>Takeaway:</strong> selecting a position is not the same as constructing a completed future chunk at that position.<br><span class="credit">Figure 2, Hwang, Wang &amp; Gu, <cite>Dynamic Chunking for End-to-End Hierarchical Sequence Modeling</cite>, arXiv:2507.07955v2 (2025). <a href="https://arxiv.org/html/2507.07955v2#S2.F2">Original figure and caption</a> · <a href="https://arxiv.org/html/2507.07955v2/new_product.png">Original PNG</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Unmodified source image; explanatory caption is ours. <a href="assets/official/paper-figure-NOTICE.txt">Attribution and reuse record</a>.</span></figcaption>
+</figure>
+<details class="deeper"><summary>What is learned, and what have we not simulated?</summary>
+<p>The embedding, encoder, router projections, main network, residual projection, decoder and prediction head are learned jointly. Training uses next-byte prediction plus a ratio-targeting auxiliary loss and gradient estimators around hard routing. Smoothing supplies a differentiable path through the routing scores; it does not make the discrete choice exactly differentiable.</p>
+<p>We have not run trained weights. Our widgets reuse validated toy selection, smoothing and head arithmetic. Neither our chosen scores nor our invented vectors prove that a trained model will segment a particular sentence in the same way. Real learned boundaries can be context-dependent and need not match words.</p><a href="#full-training">Open training, straight-through estimation and ratio-loss labs ↓</a>
+</details>
+<p class="takeaway"><strong>Takeaway 07.</strong> The toy explains the operations; the official figure shows how they compose and recurse.</p>
+</section>
+
+<section id="learning" class="chapter">
+<p class="kicker">Close the loop / learning and autoregressive generation</p>
+<h2>How can a hard choice learn? What happens at the next byte?</h2>
+<p>So far we have described a forward calculation. Training adds a target: after input <code>c</code>, score the true next byte <code>a</code>; after <code>a</code>, score <code>t</code>; after <code>t</code>, score <code>!</code>. These targets shift by one position. Our four-byte fixture has no supplied target after <code>!</code>, so it excludes that last row from its demonstration loss. Real training uses the surrounding data and the training sequence conventions.</p>
+<div class="hierarchy-trace"><p><strong>Prediction loss:</strong> L<sub>AR</sub> = −mean(log probability of the true next byte).</p><p><strong>Total:</strong> L = L<sub>AR</sub> + α Σ<sub>s</sub>L<sub>ratio</sub><sup>s</sup>. Paper α = 0.03; there is one auxiliary term for each chunking stage.</p></div>
+<p>Hard gather has no ordinary derivative telling the router “keep this other position instead.” H-Net does not magically solve that with backpropagation through an exact discrete choice. It uses two routes for a <strong>surrogate training signal</strong>:</p>
+<ol class="learning-list">
+<li><strong>Smoothing:</strong> selected scores P multiply new and previous states, so changing a selected score changes the returned state continuously while the selection mask stays fixed.</li>
+<li><strong>Straight-through estimation (STE):</strong> c<sub>t</sub> = p<sub>t</sub> when selected, otherwise 1−p<sub>t</sub>. Multiply the repeated coarse vector by c + stop_gradient(1−c). Its forward value is <strong>1</strong>, but its backward derivative with respect to c is 1. This is an intentionally biased gradient estimate, not the true derivative of the hard router. It gates the coarse branch, not the residual.</li>
+</ol>
+<p>The ratio term discourages an unhelpful “send everything deep” solution and targets a chosen compression ratio N. For each stage F = mean(b) and G = mean(p):</p>
+<div class="equation-scroll" tabindex="0" role="region" aria-label="Ratio auxiliary loss equation"><code>Lratio = N/(N−1) · [(N−1)FG + (1−F)(1−G)]</code></div>
+<p>F is computed from hard selections; gradients flow through G here. N is a training target, <strong>not</strong> a demand for exactly N bytes per chunk. Only along the special line F=G does this expression have its minimum at 1/N. It is not a universal “loss ≥ 1” theorem. The <a href="#full-training">retained ratio-loss lab</a> exposes the actual equation and partial derivative.</p>
+<p class="source-link">Grounding: <a href="https://arxiv.org/html/2507.07955v2#S2.SS2">v2 §2.2, Eqs. 7–10</a> and <a href="https://arxiv.org/html/2507.07955v2#S2.SS3">§2.3</a>. Learned projections, embeddings and sequence models receive training signals jointly. The fixture evaluates losses only; it performs no optimizer step or gradient computation.</p>
+<h3>Follow one learning step by hand.</h3>
+<p>Here is the smallest connected version of the claim “the router learns from next-byte error.” We give the router <em>one</em> trainable number, φ: it rotates <code>Wk</code>. Everything else—embeddings, <code>Wq</code>, the tied toy head, the attention stand-in—stays fixed. The page then splits the derivative into the parts that can be differentiated and the part that is a declared surrogate.</p>
+<div class="lab" id="learning-lab">
+<p class="fixture-warning"><strong>One local derivative, not training.</strong> One stage, release convention, hard selection mask frozen while differentiating, central differences with ε = 10<sup>−6</sup>, and one parameter step. The gate derivative is also checked against independent softmax calculus. No optimizer state, mini-batches, other parameters or generalization are involved.</p>
+<div class="control-row"><label for="learning-text">Input</label><select id="learning-text"><option value="cat!">cat! (t retained)</option><option value="cot!">cot! (t skipped)</option></select><label for="learning-phi">Router rotation φ: <output id="learning-phi-value">0.00</output> rad</label><input id="learning-phi" type="range" min="-1" max="1" step="0.05" value="0"><label for="learning-eta">Step size η: <output id="learning-eta-value">10</output></label><input id="learning-eta" type="range" min="0" max="40" step="1" value="10"></div>
+<output id="learning-summary" class="state" aria-live="polite"></output>
+<div id="learning-panel"></div>
+<div class="control-row"><button id="learning-reset" type="button">Reset learning lab</button></div>
+</div>
+<p><strong>Read the table in this order.</strong> A skipped position still has a confidence <code>c = 1 − p</code>. Its forward gate is exactly 1, so ordinary differentiation of the forward pass sees no effect from the gate. The straight-through rule substitutes a backward derivative of 1 for the gate, so the router receives a signal from every position. Because <code>dc/dp = +1</code> when retained and <code>−1</code> when skipped, the local surrogate term is <code>(2b − 1) × dL/dgate × dp/dφ</code>. It is an estimator, not the derivative of the hard router. Try <code>cot!</code>: at a small step the surrogate-driven change does <strong>not</strong> improve the immediate fixed-mask loss; larger steps change the hard mask, which fixed-mask calculus cannot predict.</p>
+<h3>One byte at a time: which state advances?</h3>
+<div class="process-scroll" tabindex="0" role="region" aria-label="Generation state update ledger">
+<table class="process-table"><caption>Public-release decode step: each incoming sampled byte is consumed before predicting the following one</caption><thead><tr><th>Component</th><th>At every outer byte?</th><th>State and work</th></tr></thead><tbody>
+<tr><th>Encoder</th><td>Yes</td><td>Advance causal Mamba state; produce the current contextual vector.</td></tr>
+<tr><th>Router</th><td>Yes</td><td>Compare with the immediately previous incoming encoder vector—even if that previous position was skipped. Remember the current vector for the next comparison.</td></tr>
+<tr><th>Inner/main</th><td>Only when selected</td><td>Advance its Transformer KV cache or nested state on its own shorter clock. A nested stage may decide not to advance its own deeper main.</td></tr>
+<tr><th>Dechunk</th><td>Called each step</td><td>On a boundary, update smoothed returned state; otherwise reuse it. This is not a new deeper-model computation.</td></tr>
+<tr><th>Residual + decoder + head</th><td>Yes</td><td>Add the current projected detail; advance the decoder; produce the next-byte logits.</td></tr>
+</tbody></table>
+</div>
+<p><strong>Prefill first:</strong> consume the prompt and construct encoder/router/main/dechunk/decoder caches. Use the last prompt logits to sample one byte; consume that byte in the next decode step. Public LM <code>step</code> explicitly requires batch size 1; do not generalize this demonstration to arbitrary batched serving. The router remembers the previous <em>incoming</em> vector, not the last selected one.</p>
+<aside class="everyday"><strong>Everyday analogy, with limits:</strong> a meeting secretary can write a short summary only when a useful update arrives while a transcript still records every word. Reusing the latest summary does not repeat the transcript. H-Net's learned vectors are not human-written summaries; this analogy explains the two update clocks, not what the network understands.</aside>
+<p class="source-link"><a href="https://arxiv.org/html/2507.07955v2#S2.SS4">v2 §2.4</a> · <a href="assets/official/hnet.source.py">HNet.step and cache allocation</a> · <a href="assets/official/dc.source.py">routing and dechunking step</a> · <a href="https://github.com/goombalab/hnet/blob/3673fe1217ebeb0d1438c7c71d58d32bdd190ec2/generate.py">official generation loop</a> · <a href="#full-inference">cache contracts and worked notes</a>.</p>
+<p class="takeaway"><strong>Learning versus inference.</strong> Training changes weights using prediction and ratio losses. At generation, weights stay fixed; data-dependent routing changes which inner states advance.</p>
+</section>
+
+<section id="ablations" class="chapter">
+<p class="kicker">Evidence for the design / what happened when parts were removed</p>
+<h2>Why these particular primitives?</h2>
+<p>An operation can be correct without being necessary. Paper v2 includes controlled removals and replacements. They support specific design choices in the tested settings; they do not prove every component is uniquely optimal or that every result transfers to another modality.</p>
+<div class="process-scroll" tabindex="0" role="region" aria-label="Author-reported H-Net ablation evidence">
+<table class="process-table"><caption>Author-reported component evidence, not reproduced here</caption><thead><tr><th>Changed component</th><th>What the authors compared</th><th>Reported effect</th><th>What it does and does not show</th></tr></thead><tbody>
+<tr><th>EMA smoothing</th><td>Replace smoothing by direct upsampling (“w/o smoothing”) in the H-Net 2-stage ablation, Large scale, FineWeb-Edu (<a href="https://arxiv.org/html/2507.07955v2#S3.SS3">§3.3, Fig. 7</a>).</td><td>Compression ratios fluctuated severely during training and performance degraded substantially; the authors call smoothing essential for stable training.</td><td>Supports smoothing as the most important of the three removals tested here. It does not show EMA is the only possible fix.</td></tr>
+<tr><th>Cosine-similarity router</th><td>Replace adjacent-vector similarity with direct probability prediction from individual inputs.</td><td>Less critical than smoothing, but important for stability and final performance; the authors report more consistent compression and more interpretable chunks.</td><td>Supports comparing adjacent representations. “Interpretable” is the authors' qualitative reading, not a guarantee of word boundaries.</td></tr>
+<tr><th>Straight-through estimator</th><td>Skip the STE in Eq. 9 (“w/o STE”).</td><td>Also less critical than smoothing, but contributes to stability and final performance. §2.2.2 says the model already performs well without it, with additional improvement when included.</td><td>Supports STE as a helpful estimator, not a necessity for any chunking behavior.</td></tr>
+<tr><th>Downsampling by gather</th><td>Default gather versus max pooling, mean pooling or cross-attention, with and without boundary residuals (<a href="https://arxiv.org/html/2507.07955v2">Appendix E.1, Fig. 13</a>).</td><td>The simple default performed on par with the alternatives.</td><td>“On par” means extra pooling machinery was not shown necessary; it does not claim gather is superior. This is why the encoder-state chapter matters.</td></tr>
+<tr><th>Encoder/decoder layers</th><td>M4-M4, M2T1-T1M2, T1M2-M2T1 and T2-T2 on raw bytes with H-Net (1-stage) (<a href="https://arxiv.org/html/2507.07955v2#S3.SS3">§3.3, Fig. 8</a>); additional DNA ablations in Appendix E.3.</td><td>The authors report Mamba-based encoders/decoders significantly outperformed Transformer layers in text. In HG38, M3T1 slightly beat pure M4; they state a Transformer in the encoder did not help text and the DNA result may be modality-specific.</td><td>Supports the Mamba-heavy outer networks for these tests. It does not transfer unchanged to every modality or sequence length.</td></tr>
+</tbody></table>
+</div>
+<p class="small">Experiment details: §3.3 says the component ablations use Large scale trained on 36B FineWeb-Edu tokens; the displayed Fig. 7 x-axis is total training bytes. Statements above are taken from the paper's text and figure captions; this page does not re-plot, reproduce or independently remeasure the curves.</p>
+<p class="takeaway"><strong>Operational explanation versus empirical rationale.</strong> The earlier chapters explain what each primitive computes. This table explains why the authors kept them, and how strong each piece of evidence is.</p>
+</section>
+
+<section id="costs" class="chapter">
+<p class="kicker">Practical limits stated by the authors</p>
+<h2>What does the paper say the approach costs today?</h2>
+<p>The earlier compute calculator is deliberately narrow. Paper v2's §4 adds scoped engineering observations that matter when deciding whether to use the architecture:</p>
+<ul>
+<li><strong>Training speed.</strong> The authors say their current implementation may be “approximately up to 2× slower than an isotropic model during training.” This is an author-reported implementation observation, not a universal slowdown or an inference benchmark.</li>
+<li><strong>Dynamic memory.</strong> Memory use depends on the data-dependent number of selected vectors. They warn an unlucky batch can overflow device memory.</li>
+<li><strong>Batched stepping.</strong> Different batch items can require different amounts of compute at a decode step. The pinned public language-model <code>step</code> additionally requires batch size 1.</li>
+<li><strong>Interpretation.</strong> The authors believe these are not fundamental and compare them to early engineering costs of other conditional-compute methods. That is their expectation, not measured evidence here.</li>
+</ul>
+<div class="process-scroll" tabindex="0" role="region" aria-label="What to measure before relying on efficiency">
+<table class="process-table"><caption>What needs measurement for a chosen release and workload</caption><thead><tr><th>Question</th><th>Measure</th><th>Why the inner-length calculation cannot answer it</th></tr></thead><tbody>
+<tr><th>Is training faster?</th><td>Tokens or bytes per second at matched quality and hardware</td><td>Outer encoder/decoder, routing, dynamic packing and kernels all cost time.</td></tr>
+<tr><th>Will it fit?</th><td>Peak memory distribution over real data</td><td>Memory depends on the learned selection rate in each batch.</td></tr>
+<tr><th>Is serving cheaper?</th><td>Latency and throughput for the intended batch size</td><td>The public step path is single-sequence; batched dynamic work is unresolved in the source.</td></tr>
+</tbody></table>
+</div>
+<p class="takeaway"><strong>Less inner work is not the same as a better system.</strong> Treat the analytic reduction as an opportunity and the paper's engineering observations as scoped warning evidence.</p>
+</section>
+
+<section id="metrics" class="chapter">
+<p class="kicker">Before comparing results</p>
+<h2>What do these numbers actually measure?</h2>
+<p><strong>Bits per byte (BPB)</strong> converts a model's total negative log likelihood (natural-log units, “nats”) into a cost per <em>byte of text</em>: <code>BPB = total NLL in nats ÷ (bytes × ln 2)</code>. Lower is better. It is a likelihood measure, not accuracy and not speed.</p>
+<div class="lab" id="metric-lab">
+<div class="control-row"><label for="metric-nll">Total NLL on the text (nats)</label><input id="metric-nll" type="number" min="0" step="0.1" value="4.2"><label for="metric-bytes">UTF-8 bytes</label><input id="metric-bytes" type="number" min="1" step="1" value="8"><label for="metric-tokens">Tokens in this model's segmentation</label><input id="metric-tokens" type="number" min="1" step="1" value="2"></div>
+<output id="metric-result" class="state" aria-live="polite"></output>
+<p class="small">Same likelihood, different units: a tokenized model can have a larger loss <em>per token</em> and the same BPB. Therefore equal token loss does not mean equal byte loss. A token model's likelihood for one canonical tokenization is also at most the string's total likelihood (the string can have other tokenizations), so using one tokenization can only overstate NLL. Part II's prompt-boundary/marginalization correction is about this evaluation issue.</p>
+</div>
+<div class="process-scroll" tabindex="0" role="region" aria-label="Which result answers which question">
+<table class="process-table"><caption>The reported comparisons answer different questions</caption><thead><tr><th>Source</th><th>Measured quantity</th><th>Comparison condition</th><th>Do not conclude</th></tr></thead><tbody>
+<tr><th>Paper v2 §3</th><td>Validation BPB on FineWeb-Edu; zero-shot task accuracies and their average</td><td>Matched training data and FLOP budgets at Large and XL; parameter counts differ</td><td>Accuracy gains are not BPB gains; matched training FLOPs are not matched latency or parameters</td></tr>
+<tr><th>Cartesia Part I</th><td>Compute-equivalent advantages: about 1.28× to validation loss and 2.06× to the OLMES-based downstream measure in the carefully matched one-stage ladder</td><td>Controlled byte-versus-BPE ladder; separate, less tightly matched two-stage comparison</td><td>These are not speedups, not accuracy points and not production latency. The blog, not this page, defines the exact OLMES task mix.</td></tr>
+<tr><th>Cartesia Part II</th><td>Loss-to-loss: validation BPB against downstream behavior, with compute-to-loss kept separate</td><td>Controlled comparison of byte, BPE, BPE-NP, BLT-like and H-Net models; special correction for the BPE-NP prompt-boundary issue</td><td>A better pretraining loss does not automatically give the same downstream result; interpretation as “understanding” remains a hypothesis</td></tr>
+</tbody></table>
+</div>
+<p class="takeaway"><strong>Name the denominator.</strong> Before using any improvement, ask: loss or accuracy, bytes or tokens, validation or downstream, compute-equivalent or wall-clock, and which comparison conditions were controlled.</p>
+</section>
+
+<section id="versions" class="chapter">
+<p class="kicker">Read the sources without merging different models</p>
+<h2>What do your two Cartesia blogs add?</h2>
+<p>Both supplied blogs are dated <strong>October 28, 2026</strong>. Part I explicitly describes a “much improved version,” calls the earlier published model <strong>LH-Net</strong> (“lazy” or “lookahead”), and says the improvements are planned for release. We audited the public code at the pinned revision, not an unpublished internal model. We cannot invent equations for the latter or claim that our widgets reproduce it.</p>
+<div class="process-scroll" tabindex="0" role="region" aria-label="H-Net source and version separation">
+<table class="process-table"><caption>Each source answers a different question</caption><thead><tr><th>Source</th><th>Use it for</th><th>Do not assume</th></tr></thead><tbody>
+<tr><th><a href="https://arxiv.org/html/2507.07955v2">Paper v2 · July 15, 2025</a></th><td>Recursive architecture, cosine routing, selected-vector downsampling, EMA/STE, ratio loss, original experiments and limitations.</td><td>The original model already contains every improvement reported in 2026. Historical benchmarks are not new local measurements.</td></tr>
+<tr><th><a href="https://github.com/goombalab/hnet/tree/3673fe1217ebeb0d1438c7c71d58d32bdd190ec2">Public GitHub · 3673fe1</a></th><td>Actual operation order, strict ties, coefficient clamp, width/norm placement, caches, release configurations.</td><td>The implementation exactly follows every notation/tie in the paper, or implements undocumented internal changes.</td></tr>
+<tr><th><a href="https://www.cartesia.ai/blog/from-tokens-to-bytes-part-1">Part I · Scaling Hierarchical Networks</a></th><td>Improved internal architecture, controlled scaling ladders, dynamic contextual/in-context chunking, original-versus-improved discussion.</td><td>Its qualitative chunk examples or compute claims are output from the public 2025 checkpoint or our fixture.</td></tr>
+<tr><th><a href="https://www.cartesia.ai/blog/from-tokens-to-bytes-part-2">Part II · Learning from Raw Data</a></th><td>Compression versus transfer, role of pretokenization, byte/token comparisons, proxy boundaries versus joint learning.</td><td>Compression alone causes understanding; a BLT-like controlled baseline is the complete original BLT; compute ratios imply latency ratios.</td></tr>
+</tbody></table>
+</div>
+<h3>1 / “Lookahead” does not mean leaking an unread byte.</h3>
+<p>Part I says the older model can draw the boundary only after seeing the beginning of the next chunk. That is a statement about <strong>chunk alignment and when a useful representation becomes available</strong>. The public autoregressive implementation still consumes only current and past input. A vector selected on the current byte can summarize earlier context; a color band labeled with a chunk must not be interpreted as a complete future word embedded at its start. The paper's Figure 2 above makes this alignment problem visible.</p>
+<h3>2 / A shorter sequence is not automatically a better representation.</h3>
+<p>Part II removes the hand-crafted regex pretokenization step from BPE in a controlled baseline, BPE-NP. Its BPE merge vocabulary is still corpus-learned. It compresses more yet can transfer worse in their experiments. So “the inner sequence is shorter” is not a sufficient explanation of quality. Which boundaries are chosen, and how they are learned with the model, matters.</p>
+<h3>3 / Separate compute → loss from loss → downstream performance.</h3>
+<p>Part I's controlled one-stage ladder reports about <strong>1.28×</strong> compute-to-validation and <strong>2.06×</strong> compute-to-OLMES advantages. These are <strong>historical author-reported research comparisons</strong>, not measured speedups on your machine, and not inference latency. The larger two-stage comparison has different parameter counts, data/cooldown controls and approximately matched FLOPs per byte; it is not an otherwise identical production race.</p>
+<p>Part II then asks whether equal validation loss produces equal downstream results. Its transfer curves and proxy/frozen-boundary comparisons support the value of end-to-end learned boundaries under those tested budgets. “The model understands semantics better” remains an interpretation or hypothesis, not a proven causal mechanism.</p>
+<h3>4 / Context adaptation is not an optimizer step.</h3>
+<p>A learned router can produce different boundaries for the same characters in different prefixes, including an in-context example. That changes activations and decisions with fixed weights. It does not mean the model retrains itself while you type.</p>
+<p class="small">Evaluation caveat from Part II: canonical tokenization need not represent the full probability of a byte string. Their BPE-NP comparison uses a prompt-boundary/marginalization correction; standard BPE curves generally do not receive that same correction. Do not mix the corrected and uncorrected quantities without saying so.</p>
+<h3>Use the authors' interactive figures as primary references.</h3>
+<p>Open <a href="https://www.cartesia.ai/blog/from-tokens-to-bytes-part-1">Part I</a> for Figure 1's architecture, training dynamics, language/code chunk examples and in-context tokenization; open <a href="https://www.cartesia.ai/blog/from-tokens-to-bytes-part-2">Part II</a> for the scaling-law selector and boundary-learning comparisons. These are linked rather than rehosted: no separate reuse permission for the blog artwork was established. Our local images are the explicitly licensed repository/paper figures, not an imitation of the authors' interactive components.</p>
+<p class="takeaway"><strong>Source-grounded conclusion.</strong> We can explain and compute the 2025 public mechanism. We can explain what the 2026 authors report and how their comparisons are scoped. We cannot silently turn that into a verified implementation of their improved internal model.</p>
+</section>
+
+<section id="recap" class="chapter">
+<p class="kicker">08 / Put the pieces back together</p>
+<h2>Can you retell the whole trip?</h2>
+<ol class="recap-list"><li><strong>Read every byte.</strong> An encoder creates contextual vectors without seeing the future.</li><li><strong>Choose some positions.</strong> A learned router retains selected vectors for the deeper main network.</li><li><strong>Process the shorter sequence.</strong> The causal main network transforms gathered vectors, or a nested H-Net runs its own full inward/outward computation.</li><li><strong>Blend and restore.</strong> Smooth the selected outputs, then repeat the latest one at original positions.</li><li><strong>Add detail and predict.</strong> Combine coarse state with the every-position residual; the decoder and head predict the next byte.</li></ol>
+<div class="check-question"><p><strong>Final prediction:</strong> at position 1 (<code>a</code>), our toy does not select a deeper update. What happens?</p><button type="button" class="answer-choice" data-correct="false">Everything waits for t</button><button type="button" class="answer-choice" data-correct="true">Outer path runs; coarse state is reused</button><output id="answer-feedback" aria-live="polite"></output></div>
+<h3>Three boundaries of the idea</h3>
+<ul><li><strong>Not word tokenization in disguise.</strong> Selected items are continuous contextual vectors, not dictionary entries for completed words.</li><li><strong>Not lossless decompression.</strong> Restoring the number of positions is not reconstructing the original input from the coarse path alone.</li><li><strong>Not an automatic speed promise.</strong> Fewer inner positions can reduce inner work. Outer work, kernels, caches and hardware still matter; the toy counts are not latency benchmarks.</li></ul>
+<div class="control-row"><button id="reset-all" type="button">Reset all reading-journey experiments</button><a href="#top">Return to the whole picture ↑</a></div>
+<p class="takeaway"><strong>Takeaway 08.</strong> Every byte keeps its own outer computation; only the expensive inner sequence gets shorter.</p>
+<p class="next-reading">You have followed the source-defined process and a connected synthetic trace. This is not a trained-checkpoint run, an implementation of the undisclosed newer internal model, or every result in the paper. Open a precise lab below to examine a specific component.</p>
+</section>
+</main>
+
+<section id="references" class="references">
+<p class="kicker">Optional same-page reference chapters</p>
+<h2>Keep going only where you're curious.</h2>
+<p>The original detailed explanations and numerical labs are preserved here, under their original section anchors. Repetitive page headers/navigation and the mandatory miniature-town presentation are not part of this reading path. The original source documents are preserved byte-for-byte in <code>original-material</code>.</p>
+<div class="reference-links"><a href="#basics-reader">Causal reader</a><a href="#full-architecture">Weights &amp; tensor contracts</a><a href="#full-router">Cosine router</a><a href="#full-dryrun">Editable trace</a><a href="#full-training">Training</a><a href="#full-inference">Inference &amp; caches</a><a href="#full-compute">Compute assumptions</a><a href="#full-evidence">Historical paper evidence</a></div>
+<details class="reference-chapter" id="reference-basics"><summary>A · Slower numerical examples<small>8 retained sections · byte reader, smoothing, detail/head, nesting, gradients and checks</small></summary><div class="reference-body"><div id="world-basics" class="world-lesson world-basics" aria-label="Beginner lesson, all eight sections">
+
+
+<div class="lesson-main">
+<section id="basics-why">
+<div class="eyebrow">1 / START WITH A SMALL PROBLEM</div><h2>Should the biggest network work on every byte?</h2>
+<p>Imagine the input is <code>cat!</code>. Because these four characters are ASCII, it is four bytes: <strong>99, 97, 116, 33</strong>. A byte model must still produce a next-byte prediction after every input position.</p>
+<div class="grid">
+<article class="card"><h3>Option A: a large stack at every byte</h3><p>The same large model processes <code>c</code>, then <code>a</code>, then <code>t</code>, then <code>!</code>. It has four positions to process.</p><p>This is straightforward, but a long document has many byte positions. Large-network work can be expensive.</p></article>
+<article class="card"><h3>Option B: H-Net's two paths</h3><p>A smaller outer network still reads all four bytes. A learned router may send only selected contextual vectors into the larger inner network.</p><p>The decoder uses both the latest inner result and the fine-detail path. It still produces a prediction at every byte position.</p></article>
+<article class="card wide"><div class="plain"><strong>“Skip the deep update” does not mean “skip reading the byte.”</strong><br>It means the outer path updates, while the larger inner path can keep its previous state.</div><p>In the worked example below, deeper updates occur at <code>c</code> and <code>t</code>. This is a manually chosen teaching pattern, not a claim that trained H-Net splits this word that way.</p><p>Fewer deep updates explain the efficiency idea. They do not prove lower real latency, and they do not mean fewer model weights need to be stored.</p></article>
+</div>
+</section>
+<section id="basics-dictionary">
+<div class="eyebrow">2 / TRANSLATE THE ARCHITECTURE TERMS</div><h2>What do these names mean in plain English?</h2>
+<div class="grid">
+<article class="card"><h3>Embedding: turn a byte ID into numbers</h3><p>A byte such as 99 is an index, not a meaning. The learned embedding table maps it to a list of numbers called a <strong>vector</strong>.</p><p>If the toy width is 2, a vector has two coordinates. The released Large model's outer width is 1024. Coordinates are learned; they are not named fields such as “word” and “emotion.”</p></article>
+<article class="card"><h3>Encoder: read the byte with its past</h3><p>The encoder processes the current vector using already-seen context. Its output is a <strong>contextual vector</strong>.</p><p>After reading <code>a</code> in <code>ca</code>, that vector can depend on both <code>c</code> and <code>a</code>. It cannot depend on the unread <code>t</code>. It is not guaranteed to store a perfect copy of the prefix.</p></article>
+<article class="card"><h3>Router and downsampler: choose positions</h3><p>The router gives a confidence score. The released code selects a position when its score is greater than 0.5; the first position is always selected.</p><p>The downsampler is the gather operation: it keeps those encoder vectors in order. It does not average a future word.</p></article>
+<article class="card"><h3>Main network: process the selected sequence</h3><p>The larger network sees the selected contextual vectors, in causal order. It performs its own learned computation on that shorter sequence.</p><p>It does not receive the unselected vector as another position. But selected vectors may carry information about previously seen, unselected bytes through the encoder.</p></article>
+<article class="card"><h3>Dechunker: bring the inner result back</h3><p>It smooths a newly returned inner vector with the previous smoothed vector. Between selected positions, it repeats the latest result.</p><p>“Upsampling” means restoring the <strong>number of positions</strong>, not reconstructing an exact original string or increasing numerical precision.</p></article>
+<article class="card"><h3>Fine-detail path, decoder and head</h3><p>A learned projection of every encoder vector bypasses the shorter path. This is the <strong>skip/residual path</strong>. It supplies current fine detail.</p><p>The decoder combines that detail with the repeated inner result and uses its causal state. The output head maps its vector to 256 next-byte scores.</p></article>
+</div>
+<p class="reading">A packet shape such as [1,4,2] means: one example, four positions, two coordinates at each position. Shortening to [1,2,2] changes the number of positions from four to two; it does not necessarily change the vector width.</p>
+</section>
+<section id="basics-reader">
+<div class="eyebrow">3 / REVEAL THE INPUT ONE BYTE AT A TIME</div><h2>Read <code>cat!</code> without peeking into the future.</h2>
+<p>Press “Read next byte”. Unread bytes stay hidden. The display tells you the <em>prefix that has been read</em>; that label is teaching metadata, not literal text stored inside a real neural vector.</p>
+<div class="card">
+<div class="controls"><label for="basics-scenario">Prepared input</label><select id="basics-scenario"><option value="cat!">cat!</option><option value="car!">car!</option></select><button id="basics-previous">Previous byte</button><button id="basics-next">Read next byte</button><button id="basics-reset">Restart reading</button></div>
+<div id="basics-ribbon" class="ribbon" aria-label="Read and unread byte positions"></div>
+<div id="basics-prefix" class="status" aria-live="polite"></div>
+<label for="basics-score">Toy router score at position 2: <output id="basics-scoreValue">0.8</output></label><input id="basics-score" type="range" min="0" max="1" step="any" value=".8">
+<p class="caption">Other fixed toy scores: position 0 = 1, position 1 = 0.2, position 3 = 0.1. This slider also drives the smoothing/training examples below. It is not a trained router or a learned segmentation result.</p>
+<div class="process" id="basics-process"></div>
+<p id="basics-count" class="plain"></p>
+</div>
+<div class="grid" style="margin-top:22px">
+<article class="card"><h3>At “a”, what is skipped?</h3><p>After reading <code>ca</code>, the outer encoder has updated twice. Its second vector may contain information about both bytes.</p><p>With the toy score 0.2, the second vector is not sent deeper. The repeated inner result is still 2. <strong>The current encoder vector and the decoder state are not frozen.</strong></p></article>
+<article class="card"><h3>At “t”, what is sent deeper?</h3><p>With the toy score 0.8, the third encoder vector is selected. It can depend on the already-read prefix <code>cat</code>. The main network returns a new hypothetical scalar value 10.</p><p>The smoother blends this with its previous value 2, giving 8.4. The model does not send the character string “cat” as a new dictionary token.</p></article>
+<article class="card wide"><h3>Try a causal counterexample</h3><p>Stop after reading <code>ca</code>. Change the prepared input from <code>cat!</code> to <code>car!</code>. The read prefix, byte IDs and toy coarse state remain identical. The different third byte must not affect an earlier causal state.</p><p>The toy uses the same invented scores and values for both inputs, so it also does not model how a trained encoder might react differently after the third byte. This experiment tests <strong>no future peeking</strong>, not semantic understanding.</p></article>
+</div>
+</section>
+<section id="basics-blend">
+<div class="eyebrow">4 / SMOOTHING WITH ONLY TWO NUMBERS</div><h2>Keep some old information. Add some new information.</h2>
+<div class="grid">
+<article class="card"><p>Assume the old smoothed value is <strong>2</strong> and a selected new main-network value is <strong>10</strong>. The confidence p controls their blend.</p><p>At p = 0.8, take 80% of 10 and 20% of 2:</p><div class="math">0.8 × 10 = 8
+0.2 × 2  = 0.4
+8 + 0.4  = 8.4</div><p>At p = 1, use the new value entirely. At p = 0.6, use 60% new and 40% old. At p ≤ 0.5, this toy position is not selected under the code convention, so there is <strong>no new deeper update</strong> and the result stays 2.</p></article>
+<article class="card"><h3>Linked to the router slider above</h3><div id="basics-blendMath" class="math" aria-live="polite"></div><div class="bars"><div class="barline"><span>new × p</span><div class="track"><div id="basics-newBar" class="fill"></div></div><output id="basics-newWeight"></output></div><div class="barline"><span>old × (1−p)</span><div class="track"><div id="basics-oldBar" class="fill old"></div></div><output id="basics-oldWeight"></output></div></div><button id="basics-selectExample">Set p = 0.8</button><p class="caption">Bars show the effective blend weights. When the position is not selected, effective new weight is 0 and old weight is 1. The real module smooths full vectors coordinate by coordinate; these scalars isolate the arithmetic.</p></article>
+<article class="card wide"><h3>Why repeat the same value?</h3><p>With p = 0.8, the inner path updates at positions 0 and 2. Its smoothed values are <code>[2, 8.4]</code>. Returning to four positions gives:</p><div class="math">position:        0     1      2      3
+byte:            c     a      t      !
+deep update?     yes   no     yes    no
+repeated value:  2     2      8.4    8.4</div><p>Position 1 reuses the newest available inner value, from position 0. Position 3 reuses the value from position 2. This is a <strong>causal hold</strong>: never pull a value backward from a future position.</p><p>The first selected score is 1 and the initial smoothed state is 0, so the conceptual first EMA equals the first main output. The released kernel clamps scores slightly away from 0/1; this beginner example omits that numerical detail.</p></article>
+</div>
+</section>
+<section id="basics-detail">
+<div class="eyebrow">5 / THE MOST COMMON CONFUSION</div><h2>“If the inner value is repeated, won't the prediction repeat too?”</h2>
+<p><strong>No.</strong> Only one input to the decoder is repeated. The fine-detail input can change at every byte, and the real decoder has its own causal state.</p>
+<div class="grid">
+<article class="card"><h3>A complete, deliberately tiny arithmetic example</h3><p>Hold the coarse vector fixed at <code>[2,1]</code>. Change a projected detail vector <code>[0,d]</code>. Add them to get <code>[2,1+d]</code>.</p><p>To isolate the addition and head, use an <strong>identity decoder</strong> in this toy: its output equals its input. A real H-Net decoder is a learned sequence network, not identity.</p><p>Our toy head has only three candidate IDs A, B and C; they are labels, not the letters in <code>cat!</code>. A real head scores all 256 byte IDs.</p><div class="math">Whead = [[ 1,  0],
+         [ 0,  1],
+         [-1, -1]]   shape [3,2]
+logits = Whead × [2,1+d]
+probability = softmax(logits)</div><p>These weights are invented. The example proves that differing detail can change scores even with a fixed coarse input. It does not demonstrate a trained model's next-byte accuracy.</p></article>
+<article class="card"><label for="basics-detailValue">Detail coordinate d: <output id="basics-detailOutput">1</output></label><input id="basics-detailValue" type="range" min="-2" max="2" step=".25" value="1"><div id="basics-predictionMath" class="math" aria-live="polite"></div><div id="basics-probabilities" class="bars"></div><p>Slide d while the coarse vector stays fixed. The probabilities change because the head receives a different combined vector.</p><p><strong>Softmax</strong> converts arbitrary scores into nonnegative probabilities that sum to 1. It is not choosing a new chunk; it is producing a next-symbol distribution.</p></article>
+</div>
+<div class="plain" style="margin-top:22px">H-Net preserves two routes: <strong>coarse contextual processing</strong> and <strong>current fine detail</strong>. Their coexistence is why shorter deep sequences do not force repeated byte predictions.</div>
+</section>
+<section id="basics-nested">
+<div class="eyebrow">6 / TWO STAGES WITHOUT THE BIG DIAGRAM</div><h2>The same idea can happen again inside.</h2>
+<p>Start with six encoder vectors <code>e₀ … e₅</code>. Their labels mark positions, not semantic types. Assume the first router selects positions 0, 2 and 4.</p>
+<div class="grid">
+<article class="card"><h3>Going inward: 6 → 3 → 2</h3><div class="path">
+<div class="row"><strong>Outer sequence: 6 positions</strong><span class="items">e₀, e₁, e₂, e₃, e₄, e₅</span>First router keeps e₀, e₂ and e₄.</div>
+<div class="down">↓ gather selected vectors; inner encoder processes them</div>
+<div class="row"><strong>Inner sequence: 3 positions</strong><span class="items">f₀, f₁, f₂</span>These are new contextual outputs, not merely renamed raw bytes. Second router keeps f₀ and f₂.</div>
+<div class="down">↓ innermost network receives 2 vectors</div>
+<div class="row"><strong>Deepest sequence: 2 positions</strong><span class="items">f₀, f₂ → main network → g₀, g₁</span>Expensive processing now has two positions rather than six.</div>
+</div></article>
+<article class="card"><h3>Coming outward: 2 → 3 → 6</h3><div class="path">
+<div class="row"><strong>Smooth g₀, g₁ → u₀, u₁</strong><span class="items">repeat to [u₀, u₀, u₁]</span>This restores three positions. Add the three-position skip, then run the inner decoder.</div>
+<div class="down">↓ inner decoder gives three outputs</div>
+<div class="row"><strong>Smooth those outputs → v₀, v₁, v₂</strong><span class="items">repeat to [v₀, v₀, v₁, v₁, v₂, v₂]</span>This restores six positions. Add the six-position skip, then run the outer decoder.</div>
+<div class="down">↓ output head scores the next byte at each position</div>
+<div class="row"><strong>Six original-resolution outputs</strong><span class="items">one prediction distribution per original position</span>We restored length, not an exact inverse of discarded vectors.</div>
+</div></article>
+</div>
+<p>Nothing requires the first stage to be “letters to words” and the second to be “words to sentences”. Those are possible interpretations of learned patterns, not supervised stage definitions. Each stage selects positions in the sequence it actually receives.</p>
+<details class="question"><summary>Where does a score such as 0.8 come from in the real router?</summary><p>It comes from the direction of two learned, projected contextual vectors—not from comparing raw byte IDs. In a two-coordinate example, use previous vector [1,0] and current vector [−0.6,0.8], with identity projections. Both have length 1; their dot product is −0.6, so their cosine similarity is −0.6.</p><div class="math">p = (1 − cosine) / 2
+  = (1 − (−0.6)) / 2
+  = 1.6 / 2
+  = 0.8 → selected under p &gt; 0.5</div><p>This is a tiny numerical example of the actual similarity rule, not evidence that “t” produces those coordinates. The encoder and projections learn these numbers during training. <a href="#full-router">Explore the angle slider →</a></p></details>
+</section>
+<section id="basics-learn">
+<div class="eyebrow">7 / LEARNING, ONE SMALL PIECE AT A TIME</div><h2>What tells the router to change?</h2>
+<p>The actual training objective rewards better next-byte prediction and adds a compression-budget penalty. It does not provide a correct boundary label for every word. Below, isolate only <strong>the smoothing gradient</strong> using a toy numerical target.</p>
+<div class="grid">
+<article class="card"><h3>Suppose we want the blend closer to 9</h3><p>At p = 0.8, the blend is 8.4. Moving p up gives more weight to 10 and less to 2, so the blend increases.</p><div class="math">blend = p×10 + (1−p)×2 = 2 + 8p
+toy squared error = (blend − target)²
+derivative with respect to p:
+2 × (blend − target) × 8</div><p>With target 9, the derivative is −9.6. Gradient descent subtracts a negative number, so it raises p. With a small step 0.01, p becomes 0.896; the blend becomes 9.168 and squared error falls from 0.36 to 0.028224.</p><p>This is only a fixed-selection derivative. It is <strong>not</strong> exact differentiation through the decision to gather a position. The actual model also backpropagates through many layers.</p></article>
+<article class="card"><label for="basics-target">Toy desired blended value: <output id="basics-targetOutput">9</output></label><input id="basics-target" type="range" min="0" max="10" step=".5" value="9"><div id="basics-gradientMath" class="math" aria-live="polite"></div><button id="basics-gradientStep">Take one toy gradient step (0.01)</button><p id="basics-gradientReason" class="caption"></p><p>The score is shared with the reader. The step is allowed only when it stays above the selection threshold and inside [0,1]. Invalid fixed-selection steps are explained, not silently clipped.</p></article>
+<article class="card"><h3>Why also use a straight-through estimator?</h3><p>A hard keep/skip decision does not have an ordinary useful derivative at the switch. H-Net adds a <strong>surrogate gradient path</strong> using decision confidence.</p><p>Its gate equals 1 in the forward pass, so it does not shrink the repeated vector. In the backward pass, the gate passes a gradient to confidence. This is a training device, not another averaging operation.</p><p>The detailed chapter below includes the exact STE equations and code/paper distinctions.</p></article>
+<article class="card"><h3>Why also penalize the compression ratio?</h3><p>Always keeping everything removes the efficiency benefit. Keeping almost nothing may discard useful context.</p><p>The ratio loss encourages a target average retained fraction. “Target 3 positions per chunk” does <strong>not</strong> mean split every third byte, and it does not guarantee every example attains exactly that average.</p><p>For six inputs, the actual router might keep two, three or another number depending on learned scores. The regularizer shapes training; it does not impose a fixed stride.</p></article>
+</div>
+</section>
+<section id="basics-check">
+<div class="eyebrow">8 / CHECK THE MENTAL MODEL</div><h2>Answer these before exploring the detailed chapter.</h2>
+<details class="question"><summary>If “a” is not selected, does the model ignore “a”?</summary><p>No. The encoder and decoder still update at that byte. Its information can also influence a later selected encoder vector. Only its direct position in the inner input sequence is omitted.</p></details>
+<details class="question"><summary>Does the vector selected at “c” represent the complete word “cat”?</summary><p>No. At “c”, “a” and “t” have not been read. The vector depends on the current prefix and earlier context. A later selected vector at “t” can depend on “cat”. Neither vector is a fixed word token.</p></details>
+<details class="question"><summary>Does dechunking recover the original encoder vectors?</summary><p>No. It restores positions using smoothed inner outputs and causal repetition. The separate fine-detail path helps the decoder; there is no guaranteed lossless inverse.</p></details>
+<details class="question"><summary>Can the head predict differently if the deep state did not update?</summary><p>Yes. Current projected detail and the causal decoder state can change. The three-candidate toy explicitly shows different probabilities from one fixed coarse vector.</p></details>
+<details class="question"><summary>What is the difference between a chunk and a byte?</summary><p>A byte is one input/output symbol from the 256-value alphabet. A chunk here is one selected contextual representation used by the inner network. The output head still predicts bytes, not chunk IDs.</p></details>
+<details class="question"><summary>Is H-Net routing the same as MoE routing?</summary><p>No. H-Net selects positions to send deeper into a shared hierarchy. MoE typically chooses experts for positions. Similar regularization ideas do not make the architectures identical.</p></details>
+<details class="question"><summary>Does the scalar example show that H-Net understands language?</summary><p>No. It demonstrates selection, causal state updates, blending and a tiny arithmetic head. Language quality must be evaluated using a trained checkpoint and proper datasets.</p></details>
+<div class="plain"><strong>Your one-sentence explanation:</strong><br>“H-Net reads every byte with an outer network, sends selected contextual vectors through a deeper network, and combines its latest result with current fine detail to predict the next byte.”</div>
+<p><a href="#full-architecture">Explore the detailed architecture →</a> · <a href="#full-dryrun">Editable full trace →</a> · <a href="#full-training">Gradient and ratio-loss details →</a></p>
+</section>
+</div>
+
+
+
+</div>
+</div></details>
+<details class="reference-chapter" id="reference-full"><summary>B · Architecture, training & source detail<small>9 retained sections · contracts, router, editable trace, training, inference, compute, historical evidence and questions</small></summary><div class="reference-body"><div id="world-full" class="world-lesson world-full" aria-label="Full lesson, all nine sections">
+
+
+<div class="lesson-main"><p class="controls"><button id="full-pause">Pause flow</button> <span class="caption">Pause the precise architecture map's connector motion.</span></p>
+<section id="full-idea">
+<div class="eyebrow">01 / THE PROBLEM AND THE IDEA</div><h2>Compression is useful. A fixed vocabulary is not the only way.</h2>
+<div class="grid">
+<article class="card"><h3>Ordinary tokenized language model</h3><div class="equation">Text → fixed tokenizer → token IDs
+→ large language model → next token
+→ decode token IDs back to text</div><p>BPE chooses chunks using a vocabulary learned before language-model training. Segmentation is not jointly optimized with the language model's next-step objective.</p><p>Tokenization makes sequences shorter. Direct byte models lose that efficiency unless the architecture compensates.</p></article>
+<article class="card"><h3>H-Net language model</h3><div class="equation">Text → UTF-8 byte IDs → embedding
+→ learned hierarchical processing
+→ next-byte logits → UTF-8 decoding</div><p>The byte alphabet is still discrete. What disappears is the fixed <em>subword</em> vocabulary and external segmentation rule—not encoding, embeddings, or next-symbol prediction.</p><p>Its chunks are continuous contextual vectors, not new vocabulary IDs. Chunking can depend on the already-seen context.</p></article>
+<article class="card wide"><h3>Byte ≠ character ≠ token</h3><label for="full-byteText">Inspect actual UTF-8 encoding (maximum 64 bytes)</label><input id="full-byteText" type="text" value="Hi café!" maxlength="64"><p id="full-byteError" class="error" role="alert"></p><div id="full-bytes" class="chiprow"></div><p id="full-byteSummary" class="caption"></p><p>A character such as “é” uses two UTF-8 bytes; many other characters use more. A byte-level decoder can emit a partial character before all its bytes have arrived. This widget encodes text only; it does not predict boundaries.</p></article>
+</div>
+<p class="caption">Teaching plan: understand bytes → follow the hierarchy → calculate routing → reconstruct a toy trace → understand gradient paths → inspect causal decoding → separate analytic savings from empirical results.</p>
+</section>
+<section id="full-architecture">
+<div class="eyebrow">02 / ONE MAIN MAP, WITH NESTED BLOCKS</div><h2>Down the hierarchy. Back to byte resolution.</h2>
+<p>Choose a released <strong>Large</strong> configuration. Click any block to see its contract and source. The inner lengths are symbolic: learned boundaries determine them for each example.</p>
+<div class="controls"><label for="full-stages">Hierarchy</label><select id="full-stages"><option value="2">Two stages · hnet_2stage_L</option><option value="1">One stage · hnet_1stage_L</option></select><button id="full-prevFlow">Previous block</button><button id="full-nextFlow">Next block</button></div>
+<details class="contract-alternate" open><summary>Alternate view: precise tensor-contract map with animated connectors</summary><p class="caption">This in-page schematic uses the same light palette. It preserves the exact layer counts, weights, tensor contracts and connector motion alongside the byte-by-byte illustrated article.</p><div class="diagram-container"><div id="full-diagram" class="diagram-surface">
+<svg class="diagram-background" viewBox="0 0 1150 850" aria-hidden="true" id="full-diagramBackground"></svg>
+<div class="components-layer" id="full-components"></div>
+<svg class="diagram-overlay" viewBox="0 0 1150 850" aria-hidden="true"><defs><marker id="full-head" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#2d3142"/></marker></defs><g id="full-edges"></g></svg>
+</div></div>
+<div class="legend"><span class="green">Slate: byte interface / fine-detail skip</span><span class="purple">Orange: dynamic chunking</span><span>Ink arrows: representation flow (decorative motion)</span></div>
+<div id="full-diagramDetail" class="diagram-detail" aria-live="polite"></div></details>
+<div class="grid" style="margin-top:24px">
+<article class="card"><h3>Every stage has two information paths</h3><div class="equation">x̂ˢ = Encoderˢ(xˢ)
+(xˢ⁺¹, pˢ) = Chunk(x̂ˢ)
+zˢ = Dechunk(ẑˢ⁺¹, pˢ) + Linear(x̂ˢ)
+ẑˢ = Decoderˢ(zˢ)</div><p>The coarse path supplies expensive context. The projected skip supplies fine-grained information at <em>every original position</em>. Selecting fewer vectors is not a claim that the input was reconstructed losslessly.</p></article>
+<article class="card"><h3>What has learned weights?</h3><p>Byte embeddings, encoder/decoder blocks, inner blocks, router projections Wq/Wk, residual projections and the output head are learned.</p><p>Gathering boundary vectors and repeating by cumulative boundary count have no learned pooling weights. Wider stages append a shared learned vector; returning stages take the original leading dimensions.</p><p><strong>Shapes:</strong> Wq, Wk and residual W are [Dˢ,Dˢ]. Large byte embeddings and untied head are each [256,1024] as stored in PyTorch. Activations are floating-point; byte IDs are integers; masks are booleans.</p></article>
+</div>
+<p class="caption"><a href="https://arxiv.org/html/2507.07955v1#S2.SS1">Paper §2.1 / Eqs. 1–3</a>. The block scaffold follows the interactive flow-diagram template, adapted from service request flows to a full learning lesson.</p>
+</section>
+<section id="full-router">
+<div class="eyebrow">03 / ROUTING IS A LEARNED SIMILARITY TEST</div><h2>When projected neighbors disagree, select a vector.</h2>
+<div class="grid">
+<article class="card">
+<h3>A two-dimensional, identity-projection toy</h3><p>Set Wq = Wk = I and use nonzero unit vectors. The first vector points at 0°. Change the next vector's angle.</p>
+<label for="full-angle">Angle between vectors: <output id="full-angleValue">120°</output></label><input id="full-angle" type="range" min="0" max="180" step="1" value="120">
+<label for="full-convention">Threshold convention (also applies to dry-run/loss)</label><select id="full-convention"><option value="code">Released code: p &gt; 0.5</option><option value="paper">Paper Eq. 4: p ≥ 0.5</option></select>
+<svg id="full-anglePlot" class="plot" viewBox="0 0 480 300" role="img" aria-label="Projected unit vectors and angle"><line class="axis" x1="60" y1="220" x2="425" y2="220"/><line class="axis" x1="240" y1="40" x2="240" y2="270"/><circle cx="240" cy="220" r="145" fill="none" stroke="#bfc0c0"/><line x1="240" y1="220" x2="385" y2="220" stroke="#4f5d75" stroke-width="4"/><line id="full-angleVector" x1="240" y1="220" stroke="#ef8354" stroke-width="4"/><text x="340" y="248">previous</text><text id="full-vectorLabel"></text></svg>
+<div id="full-angleMetrics" class="metrics"></div>
+</article>
+<article class="card"><h3>The real router has trainable projections</h3><div class="equation">Paper Eq. 4:
+qₜ = Wq x̂ₜ ; kₜ₋₁ = Wk x̂ₜ₋₁
+pₜ = (1 − cos(qₜ, kₜ₋₁)) / 2
+bₜ = 1[pₜ ≥ 0.5] ; p₁ = 1
+
+Released code:
+pₜ = (1 − cos(Wq x̂ₜ₋₁, Wk x̂ₜ)) / 2
+bₜ = 1[pₜ &gt; 0.5] ; p₁ = 1</div>
+<p>The paper and code swap which adjacent input receives Wq versus Wk. They agree in this identity-projection toy; they need not agree for arbitrary trained matrices. Code argmax chooses “no boundary” at a tie.</p><p>Identical directions → p = 0. Orthogonal directions → p = 0.5. Opposite directions → p = 1. A score above 0.5 means negative projected cosine; the encoder/router learn the geometry.</p><p>“Probability” is the paper's informal confidence terminology, not a demonstrated calibrated semantic probability. No rule here says “split at spaces.”</p>
+<a href="https://github.com/goombalab/hnet/blob/3673fe1217ebeb0d1438c7c71d58d32bdd190ec2/hnet/modules/dc.py">Pinned router and dechunk source</a>
+</article>
+</div>
+</section>
+<section id="full-dryrun">
+<div class="eyebrow">04 / SELECT → PROCESS → SMOOTH → REPEAT</div><h2>Dry-run the mechanism, not a pretend trained model.</h2>
+<p>Positions 0–7 stand for a sequence. You provide boundary scores p and scalar <em>hypothetical main-network outputs</em> v. Selected outputs enter the EMA. Values at unselected positions are ignored by the coarse path. The real encoder, main network and decoder are <strong>not simulated</strong>.</p>
+<div class="grid">
+<article class="card">
+<label for="full-scores">Boundary scores (1–16 values, first must be 1)</label><input id="full-scores" type="text" value="1, 0.2, 0.8, 0.3, 0.6, 0.1, 0.9, 0.2">
+<label for="full-values">Hypothetical coarse outputs, one per position</label><input id="full-values" type="text" value="2, 99, 10, 99, -4, 99, 6, 99">
+<div class="controls"><label><input id="full-clamp" type="checkbox"> Match code's EMA numerical clamp [0.0001, 0.9999]</label></div>
+<label for="full-position">Inspect original position: <output id="full-positionValue">0</output></label><input id="full-position" type="range" min="0" max="7" step="1" value="0">
+<div class="controls"><button id="full-resetTrace">Reset example</button><button id="full-advance">Next position</button></div>
+<p id="full-traceError" class="error" role="alert"></p>
+<div id="full-traceMetrics" class="metrics"></div><div id="full-traceChips" class="chiprow"></div>
+<p class="caption">Slate positions are retained. Orange outlines mark the inspected position. The table shows the full causal trace, not future information available to earlier outputs.</p>
+</article>
+<article class="card"><h3 id="full-traceTitle">Position 0</h3><div id="full-traceExplanation" class="equation"></div><svg id="full-emaPlot" class="plot" viewBox="0 0 520 250" role="img" aria-label="Upsampled EMA values by original position"></svg><p>The EMA lives in <em>selected-position space</em>. Repetition maps it back to original-position space. On a non-boundary, the coarse state stays unchanged while the real outer encoder/decoder still update.</p></article>
+<article class="card wide"><div class="scroll"><table id="full-traceTable"><thead><tr><th>Position</th><th>p</th><th>Selected?</th><th>Chunk index</th><th>v if selected</th><th>EMA / repeated value</th><th>Decision confidence c</th></tr></thead><tbody></tbody></table></div>
+<div class="equation">Selected chunk j:  z̄ⱼ = Pⱼ vⱼ + (1 − Pⱼ) z̄ⱼ₋₁ ; z̄₋₁ = 0
+Original position t:  j(t) = Σᵢ₌₀ᵗ bᵢ − 1 ; z̃ₜ = z̄ⱼ₍ₜ₎
+Then the real model adds Linear(x̂ₜ), runs the decoder, and projects to next-byte logits.</div>
+<p><strong>Default example, unclamped:</strong> keep [0,2,4,6] → coarse values [2,10,−4,6] → smoothed [2,8.4,0.96,5.496] → repeat [2,2,8.4,8.4,0.96,0.96,5.496,5.496]. Toggle the code clamp to see its small numerical effect.</p>
+</article>
+</div>
+<p class="caption"><a href="https://arxiv.org/html/2507.07955v1#S2.SS2">Paper §2.2 / Eqs. 5–9</a>. The zero-based indexing here is equivalent to the paper's one-based indexing.</p>
+</section>
+<section id="full-training">
+<div class="eyebrow">05 / HOW CAN A HARD CHOICE LEARN?</div><h2>Hard selection in the forward pass. Surrogate gradient paths in training.</h2>
+<div class="grid">
+<article class="card"><h3>Three complementary paths</h3><ol><li><strong>Smoothing:</strong> selected score P directly affects the EMA. For a fixed selection, ∂z̄ⱼ/∂Pⱼ = vⱼ − z̄ⱼ₋₁.</li><li><strong>STE:</strong> decision confidence c = p for a boundary, 1−p otherwise. STE(c) = c + stopgradient(1−c) equals 1 forward but has derivative 1 with respect to c.</li><li><strong>Ratio loss:</strong> all scores receive a compression-control signal, including nonselected positions.</li></ol><p>Thresholding and gathering remain discrete. This is not exact differentiation through the selected index set; STE is a surrogate estimator. Its usefulness is empirical, not a guarantee of unbiased gradients.</p><div class="equation">Forward: STE(c) × z̃ = 1 × z̃
+Backward, holding z̃ fixed: ∂output/∂c = z̃
+
+Total loss:
+L = next-byte cross-entropy + α Σₛ Lratioˢ
+Paper experiments: α = 0.03</div><p>Moving p without crossing the threshold does not multiply the displayed forward value by c. That is an easy STE misconception.</p></article>
+<article class="card"><h3>Control the compression budget</h3><p>This calculation uses the current scores from the dry-run. Target N is a training preference, not a runtime command that guarantees exactly N bytes per chunk.</p><label for="full-target">Target input positions per chunk N: <output id="full-targetValue">3</output></label><input id="full-target" type="range" min="2" max="9" step="1" value="3">
+<div class="equation">F = mean(b) ; G = mean(p)
+Lratio = N/(N−1) [(N−1)FG + (1−F)(1−G)]
+
+For a fixed hard mask:
+∂Lratio/∂G = N/(N−1) (NF − 1)</div><div id="full-lossMetrics" class="metrics"></div><p id="full-lossExplanation"></p><svg id="full-lossPlot" class="plot" viewBox="0 0 520 240" role="img" aria-label="Ratio loss along the illustrative F equals G diagonal"></svg><p class="caption">Curve is the illustrative F = G diagonal, not the actual hard-routing objective trajectory. Its minimum is 1 at F = G = 1/N; off that diagonal, the formula can fall below 1.</p></article>
+<article class="card wide"><h3>The other stability details are not optional decoration</h3><p>Each encoder, main network and decoder ends in RMSNorm to balance scales. The skip has a separate learned residual projection, with its weight initialized to zero in the inspected code. Width increases use learned padding. Residual initialization accounts for network depth. Stage-specific learning-rate modulation accounts for width and effective sequence lengths. Together these help prevent an unstable router/hierarchy from overwhelming training.</p><p class="caption"><a href="https://arxiv.org/html/2507.07955v1#S2.SS3">Paper §2.3</a> · <a href="https://github.com/goombalab/hnet/blob/3673fe1217ebeb0d1438c7c71d58d32bdd190ec2/hnet/models/hnet.py">STE, residuals and recursive HNet source</a></p></article>
+</div>
+</section>
+<section id="full-inference">
+<div class="eyebrow">06 / NO FUTURE BYTES REQUIRED</div><h2>A selected position is a causal event—not the pooled future of a word.</h2>
+<div class="grid">
+<article class="card"><h3>What happens after reading byte t?</h3><ol><li>Embedding and outer encoder process byte t using past state.</li><li>Router compares the previous and current contextual representations.</li><li>If bₜ = 1, send the current vector deeper; repeat this choice at nested stages.</li><li>Update smoothing only on a selected vector; otherwise reuse its last value.</li><li>Add the fine-detail residual, update the outer decoder, emit logits for byte t+1.</li></ol><p>Every original byte updates the outer path. Not every byte updates the deepest path. Prefill computes the prompt's causal trace and populates caches; decoding then advances those states.</p></article>
+<article class="card"><h3>What does the cache contain?</h3><ul><li>Encoder state: SSM state and/or attention KV.</li><li>Router state: previous contextual hidden vector plus first-input bookkeeping in this implementation.</li><li>Main-network state: recursive hierarchy, or innermost KV/SSM state.</li><li>Dechunk state: last smoothed coarse vector.</li><li>Decoder state: SSM state and/or attention KV.</li></ul><p>There is still autoregressive next-byte decoding. It does not automatically emit a complete learned chunk in one step.</p><p>The released LM <code>step()</code> asserts batch size 1. That is an implementation limit, not a mathematical requirement of H-Net.</p></article>
+<article class="card wide"><h3>Resolve the “whole word” doubt</h3><p>Suppose position 0 is “c”, then “a”, then “t”. If only position 0 is selected, its coarse vector cannot contain the unseen “a” or “t”. The outer causal path still reads them. A later selected position can summarize previously seen context through the encoder. Therefore the vector repeated over an interval is <strong>the most recent selected contextual state</strong>, not a pooled representation of every byte in that visible interval.</p><p>Visual chunk spans are useful bookkeeping, but they do not prove that the selected vector knows future characters or corresponds to a complete word.</p></article>
+</div>
+</section>
+<section id="full-compute">
+<div class="eyebrow">07 / USEFUL ANALYTIC SAVINGS, NOT A LATENCY PROMISE</div><h2>Shorter inner sequences let expensive layers do less position-wise work.</h2>
+<div class="grid">
+<article class="card"><label for="full-length">Input bytes L₀: <output id="full-lengthValue">8192</output></label><input id="full-length" type="range" min="1024" max="16384" step="1024" value="8192">
+<label for="full-ratio1">Assumed observed first-stage ratio r₀: <output id="full-ratio1Value">3</output></label><input id="full-ratio1" type="range" min="1" max="9" step=".1" value="3">
+<label for="full-ratio2">Assumed observed second-stage ratio r₁: <output id="full-ratio2Value">3</output></label><input id="full-ratio2" type="range" min="1" max="9" step=".1" value="3">
+<p>Stage count follows the architecture selector. Ratios here are analytic assumptions, not the ratio-loss targets or measured values from the dry-run.</p><div id="full-costMetrics" class="metrics"></div></article>
+<article class="card"><h3>Compare only the innermost component</h3><div class="equation">Linner ≈ L₀ / r₀ / r₁  (two stages)
+Same-width position-wise work fraction ≈ Linner/L₀
+Same-width global attention interactions fraction ≈ (Linner/L₀)²</div><svg id="full-costPlot" class="plot" viewBox="0 0 520 250" role="img" aria-label="Analytic inner work versus total compression"></svg><p>This omits outer encoder/decoder work, routing, width changes, normalization, packing, kernel overhead and batching. It does not measure end-to-end FLOPs, peak memory, throughput or latency.</p><p>Longer effective reach per inner position is possible, but the model still has trained context limits and must preserve useful information. Compression is not unlimited memory.</p></article>
+</div>
+</section>
+<section id="full-evidence">
+<div class="eyebrow">08 / WHAT THE 2025 PAPER ACTUALLY SUPPORTS</div><h2>Promising results under controlled training budgets—not universal superiority.</h2>
+<p>These are <strong>historical, paper-reported</strong> results, transcribed from Table 2. They were not reproduced here. Models are matched in training data and FLOP budgets within each scale, not in parameter count. BPB is lower-is-better; average accuracy is higher-is-better.</p>
+<div class="card scroll"><table><thead><tr><th>Scale</th><th>Model</th><th>Params, Table 1</th><th>FineWeb-Edu BPB</th><th>7-task average (%)</th></tr></thead><tbody>
+<tr><td>Large budget</td><td>Tokenized Transformer</td><td>760M</td><td>0.756</td><td>53.3</td></tr><tr><td>Large budget</td><td>H-Net 1-stage</td><td>680M</td><td>0.755</td><td>53.6</td></tr><tr><td>Large budget</td><td>H-Net 2-stage</td><td>870M</td><td>0.743</td><td>55.5</td></tr>
+<tr><td>XL budget</td><td>Tokenized Transformer</td><td>1.3B</td><td>0.730</td><td>55.5</td></tr><tr><td>XL budget</td><td>H-Net 1-stage</td><td>1.3B</td><td>0.728</td><td>56.2</td></tr><tr><td>XL budget</td><td>H-Net 2-stage</td><td>1.6B</td><td>0.715</td><td>58.2</td></tr>
+</tbody></table></div>
+<div class="grid" style="margin-top:24px">
+<article class="card"><h3>What improves?</h3><ul><li>Two-stage models outperform one-stage in the tested settings.</li><li>Compared with the Large baseline, 55.5−53.3 = <strong>2.2 percentage points</strong> in the seven-task average.</li><li>Compared with the XL baseline, the printed table gives 58.2−55.5 = <strong>2.7 points</strong>. Paper prose says 2.6; do not silently erase that rounding/reporting discrepancy.</li><li>Chinese/code and clean-training noise robustness provide additional evidence. DNA curves show approximately 3.6× less data to match a specified baseline perplexity during the stable phase—not 3.6× less inference compute.</li></ul></article>
+<article class="card"><h3>What is not established?</h3><ul><li>Universal improvements over current production LLMs.</li><li>Guaranteed latency reduction from training FLOP matching.</li><li>Perfect semantic boundaries or guaranteed better reasoning.</li><li>Best results on every task: the Large 2-stage PIQA score is below the tokenized baseline.</li><li>Direct superiority to BLT in a controlled head-to-head: the paper did not set up BLT as a baseline.</li></ul></article>
+</div>
+<p class="caption"><a href="https://arxiv.org/html/2507.07955v1#S3.T1">Table 1: architecture</a> · <a href="https://arxiv.org/html/2507.07955v1#S3.T2">Table 2: evaluations</a> · <a href="https://arxiv.org/html/2507.07955v1#S3.SS2">Other datasets</a></p>
+</section>
+<section id="full-questions">
+<div class="eyebrow">09 / COMPARISONS, LIMITS, AND HOW TO EXPLORE</div><h2>Keep the distinctions straight.</h2>
+<details open><summary>Is H-Net a Transformer, Mamba, U-Net, or MoE?</summary><p>H-Net is the hierarchical wrapper and dynamic chunking mechanism. Its sequence blocks may be Transformers, Mamba-2 or hybrids. It resembles a causal U-Net, but uses learned variable-length subsampling rather than fixed spatial pooling. Its router selects <em>positions for deeper processing</em>, not one of several experts. The ratio loss draws inspiration from MoE load balancing; H-Net is not therefore an MoE.</p></details>
+<details><summary>How is it different from BLT, SpaceByte and MegaByte?</summary><p>MegaByte uses fixed-size grouping. SpaceByte uses delimiter-based selection. BLT uses entropy-based patching with an auxiliary predictor. H-Net trains its contextual boundary scores jointly with the main model using smoothing, STE and ratio regularization. These are mechanism comparisons; they are not a newly run benchmark ranking.</p></details>
+<details><summary>Do later stages represent words, phrases and sentences?</summary><p>They can learn coarser abstractions, and the paper shows qualitative examples. No loss explicitly labels a stage as “words” or “sentences”. Stage meanings are not fixed or guaranteed. Contextual continuous vectors differ from a reusable dictionary of token strings.</p></details>
+<details><summary>What can go wrong?</summary><p>Too many selected vectors remove the compute benefit; too few can lose useful context. Hard choices complicate gradients. Smoothing can blur representations. Variable lengths complicate packing and batching. Byte decoding requires more outer updates than token decoding for the same text. Long-range information can be lost in compression. UTF-8 encoding and special-symbol conventions still matter. Training FLOPs do not capture every serving cost.</p></details>
+<details><summary>Can we inspect a real trained H-Net next?</summary><p>Yes, after agreeing on a compatible checkpoint and compute environment. Start with the official code, run a short inference-mode prompt, read <code>bpred_output</code>, and record each stage's mask/scores. Preserve the checkpoint revision, dtype, byte IDs and causal position mapping. A compatible PyTorch hook or NNsight trace may capture additional tensors; do not assume generic TransformerLens adapters support this custom recursive model. Plot actual outputs in marimo/anywidget or this interface. No such inference was performed here.</p></details>
+<details><summary>What should I try in this lesson?</summary><ol><li>Set the vector angle to 90° and switch threshold conventions.</li><li>In the dry-run, change an unselected “99” value: the coarse result must stay unchanged.</li><li>Change 0.6 to 0.49: one selected vector disappears and the reconstruction changes discretely.</li><li>Raise a selected p toward 1: the EMA trusts the current output more.</li><li>Switch between one and two stages; watch the actual layer/width map and analytic inner work change.</li><li>Type “é” in the UTF-8 inspector: one Unicode scalar is two byte positions.</li></ol></details>
+</section>
+</div>
+
+
+
+</div>
+</div></details>
+</section>
+<footer class="article-footer">
+<h2>Sources, rights &amp; what this page is.</h2>
+<p>Mechanism checked against <a href="https://arxiv.org/html/2507.07955v2">Hwang, Wang &amp; Gu, <cite>Dynamic Chunking for End-to-End Hierarchical Sequence Modeling</cite>, paper v2 (July 15, 2025), §§2.1–2.4 and relevant ablations</a> and <a href="https://github.com/goombalab/hnet/tree/3673fe1217ebeb0d1438c7c71d58d32bdd190ec2">official source revision 3673fe1</a>. <a href="assets/official/dc.source.py">Local routing/dechunking source</a> · <a href="assets/official/hnet.source.py">Local model source</a> · <a href="assets/official/LICENSE">Required MIT notice</a>.</p>
+<p><a href="SOURCE-AUDIT.md">Correction and source/claim audit</a> records the supplied PDF fingerprint, version distinctions, source locations, synthetic substitutions and known limits. Both Cartesia blogs are discussed in the <a href="#versions">versioned reading guide</a>. Retained older reference chapters preserve their explicitly historical v1 evidence; that is not a new reproduction or a claim that v1 is the latest paper.</p>
+<p>Original teaching prose and diagrams. General example-first/progressive-disclosure inspiration: <a href="https://jalammar.github.io/illustrated-transformer/">Jay Alammar's illustrated explanation</a>; no copied prose, artwork or visual identity. Official imagery is separately credited above. Static imagery has no unstoppable animation; retained lab motion respects reduced motion and can be paused.</p>
+<p>No trained model runs, telemetry, runtime CDN or external fonts. All runtime assets are local. Links to original sources require internet. <a href="README.md">Canonical URL &amp; rebuild instructions</a> · <a href="provenance.json">Provenance and source hashes</a> · <a href="verification/receipt.json">Validation receipt</a>.</p>
+</footer>
+</div>
+<script src="hnet-core.js?v=grounded-v3-1"></script>
+<script src="hnet-basics-core.js"></script>
+<script src="lesson.js?v=grounded-v3-2"></script>
+<script>
+(function () {
+"use strict";
+const $ = id => document.getElementById("basics-" + id);
+const fmt=x=>Number(x.toFixed(6)).toString();
+let position=-1, score=.8;
+function card(number,title,body,kind=""){
+  const el=document.createElement("article");el.className=kind;
+  const tag=document.createElement("span");tag.className="number";tag.textContent=number;
+  const h=document.createElement("h3");h.textContent=title;
+  const p=document.createElement("p");p.textContent=body;el.append(tag,h,p);return el;
+}
+function renderReader(){
+  const text=$("scenario").value,state=HNetBasics.reader(text,position,score);
+  $("ribbon").replaceChildren();
+  [...text].forEach((ch,i)=>{const box=document.createElement("div");box.className=`byte${i<=position?" read":""}${i===position?" now":""}`;box.textContent=i<=position?ch:"?";const sub=document.createElement("small");sub.textContent=i<=position?`ID ${ch.charCodeAt(0)}`:`unread ${i}`;box.append(sub);$("ribbon").append(box);});
+  $("prefix").textContent=position<0?"No input byte has been read. Initial coarse state is 0.":`Read prefix: “${state.prefix}”. Current position ${position}, byte ID ${state.byte}. Unread suffix is not available to the causal model.`;
+  $("previous").disabled=position<0;$("next").disabled=position===3;
+  $("scoreValue").textContent=fmt(score);$("process").replaceChildren();
+  if(!state.row){
+    $("process").append(card("BEFORE READING","All paths are waiting","Read the first byte to see the causal pipeline."));
+    $("count").textContent="Outer positions processed: 0. Deep positions processed: 0. No next-byte distribution is computed by this teaching widget.";return;
+  }
+  const r=state.row;
+  $("process").append(
+    card("1 → EVERY BYTE","Embedding + encoder",`Byte ID ${state.byte} indexes an embedding. The causal encoder can use the seen prefix “${state.prefix}”, not its unread suffix. Its numeric vector is not simulated here.`),
+    card("2 → EVERY BYTE","Router + selection",`Toy p = ${fmt(r.p)}. ${r.boundary?"Keep this encoder vector and send it deeper.":"Do not send this position deeper."} The first position is forced selected; other positions use p > 0.5.`),
+    card("3 → ONLY SELECTED POSITIONS",r.boundary?"Main network updates":"Main network waits",r.boundary?`Hypothetical returned scalar = ${r.value}. Selected positions seen so far: [${state.selected.join(", ")}]. These are contextual vectors, not token strings.`:`No new main output is consumed. The latest coarse value remains ${fmt(r.ema)}. No deeper update occurs at this position.`,r.boundary?"deep":"deep skip"),
+    card("4 → RESTORE ORIGINAL RESOLUTION","Smooth / reuse",r.boundary?`${fmt(r.p)} × ${r.value} + ${fmt(1-r.p)} × ${fmt(r.before)} = ${fmt(r.ema)}. Store this as the newest smoothed value.`:`Repeat the newest smoothed value ${fmt(r.ema)} at this original position. Do not look ahead to the next selected position.`),
+    card("5 → EVERY BYTE","Add current fine detail",`The current encoder's projected detail is combined with coarse value ${fmt(r.ema)}. Fine detail can change even when the coarse path does not. This reader does not assign a real residual vector.`),
+    card("6 → EVERY BYTE","Decoder + next-byte head","The real decoder updates and the head produces 256 next-byte scores. This widget stops before trained computation; the separate tiny head below demonstrates why predictions need not repeat.")
+  );
+  $("count").textContent=`Outer positions processed: ${position+1}. Deep positions processed: ${state.updates}. After ${position+1} bytes, the real model would have a next-byte distribution at each processed position; this reader does not compute those distributions.`;
+}
+function renderBlend(){
+  const result=HNetBasics.blend(score,Number($("target").value));
+  const nw=result.selected?score:0,ow=1-nw;
+  $("blendMath").textContent=result.selected?`Position selected because ${fmt(score)} > 0.5.\nNew contribution: ${fmt(score)} × 10 = ${fmt(score*10)}\nOld contribution: ${fmt(1-score)} × 2 = ${fmt((1-score)*2)}\nBlended value = ${fmt(result.value)}`:`Position NOT selected because ${fmt(score)} ≤ 0.5.\nNo new main output is consumed.\nReuse old smoothed value = 2.\nThis is not the blend p×10 + (1−p)×2.`;
+  $("newBar").style.width=nw*100+"%";$("oldBar").style.width=ow*100+"%";$("newWeight").textContent=fmt(nw*100)+"%";$("oldWeight").textContent=fmt(ow*100)+"%";
+  renderGradient();
+}
+function renderPrediction(){
+  const d=Number($("detailValue").value),r=HNetBasics.prediction(d);$("detailOutput").textContent=fmt(d);
+  $("predictionMath").textContent=`Fixed coarse = [2, 1]\nProjected detail = [0, ${fmt(d)}]\nSum = [${r.joined.map(fmt).join(", ")}]\nIdentity toy decoder → same vector\nHead logits [A,B,C] = [${r.logits.map(fmt).join(", ")}]\nSoftmax percentages:\n[${r.probabilities.map(p=>fmt(p*100)).join(", ")}]`;
+  $("probabilities").replaceChildren();
+  r.probabilities.forEach((p,i)=>{const row=document.createElement("div");row.className="barline";const label=document.createElement("span");label.textContent="ID "+["A","B","C"][i];const track=document.createElement("div");track.className="track";const fill=document.createElement("div");fill.className="fill";fill.style.width=p*100+"%";track.append(fill);const value=document.createElement("output");value.textContent=Number((p*100).toFixed(2))+"%";row.append(label,track,value);$("probabilities").append(row);});
+}
+function renderGradient(){
+  const target=Number($("target").value),r=HNetBasics.blend(score,target);$("targetOutput").textContent=target;
+  if(!r.selected){$("gradientMath").textContent=`p = ${fmt(score)}: position not selected.\nThere is no selected-position smoothing gradient in this walkthrough.\nSet p above 0.5 to study the fixed-selection blend.`;$("gradientStep").disabled=true;$("gradientReason").textContent="Unavailable for an unselected position; other actual-model gradient paths are not simulated.";return;}
+  const next=score-.01*r.derivative,valid=next>.5&&next<=1;
+  $("gradientMath").textContent=`p = ${fmt(score)} ; blend = ${fmt(r.value)}\nTarget = ${target} ; squared error = ${fmt(r.loss)}\nDerivative = 2 × (${fmt(r.value)} − ${target}) × 8\n           = ${fmt(r.derivative)}\nProposed p_new = p − 0.01 × derivative\n               = ${fmt(next)}`+(valid?`\nNew blend = ${fmt(HNetBasics.blend(next,target).value)}\nNew squared error = ${fmt(HNetBasics.blend(next,target).loss)}`:"");
+  $("gradientStep").disabled=!valid;
+  $("gradientReason").textContent=valid?"This step remains in the same selected regime. No model weights are trained.":"Proposed step leaves (0.5,1]. It is not applied: a fixed-selection example must not silently clip a score or cross its selection boundary.";
+}
+$("scenario").addEventListener("change",renderReader);
+$("previous").addEventListener("click",()=>{position--;renderReader();});
+$("next").addEventListener("click",()=>{position++;renderReader();});
+$("reset").addEventListener("click",()=>{position=-1;score=.8;$("score").value=.8;$("target").value=9;renderReader();renderBlend();});
+$("score").addEventListener("input",()=>{score=Number($("score").value);renderReader();renderBlend();});
+$("selectExample").addEventListener("click",()=>{score=.8;$("score").value=.8;renderReader();renderBlend();});
+$("detailValue").addEventListener("input",renderPrediction);$("target").addEventListener("input",renderGradient);
+$("gradientStep").addEventListener("click",()=>{const r=HNetBasics.blend(score,Number($("target").value));const next=score-.01*r.derivative;if(!(r.selected&&next>.5&&next<=1))throw new Error("Invalid fixed-selection gradient step.");score=next;$("score").value=score;renderReader();renderBlend();});
+renderReader();renderBlend();renderPrediction();
+
+})();
+</script>
+<script>
+(function () {
+"use strict";
+const $ = id => document.getElementById("full-" + id);
+const fmt = (x, n=4) => Number(x.toFixed(n)).toString();
+const metric = (value, label) => `<div class="metric"><strong>${value}</strong><span>${label}</span></div>`;
+const sourceBase = "https://github.com/goombalab/hnet/blob/3673fe1217ebeb0d1438c7c71d58d32bdd190ec2/";
+let flowIndex = 0, flowNodes = [], trace = null;
+function renderBytes(){
+  const text = $("byteText").value, bytes = new TextEncoder().encode(text);
+  $("byteError").textContent = bytes.length === 0 ? "Enter nonempty text." : bytes.length > 64 ? "This teaching view accepts at most 64 UTF-8 bytes. Shorten the text." : "";
+  $("bytes").replaceChildren();
+  if (!bytes.length || bytes.length > 64) { $("byteSummary").textContent = "No encoding displayed for this invalid input."; return; }
+  bytes.forEach((b,i) => {const node=document.createElement("div");node.className="chip";node.textContent=b.toString(16).padStart(2,"0").toUpperCase();const sub=document.createElement("small");sub.textContent=`byte ${i} · ${b}`;node.append(sub);$("bytes").append(node);});
+  $("byteSummary").textContent = `${[...text].length} Unicode scalar/code-point positions → ${bytes.length} UTF-8 bytes. Grapheme clusters may combine multiple code points. BOS/EOS are omitted.`;
+}
+function renderArchitecture(){
+  const two = $("stages").value === "2";
+  const nodes = [
+    ["input","Byte embedding", "IDs [B,L₀] → [B,L₀,1024]", 20,50,200,85,"byte","Embedding table [256,1024]. UTF-8 byte IDs, no BPE vocabulary. PyTorch integer IDs index floating-point vectors.","hnet/models/mixer_seq.py"],
+    ["enc0","Encoder E⁰","4 Mamba-2 blocks + RMSNorm",20,190,200,95,"","[B,L₀,1024] → [B,L₀,1024]. Causal fine-detail processing; the projected output also forms the skip path.","hnet/modules/isotropic.py"],
+    ["chunk0","Chunk⁰: router + gather","[B,L₀,1024] → [B,L₁,1024]",300,190,240,95,"route","Router Wq/Wk [1024,1024] computes scores [B,L₀,2] and a boolean mask [B,L₀]. Gather selects positions; padded batches use masks, packed mode uses cumulative lengths.","hnet/modules/dc.py"]
+  ];
+  if(two) nodes.push(
+    ["enc1","Encoder E¹","1 Transformer + 4 Mamba-2 + norm",300,385,240,95,"","[B,L₁,1024] → [B,L₁,1024]. This is the encoder inside the nested H-Net. Its transformer uses local attention.","configs/hnet_2stage_L.json"],
+    ["chunk1","Chunk¹: router + gather","[B,L₁,1024] → [B,L₂,1024]",300,565,240,95,"route","Second learned router selects among first-stage vectors. L₂ counts its selections. The selected vectors do not have discrete word IDs.","hnet/modules/dc.py"],
+    ["main","Innermost M","26 Transformer blocks + norm",605,715,235,95,"","Pad [B,L₂,1024] to [B,L₂,1536] with a shared learned 512-vector; run T26; slice back to [B,L₂,1024]. Attention has 16 heads, per-head width 96; RoPE dim 48 in config.","configs/hnet_2stage_L.json"],
+    ["dechunk1","Dechunk¹: EMA + repeat","[B,L₂,1024] → [B,L₁,1024]",605,565,235,95,"route","Smooth selected outputs, repeat by cumulative boundaries, multiply by forward-one STE, then add the projected E¹ residual. Code clamps selected p for the EMA kernel.","hnet/modules/dc.py"],
+    ["dec1","Decoder D¹","4 Mamba-2 + 1 Transformer + norm",605,385,235,95,"","[B,L₁,1024] → [B,L₁,1024]. Fuses expanded coarse context with fine detail at the first compressed resolution.","configs/hnet_2stage_L.json"]);
+  else nodes.push(["main","Innermost M","22 Transformer blocks + norm",605,565,235,95,"","Pad [B,L₁,1024] to [B,L₁,1536], run T22, then slice back to [B,L₁,1024]. Learned padding is shared across positions; no extra widening projection.","configs/hnet_1stage_L.json"]);
+  nodes.push(
+    ["dechunk0","Dechunk⁰: EMA + repeat","[B,L₁,1024] → [B,L₀,1024]",605,190,235,95,"route","Restore original byte length by repeating the most recent smoothed selected vector; combine with E⁰'s learned projected residual. This is not lossless inversion.","hnet/modules/dc.py"],
+    ["dec0","Decoder D⁰","4 Mamba-2 blocks + RMSNorm",915,190,210,95,"","[B,L₀,1024] → [B,L₀,1024]. Causal decoder updates at each byte; it preserves byte-resolution prediction even when the inner path skips positions.","hnet/modules/isotropic.py"],
+    ["head","Next-byte head","[B,L₀,1024] → [B,L₀,256]",915,50,210,85,"byte","Untied linear head with stored weight [256,1024]. Logits at t predict the next byte, not an entire dynamically learned chunk.","hnet/models/mixer_seq.py"]
+  );
+  const order = two ? ["input","enc0","chunk0","enc1","chunk1","main","dechunk1","dec1","dechunk0","dec0","head"] : ["input","enc0","chunk0","main","dechunk0","dec0","head"];
+  flowNodes = order.map(id => nodes.find(n=>n[0]===id));
+  flowIndex=Math.min(flowIndex,flowNodes.length-1);
+  $("components").replaceChildren();
+  nodes.forEach(n => {const div=document.createElement("div");div.className="component";div.dataset.id=n[0];div.dataset.kind=n[7];div.tabIndex=0;div.setAttribute("role","button");div.setAttribute("aria-label",n[1]);div.style.cssText=`left:${n[3]}px;top:${n[4]}px;width:${n[5]}px;height:${n[6]}px`;const title=document.createElement("span");title.className="component-title";title.textContent=n[1];const sub=document.createElement("span");sub.className="component-subtitle";sub.textContent=n[2];div.append(title,sub);div.addEventListener("click",()=>showFlow(order.indexOf(n[0])));div.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showFlow(order.indexOf(n[0]));}});$("components").append(div);});
+  $("diagramBackground").innerHTML=`<rect class="service-outline" x="275" y="320" width="590" height="510" rx="12"/><text x="455" y="345">${two?"Nested H-Net at stage 1":"Main network"}</text><text x="20" y="25">BYTE INTERFACE</text><text x="300" y="160">SELECT CONTEXTUAL POSITIONS</text><text x="605" y="160">RESTORE RESOLUTION</text><text x="925" y="160">BYTE DECODER</text>`;
+  const paths = two ? [
+    "M120 135V190","M220 237H300","M420 285V385","M420 480V565","M420 660V762H605","M722 715V660","M722 565V480","M722 385V285","M840 237H915","M1020 190V135"
+  ] : ["M120 135V190","M220 237H300","M420 285V612H605","M722 565V285","M840 237H915","M1020 190V135"];
+  $("edges").innerHTML=paths.map(d=>`<path class="edge flow-motion" d="${d}"/>`).join("")+
+    `<path class="edge skip" d="M220 210H260V145H780V190"/><text x="335" y="137" fill="#4f5d75">projected E⁰ skip [B,L₀,1024] → add</text>`+
+    (two?`<path class="edge skip" d="M540 430H570V630H605"/><text x="580" y="520">E¹ skip → add</text>`:"");
+  showFlow(flowIndex);renderCosts();
+}
+function showFlow(index){
+  flowIndex=index;
+  const n=flowNodes[index];
+  document.getElementById("world-full").querySelectorAll(".component").forEach(el=>el.classList.toggle("highlighted",el.dataset.id===n[0]));
+  $("diagramDetail").replaceChildren();
+  const heading=document.createElement("h3");heading.textContent=`${index+1}/${flowNodes.length} · ${n[1]}`;
+  const p=document.createElement("p");p.textContent=n[8];const link=document.createElement("a");link.href=sourceBase+n[9];link.textContent="Read the pinned source";link.target="_blank";link.rel="noopener noreferrer";$("diagramDetail").append(heading,p,link);
+  $("prevFlow").disabled=index===0;$("nextFlow").disabled=index===flowNodes.length-1;
+}
+function renderAngle(){
+  const degrees=Number($("angle").value),rad=degrees*Math.PI/180;
+  const result=HNetCore.route([1,0],[Math.cos(rad),Math.sin(rad)],$("convention").value);
+  $("angleValue").textContent=`${degrees}°`;$("angleVector").setAttribute("x2",240+145*Math.cos(rad));$("angleVector").setAttribute("y2",220-145*Math.sin(rad));
+  $("vectorLabel").setAttribute("x",Math.min(390,Math.max(65,230+145*Math.cos(rad))));$("vectorLabel").setAttribute("y",Math.max(40,200-145*Math.sin(rad)));$("vectorLabel").textContent="current";
+  $("angleMetrics").innerHTML=metric(fmt(result.cosine),"projected cosine")+metric(fmt(result.p),"boundary confidence p")+metric(result.boundary?"YES":"NO","select this position?");
+}
+function parseList(id){
+  const raw=$(id).value.trim();
+  if(!raw)throw new Error("Enter a nonempty list.");
+  const tokens=raw.split(/[\s,]+/);
+  if(tokens.length>16)throw new Error("Use at most 16 values for this teaching example.");
+  if(tokens.some(t=>t===""||!Number.isFinite(Number(t))))throw new Error("Use finite numbers separated by commas or spaces.");
+  return tokens.map(Number);
+}
+function renderTrace(){
+  try{
+    const p=parseList("scores"),v=parseList("values");
+    trace=HNetCore.reconstruct(p,v,$("convention").value,$("clamp").checked);
+    $("traceError").textContent="";$("position").disabled=false;$("advance").disabled=false;
+    $("position").max=p.length-1;if(Number($("position").value)>p.length-1)$("position").value=p.length-1;
+    const t=Number($("position").value),row=trace.rows[t];$("positionValue").textContent=t;
+    $("traceMetrics").innerHTML=metric(trace.retained,"retained contextual vectors")+metric(fmt(trace.length/trace.retained),"positions per selected vector");
+    $("traceChips").replaceChildren();
+    trace.rows.forEach(r=>{const chip=document.createElement("div");chip.className=`chip${r.boundary?" keep":""}${r.t===t?" current":""}`;chip.textContent=`${r.t}: ${fmt(r.ema,3)}`;const sub=document.createElement("small");sub.textContent=`p=${r.p} · ${r.boundary?"keep":"skip"}`;chip.append(sub);$("traceChips").append(chip);});
+    $("traceTable").querySelector("tbody").innerHTML=trace.rows.map(r=>`<tr class="${r.boundary?"selected ":""}${r.t===t?"current":""}"><td>${r.t}</td><td>${r.p}</td><td>${r.boundary?"yes":"no"}</td><td>${r.chunk}</td><td>${r.boundary?r.value:"ignored"}</td><td>${fmt(r.ema,6)}</td><td>${fmt(r.confidence)}</td></tr>`).join("");
+    $("traceTitle").textContent=`Position ${t} · ${row.boundary?"deeper update":"coarse state reused"}`;
+    $("traceExplanation").textContent=row.boundary?`p = ${row.p}; selected → chunk ${row.chunk}\nEffective EMA coefficient = ${fmt(row.effective,6)}\nEMA = ${fmt(row.effective,6)} × ${row.value} + ${fmt(1-row.effective,6)} × ${fmt(row.before,6)}\n    = ${fmt(row.ema,6)}\nSTE confidence c = ${row.confidence}; forward multiplier = 1\nRepeated value at position ${t} = ${fmt(row.ema,6)}`:`p = ${row.p}; not selected\nNo new coarse output is consumed.\nReuse chunk ${row.chunk}: ${fmt(row.ema,6)}\nSTE confidence c = 1 − p = ${row.confidence}\nForward multiplier stays 1.\nReal outer encoder/decoder still process this position.`;
+    plotEMA();renderLoss();
+  }catch(error){
+    if(!(error instanceof Error))throw error;
+    $("traceError").textContent=error.message;trace=null;$("position").disabled=true;$("advance").disabled=true;$("traceMetrics").textContent="No trace for invalid input.";$("traceChips").replaceChildren();$("traceTable").querySelector("tbody").replaceChildren();$("traceExplanation").textContent="Correct the input lists to calculate this example.";$("emaPlot").replaceChildren();$("lossMetrics").textContent="Ratio loss unavailable: correct the trace inputs.";$("lossPlot").replaceChildren();$("lossExplanation").textContent="";
+  }
+}
+function plotEMA(){
+  const values=trace.rows.map(r=>r.ema),min=Math.min(0,...values),max=Math.max(1,...values),x=i=>55+i*410/Math.max(1,trace.length-1),y=v=>195-(v-min)*150/(max-min);
+  let d=`M${x(0)} ${y(values[0])}`;for(let i=1;i<values.length;i++)d+=`H${x(i)}V${y(values[i])}`;
+  $("emaPlot").innerHTML=`<line class="axis" x1="55" y1="195" x2="475" y2="195"/><line class="axis" x1="55" y1="35" x2="55" y2="195"/><path class="curve" d="${d}"/>`+trace.rows.map(r=>`<circle class="point" cx="${x(r.t)}" cy="${y(r.ema)}" r="4"/><text x="${x(r.t)-5}" y="217">${r.t}</text>`).join("")+`<text x="10" y="45">${fmt(max,2)}</text><text x="10" y="195">${fmt(min,2)}</text><text x="135" y="240">original position → repeated coarse value</text>`;
+}
+function renderLoss(){
+  const N=Number($("target").value);$("targetValue").textContent=N;if(!trace)return;
+  const result=HNetCore.ratioLoss(trace.rows.map(r=>r.p),N,$("convention").value);
+  $("lossMetrics").innerHTML=metric(fmt(result.F),"F: actual retained fraction")+metric(fmt(result.G),"G: mean score")+metric(fmt(result.loss),"ratio loss");
+  $("lossExplanation").textContent=`Fixed-mask derivative with respect to G = ${fmt(result.dLdG)}. ${result.dLdG>0?"Gradient descent on this term favors decreasing G because F exceeds 1/N.":result.dLdG<0?"Gradient descent on this term favors increasing G because F is below 1/N.":"This term is locally flat in G for the current mask."} The language-model objective also supplies gradients.`;
+  const f=g=>N/(N-1)*((N-1)*g*g+(1-g)*(1-g)),x=g=>50+420*g,y=v=>195-150*v/N;
+  let d="";for(let i=0;i<=100;i++)d+=`${i?"L":"M"}${x(i/100)} ${y(f(i/100))}`;
+  $("lossPlot").innerHTML=`<line class="axis" x1="50" y1="195" x2="475" y2="195"/><path class="curve" d="${d}"/><circle class="point" cx="${x(1/N)}" cy="${y(1)}" r="5"/><text x="50" y="215">0</text><text x="468" y="215">1</text><text x="85" y="235">illustrative retained fraction F = G</text><text x="60" y="30">diagonal minimum at 1/N = ${fmt(1/N,3)}</text>`;
+}
+function renderCosts(){
+  const stages=Number($("stages").value),L=Number($("length").value),r0=Number($("ratio1").value),r1=Number($("ratio2").value);
+  $("lengthValue").textContent=L;$("ratio1Value").textContent=r0;$("ratio2Value").textContent=r1;$("ratio2").disabled=stages===1;
+  const c=HNetCore.costs(L,r0,r1,stages);
+  $("costMetrics").innerHTML=metric(fmt(c.inner,1),"approximate inner positions")+metric(fmt(c.linearFraction*100,2)+"%","inner position-wise work fraction")+metric(fmt(c.attentionFraction*100,2)+"%","inner attention interaction fraction");
+  const x=r=>50+(r-1)*420/15,y=f=>195-155*f;let linear="",square="";
+  for(let i=0;i<=100;i++){const r=1+i*15/100;linear+=`${i?"L":"M"}${x(r)} ${y(1/r)}`;square+=`${i?"L":"M"}${x(r)} ${y(1/r**2)}`;}
+  $("costPlot").innerHTML=`<line class="axis" x1="50" y1="195" x2="475" y2="195"/><path class="curve" d="${linear}"/><path d="${square}" fill="none" stroke="#ef8354" stroke-width="3"/><text x="60" y="27">ink 1/r · orange 1/r² (same width only)</text><text x="48" y="217">1</text><text x="460" y="217">16</text><text x="130" y="240">total compression ratio r</text>`;
+}
+$("byteText").addEventListener("input",renderBytes);$("stages").addEventListener("change",renderArchitecture);$("angle").addEventListener("input",renderAngle);
+$("convention").addEventListener("change",()=>{renderAngle();renderTrace();});
+["scores","values","position"].forEach(id=>$(id).addEventListener("input",renderTrace));$("clamp").addEventListener("change",renderTrace);$("target").addEventListener("input",renderLoss);
+["length","ratio1","ratio2"].forEach(id=>$(id).addEventListener("input",renderCosts));
+$("prevFlow").addEventListener("click",()=>showFlow(Math.max(0,flowIndex-1)));$("nextFlow").addEventListener("click",()=>showFlow(Math.min(flowNodes.length-1,flowIndex+1)));
+$("advance").addEventListener("click",()=>{if(trace){$("position").value=(Number($("position").value)+1)%trace.length;renderTrace();}});
+$("resetTrace").addEventListener("click",()=>{$("scores").value="1, 0.2, 0.8, 0.3, 0.6, 0.1, 0.9, 0.2";$("values").value="2, 99, 10, 99, -4, 99, 6, 99";$("position").value=0;$("clamp").checked=false;renderTrace();});
+const motionQuery=matchMedia("(prefers-reduced-motion: reduce)");
+if(motionQuery.matches){document.getElementById("world-full").classList.add("paused");$("pause").textContent="Resume flow";}
+$("pause").addEventListener("click",()=>{const paused=document.getElementById("world-full").classList.toggle("paused");$("pause").textContent=paused?"Resume flow":"Pause flow";});
+renderBytes();renderArchitecture();renderAngle();renderTrace();renderCosts();
+
+})();
+</script>
+<script src="reference-notes.js?v=illustrated-notes-2"></script>
+</body>
+</html>

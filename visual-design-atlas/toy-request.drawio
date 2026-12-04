@@ -1,0 +1,34 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="toy-request" name="Toy request path">
+    <mxGraphModel dx="1000" dy="600" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1100" pageHeight="850">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Invented request path - not an engine trace" style="text;html=0;align=left;fontSize=22;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="800" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="client" value="Client&#xa;3 input tokens" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#d5e8d4;strokeColor=#46745a;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="40" y="160" width="170" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="queue" value="Queue&#xa;pending request" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#dae8fc;strokeColor=#476a94;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="290" y="160" width="170" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="worker" value="Worker&#xa;toy computation" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#ffe6cc;strokeColor=#9b6634;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="540" y="160" width="170" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="response" value="Response&#xa;1 output token" style="rounded=1;whiteSpace=wrap;html=0;fillColor=#d5e8d4;strokeColor=#46745a;fontSize=16;" vertex="1" parent="1">
+          <mxGeometry x="790" y="160" width="170" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="submit" value="enqueue" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=0;" edge="1" parent="1" source="client" target="queue">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="admit" value="admit" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=0;" edge="1" parent="1" source="queue" target="worker">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="emit" value="emit" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=0;" edge="1" parent="1" source="worker" target="response">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

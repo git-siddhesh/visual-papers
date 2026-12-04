@@ -1,0 +1,13 @@
+Figure: Figure 2, new_product.png (unmodified).
+Work: Dynamic Chunking for End-to-End Hierarchical Sequence Modeling.
+Authors: Sukjun Hwang, Brandon Wang, Albert Gu (2025).
+Version: arXiv:2507.07955v2, 15 July 2025.
+Source: https://arxiv.org/html/2507.07955v2/new_product.png
+Caption: https://arxiv.org/html/2507.07955v2#S2.F2
+License declaration: https://arxiv.org/abs/2507.07955v2
+License: Creative Commons Attribution 4.0 International.
+Terms: https://creativecommons.org/licenses/by/4.0/
+Retrieved for this lesson's primary-source audit on 2026-11-18.
+Changes: none to image; responsive display and original explanatory caption
+are supplied by this lesson. Attribution does not imply author endorsement.
+SHA256: 610d025849f3d29e44adaa686b5ca667228c2f8a0e5f26e5296bfb69a1e42b82

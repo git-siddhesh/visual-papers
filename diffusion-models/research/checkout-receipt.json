@@ -1,0 +1,113 @@
+{
+  "LDM": {
+    "license_file": "LICENSE",
+    "sparse_paths": [
+      "ldm",
+      "configs"
+    ],
+    "status": "cloned",
+    "repo": "CompVis/latent-diffusion",
+    "commit": "a506df5756472e2ebaf9078affdde2c4f1502cd4"
+  },
+  "MDLM": {
+    "license_file": "LICENSE",
+    "sparse_paths": [
+      "configs",
+      "models"
+    ],
+    "status": "cloned",
+    "repo": "kuleshov-group/mdlm",
+    "commit": "c112c526d193436838c98d81455ee51f90309470"
+  },
+  "EDM": {
+    "license_file": "LICENSE.txt",
+    "sparse_paths": [
+      "training",
+      "torch_utils"
+    ],
+    "status": "cloned",
+    "repo": "NVlabs/edm",
+    "commit": "008a4e5316c8e3bfe61a62f874bddba254295afb"
+  },
+  "LLaDA": {
+    "license_file": null,
+    "sparse_paths": [
+      "assets",
+      "configs"
+    ],
+    "status": "cloned",
+    "repo": "ML-GSAI/LLaDA",
+    "commit": "9182493720ed723ef8031210d85959364e51cbe0"
+  },
+  "DeepSpec": {
+    "license_file": "LICENSE",
+    "sparse_paths": [
+      "config",
+      "deepspec",
+      "scripts",
+      "assets"
+    ],
+    "status": "cloned",
+    "repo": "deepseek-ai/DeepSpec",
+    "commit": "005e03b81cec38b7da6399833d609ee89a2587f2"
+  },
+  "Dream": {
+    "license_file": "LICENSE",
+    "sparse_paths": [
+      "src",
+      "assets"
+    ],
+    "status": "cloned",
+    "repo": "HKUNLP/Dream",
+    "commit": "31f94a60d187e3fd481fee3bbc2c732eb94a879c"
+  },
+  "EAGLE": {
+    "license_file": "LICENSE",
+    "sparse_paths": [
+      "eagle",
+      "assets"
+    ],
+    "status": "cloned",
+    "repo": "SafeAILab/EAGLE",
+    "commit": "cb7e0841fe0c206c6ed74a197ad5e2a1f13f5a2b"
+  },
+  "DiT": {
+    "license_file": "LICENSE.txt",
+    "sparse_paths": [
+      "diffusion"
+    ],
+    "status": "cloned",
+    "repo": "facebookresearch/DiT",
+    "commit": "ed81ce2229091fd4ecc9a223645f95cf379d582b"
+  },
+  "BlockDiffusion": {
+    "license_file": "LICENSE",
+    "sparse_paths": [
+      "configs",
+      "models"
+    ],
+    "status": "cloned",
+    "repo": "kuleshov-group/bd3lms",
+    "commit": "1c3e8f43d88dfbcee5ff2aa6932a9e74b31ae1d7"
+  },
+  "DDPM": {
+    "license_file": null,
+    "sparse_paths": [
+      "diffusion_tf"
+    ],
+    "status": "cloned",
+    "repo": "hojonathanho/diffusion",
+    "commit": "1e0dceb3b3495bbe19116a5e1b3596cd0706c543"
+  },
+  "DFlash": {
+    "license_file": "LICENSE",
+    "sparse_paths": [
+      "dflash",
+      "docs",
+      "assets"
+    ],
+    "status": "cloned",
+    "repo": "z-lab/dflash",
+    "commit": "07ebd93db9f472af339b644bb70221ad8428328a"
+  }
+}

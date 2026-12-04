@@ -1,0 +1,101 @@
+{
+  "researched_on": "2026-11-13",
+  "mechanism_refresh_on": "2026-11-16",
+  "illustrated_refresh_on": "2026-11-17",
+  "official_figure_registry": "assets/official/provenance.json",
+  "refresh_method": "Public pinned source-file inspection by serving-source-research; no engines, benchmark reproduction or fork implementation audit. General frontend-to-output lifecycles are explanatory synthesis, not a fully traced call graph.",
+  "evidence_kind": "Primary-source research; no engine execution or benchmark reproduction",
+  "sources": [
+    {
+      "id": "vllm-paper",
+      "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+      "url": "https://arxiv.org/abs/2309.06180",
+      "supports": "Original paging and block-table concept; historical paper, not current kernel ABI"
+    },
+    {
+      "id": "vllm-paging",
+      "title": "vLLM paged attention documentation",
+      "url": "https://docs.vllm.ai/en/latest/design/paged_attention/",
+      "supports": "Historical kernel documentation and current attention-backend distinction",
+      "mutable": true
+    },
+    {
+      "id": "vllm-prefix",
+      "title": "vLLM automatic prefix caching",
+      "url": "https://docs.vllm.ai/en/latest/design/prefix_caching/",
+      "supports": "Block-hash prefix reuse; docs describe full blocks, while pinned code also has partial-entry paths. Do not generalize the docs' restriction to every current mode.",
+      "mutable": true
+    },
+    {
+      "id": "vllm-scheduler",
+      "title": "vLLM V1 scheduler snapshot",
+      "url": "https://github.com/vllm-project/vllm/blob/4dd68d139757b84757d126b7ca279e12d39e91e5/vllm/v1/core/sched/scheduler.py",
+      "supports": "Token-budget loop; conceptual prefill/decode need not be separate scheduler queues"
+    },
+    {
+      "id": "sglang-paper",
+      "title": "SGLang: Efficient Execution of Structured Language Model Programs",
+      "url": "https://arxiv.org/abs/2312.07104",
+      "supports": "RadixAttention prefix reuse and original system design"
+    },
+    {
+      "id": "sglang-radix",
+      "title": "SGLang radix cache snapshot",
+      "url": "https://github.com/sgl-project/sglang/blob/5792cf6e5e11aebc62d41cf19828f615a8fa7e0a/python/sglang/srt/mem_cache/radix_cache.py",
+      "supports": "Token-key radix tree, page-aligned prefix matching, locking and evictable leaves"
+    },
+    {
+      "id": "flashstates",
+      "title": "FlashStates upstream snapshot",
+      "url": "https://github.com/FutureMLS-Lab/FlashStates/tree/e2ea9a7864b41081a0147a3968e73bd5c6875a7d",
+      "supports": "Hybrid state units, exact processed-end checkpointing, dependency-aware management, optional Mooncake tier"
+    },
+    {
+      "id": "vllm-partial-cow",
+      "title": "Pinned partial block entries, references and writable-block rules",
+      "url": "https://github.com/vllm-project/vllm/blob/4dd68d139757b84757d126b7ca279e12d39e91e5/vllm/v1/core/block_pool.py#L459",
+      "supports": "cache_partial_block at lines 459-490; references/writable checks near lines 774-824",
+      "limitation": "Exact model/configuration enabling newer partial-hit paths was not verified."
+    },
+    {
+      "id": "vllm-cow-manager",
+      "title": "Pinned cache manager copy-on-write",
+      "url": "https://github.com/vllm-project/vllm/blob/4dd68d139757b84757d126b7ca279e12d39e91e5/vllm/v1/core/single_type_kv_cache_manager.py#L560",
+      "supports": "_apply_cow redirects partial hits to private blocks and queues copies; not a claim that classic full-block sharing always triggers a copy."
+    },
+    {
+      "id": "sglang-policy",
+      "title": "Pinned SGLang scheduling policies",
+      "url": "https://github.com/sgl-project/sglang/blob/5792cf6e5e11aebc62d41cf19828f615a8fa7e0a/python/sglang/srt/managers/schedule_policy.py#L166",
+      "supports": "Cache-aware and cache-agnostic scheduling choices; exact policies are configuration-sensitive"
+    },
+    {
+      "id": "flashstates-changes",
+      "title": "Pinned FlashStates changes and option descriptions",
+      "url": "https://github.com/FutureMLS-Lab/FlashStates/blob/e2ea9a7864b41081a0147a3968e73bd5c6875a7d/docs/what-flashstate-changes.md",
+      "supports": "Exact-end checkpoint, prefill export, state-aware GDS/leaf ordering, compact speculative layout, host-tier options; based on vLLM v0.33.0 with options off by default except described fixes",
+      "limitation": "Option names are source-read, not tested setup commands; fork enforcement code was not audited."
+    },
+    {
+      "id": "flashstates-benchmark-scope",
+      "title": "Pinned FlashStates baseline and benchmark scope",
+      "url": "https://github.com/FutureMLS-Lab/FlashStates/blob/e2ea9a7864b41081a0147a3968e73bd5c6875a7d/benchmarks/README.md",
+      "supports": "Version-specific baselines, including SGLang v0.5.23; lesson intentionally publishes no measured leaderboard"
+    },
+    {
+      "id": "flashattention-paper",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+      "url": "https://arxiv.org/abs/2205.14135",
+      "supports": "Algorithm background: IO-aware tiling/online softmax is a different layer from paged KV addressing and is unrelated to FlashStates naming",
+      "verification": "Bibliographic background reference; not newly fetched in the 2026-11-16 pinned-code refresh"
+    },
+    {
+      "id": "flashstates-paper",
+      "title": "FlashStates release paper",
+      "url": "https://github.com/FutureMLS-Lab/FlashStates/blob/e2ea9a7864b41081a0147a3968e73bd5c6875a7d/docs/FlashStates_Release.pdf",
+      "supports": "Sections 3-4 and appendices G/H: capture conditions, copy-on-write reuse, limited in-chunk export; baseline behavior is version-specific"
+    }
+  ],
+  "simulation_provenance": "All numeric workloads, token labels, allocation order and checkpoint grids in this lesson are invented teaching inputs. They are not engine measurements.",
+  "licensing": "Lesson prose and teaching diagrams are newly authored. Three explicitly labeled, unmodified official documentation PNGs are now vendored under pinned repository Apache-2.0 licenses with local license texts and FlashStates NOTICE. Figure URLs, revisions, hashes, sizes, dimensions and interpretation are recorded in assets/official/provenance.json. The SGLang authors' radix blog figure is linked, not rehosted, because applicable image reuse rights were not established. No upstream code or paper PDF is vendored."
+}
