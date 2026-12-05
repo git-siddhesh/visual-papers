@@ -388,7 +388,7 @@
   tbody tr.row-hover { background: var(--tint-cyan) !important; }
   th { background: var(--bg-alt); color: var(--text-dim); font-weight: 700; font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; }
   td.num, th.num { text-align: right; font-family: var(--font-mono); }
-  tr.hl-gar { background: #fff4ed !important; border-left: 3px solid var(--gar-fill); }
+  tr.hl-gar { background: var(--tint-gar); border-left: 3px solid var(--gar-fill); }
   tr.hl-gar td { color: var(--text); font-weight: 600; }
 
   /* Micro-Challenges */
@@ -535,8 +535,10 @@
     border-bottom: 1px solid #fda4af; font-weight: 600;
   }
 </style>
+  <script>(function(){try{var d=document.documentElement,n="light";d.setAttribute("data-lg-natural-theme",n);var t=localStorage.getItem("vp_theme_mode"),m=(t==="dark"||t==="light"||t==="minimal")?t:n;d.setAttribute("data-theme",m);d.setAttribute("data-lg-mode",m);d.setAttribute("data-lg-theme",m==="dark"?"dark":"light");var s=localStorage.getItem("vp_motion_scale"),r=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(s==="0"||(s===null&&r)){d.setAttribute("data-lg-motion","off");d.style.setProperty("--lg-scale","0");}else if(s==="1"||s==="1.5"||s==="2"){d.style.setProperty("--lg-scale",s);}}catch(_){}})();</script>
 <link rel="stylesheet" href="../assets/liquid-glass.css">
 <script src="../assets/liquid-glass.js" defer></script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141b26'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='800' fill='%2338bdf8'%3EVP%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 <noscript><div class="ns-banner">JavaScript is disabled. Equations, narrative text, and verified paper tables remain readable, while interactive Canvas playgrounds require JavaScript.</div></noscript>
@@ -1633,9 +1635,10 @@
   "use strict";
 
   // =========================================================================
-  // GLOBAL STATE, LIGHT EDITORIAL THEME, MOTION PAUSE, DPR HELPER, SCROLL SPY
+  // GLOBAL STATE, REACTIVE THEME (DARK / LIGHT / MINIMAL), MOTION PAUSE, DPR
   // =========================================================================
-  const THEME = {
+  const LIGHT_THEME = {
+    isDark: false,
     canvasBg: "#fcfbf8",
     cardBg: "#ffffff",
     wellBg: "#f4f1ea",
@@ -1643,11 +1646,16 @@
     border: "#cbd5e1",
     cardBorder: "#d6d3c9",
     grid: "rgba(15, 23, 42, 0.08)",
+    contour: "rgba(15, 23, 42, 0.045)",
     zero: "rgba(15, 23, 42, 0.34)",
     text: "#18202c",
     textBody: "#2b3545",
     textDim: "#475569",
     resultant: "#0f172a",
+    sphereHi: "#ffffff",
+    sphereMid: "#f3efe6",
+    sphereLo: "#e5dfd3",
+    haloStroke: "#ffffff",
     cyan: "#0369a1",
     gar: "#c2410c",
     garFill: "#ea580c",
@@ -1661,7 +1669,48 @@
     sky: "#1d4ed8",
     slate: "#64748b"
   };
+  const DARK_THEME = {
+    isDark: true,
+    canvasBg: "#0d1324",
+    cardBg: "#131c33",
+    wellBg: "#0b1020",
+    trackBg: "#1e293b",
+    border: "#334155",
+    cardBorder: "#293548",
+    grid: "rgba(148, 163, 184, 0.14)",
+    contour: "rgba(148, 163, 184, 0.09)",
+    zero: "rgba(148, 163, 184, 0.42)",
+    text: "#eef2ff",
+    textBody: "#cbd5e1",
+    textDim: "#94a3b8",
+    resultant: "#f8fafc",
+    sphereHi: "#243252",
+    sphereMid: "#151f38",
+    sphereLo: "#0b1122",
+    haloStroke: "#0d1324",
+    cyan: "#38bdf8",
+    gar: "#fb923c",
+    garFill: "#f97316",
+    gold: "#fbbf24",
+    goldFill: "#f59e0b",
+    coral: "#fb7185",
+    emerald: "#34d399",
+    violet: "#a78bfa",
+    teal: "#2dd4bf",
+    pink: "#e879f9",
+    sky: "#60a5fa",
+    slate: "#94a3b8"
+  };
+  function isDarkCanvasMode() {
+    const d = document.documentElement;
+    return d.getAttribute("data-lg-mode") === "dark" || d.getAttribute("data-theme") === "dark";
+  }
+  const THEME = Object.assign({}, isDarkCanvasMode() ? DARK_THEME : LIGHT_THEME);
+  function syncCanvasTheme() {
+    Object.assign(THEME, isDarkCanvasMode() ? DARK_THEME : LIGHT_THEME);
+  }
   window.__THEME = THEME;
+  window.__syncCanvasTheme = syncCanvasTheme;
 
   const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.GLOBAL_PAUSED = !!prefersReduced;
@@ -1842,7 +1891,7 @@
     ctx.fillRect(0, 0, w, h);
 
     // Subtle warm drafting contours
-    ctx.strokeStyle = "rgba(15, 23, 42, 0.045)";
+    ctx.strokeStyle = THEME.contour;
     ctx.lineWidth = 1;
     for (let i = 0; i < 6; i++) {
       const y0 = 28 + i * 38;
@@ -2060,12 +2109,13 @@
   }
 
   function renderLab1AssignControls() {
+    const TASK_TEXT_VARS = ["var(--cyan)", "var(--gold)", "var(--coral)", "var(--emerald)"];
     lab1AssignWrap.innerHTML = "";
     for (let m = 0; m < 8; m++) {
       const t = lab1TaskIds[m];
       const row = document.createElement("div");
       row.className = "assign-row";
-      row.innerHTML = `<span><strong style="color:${TASK_COLORS[t]}">${TASK_LABELS[t]}</strong> &middot; g&#771;<sub>${m + 1}</sub></span>`;
+      row.innerHTML = `<span><strong style="color:${TASK_TEXT_VARS[t]}">${TASK_LABELS[t]}</strong> &middot; g&#771;<sub>${m + 1}</sub></span>`;
       const picks = document.createElement("div");
       picks.className = "exp-picks";
       for (let e = 0; e < 4; e++) {
@@ -2423,11 +2473,11 @@
       return { sx: cx + xr * R, sy: cy - yr * R, depth };
     };
 
-    // Soft porcelain 3D sphere shading
+    // Soft 3D sphere shading (adaptive dark / light)
     const sphGrad = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.35, R * 0.1, cx, cy, R);
-    sphGrad.addColorStop(0, "#ffffff");
-    sphGrad.addColorStop(0.75, "#f3efe6");
-    sphGrad.addColorStop(1, "#e5dfd3");
+    sphGrad.addColorStop(0, THEME.sphereHi);
+    sphGrad.addColorStop(0.75, THEME.sphereMid);
+    sphGrad.addColorStop(1, THEME.sphereLo);
     ctx.fillStyle = sphGrad;
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = THEME.border; ctx.lineWidth = 1.2;
@@ -3511,12 +3561,15 @@
   if (window.GLOBAL_PAUSED) { for (let i = 0; i < 380; i++) stepToy(); }
   requestAnimationFrame(tick);
 
-  window.addEventListener("resize", () => {
+  function rerenderMainCanvases() {
+    syncCanvasTheme();
     drawHero();
     renderLab1();
     renderLab2();
     renderLab3();
-  });
+  }
+  window.addEventListener("resize", rerenderMainCanvases);
+  window.addEventListener("lg:themechange", rerenderMainCanvases);
 })();
 </script>
 <script>
@@ -4289,7 +4342,31 @@
   });
   document.getElementById("lab5-sweep-canvas").addEventListener("pointerleave", hideTip);
 
+  function syncLab5MethodColors() {
+    const dark = window.__THEME && window.__THEME.isDark;
+    Object.assign(DATA.methodColors, dark
+      ? {
+          "Baseline":  "#94a3b8",
+          "CAGrad":    "#38bdf8",
+          "GAR":       "#fb923c",
+          "STGC":      "#2dd4bf",
+          "LoadPen":   "#e879f9",
+          "SwitchAux": "#fbbf24",
+          "STGC+Load": "#60a5fa"
+        }
+      : {
+          "Baseline":  "#64748b",
+          "CAGrad":    "#0369a1",
+          "GAR":       "#c2410c",
+          "STGC":      "#0f766e",
+          "LoadPen":   "#a21caf",
+          "SwitchAux": "#b45309",
+          "STGC+Load": "#1d4ed8"
+        });
+  }
   function renderLab5() {
+    if (window.__syncCanvasTheme) window.__syncCanvasTheme();
+    syncLab5MethodColors();
     if (curLab5 === "t1a") renderLab5T1a();
     else if (curLab5 === "pareto") renderLab5Pareto();
     else if (curLab5 === "fig2") renderLab5Fig2();
@@ -4297,6 +4374,7 @@
   }
   renderLab5();
   window.addEventListener("resize", renderLab5);
+  window.addEventListener("lg:themechange", renderLab5);
 
   // =========================================================================
   // LAB 6: CHECK-YOUR-INTUITION MICRO-CHALLENGES

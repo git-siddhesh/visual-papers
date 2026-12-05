@@ -11,6 +11,7 @@
 <meta property="og:url" content="https://git-siddhesh.github.io/visual-papers/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title="Visual Papers RSS — Siddhesh Dosi" href="./feed.xml">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141b26'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='800' fill='%2338bdf8'%3EVP%3C/text%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #faf9f6;
@@ -329,6 +330,7 @@
   }
   footer a { color: var(--ink); font-weight: 600; }
 </style>
+  <script>(function(){try{var d=document.documentElement,n="light";d.setAttribute("data-lg-natural-theme",n);var t=localStorage.getItem("vp_theme_mode"),m=(t==="dark"||t==="light"||t==="minimal")?t:n;d.setAttribute("data-theme",m);d.setAttribute("data-lg-mode",m);d.setAttribute("data-lg-theme",m==="dark"?"dark":"light");var s=localStorage.getItem("vp_motion_scale"),r=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(s==="0"||(s===null&&r)){d.setAttribute("data-lg-motion","off");d.style.setProperty("--lg-scale","0");}else if(s==="1"||s==="1.5"||s==="2"){d.style.setProperty("--lg-scale",s);}}catch(_){}})();</script>
 <link rel="stylesheet" href="./assets/liquid-glass.css">
 <script src="./assets/liquid-glass.js" defer></script>
 </head>
@@ -684,10 +686,21 @@
   window.addEventListener("pointermove", e => { ptrX = e.clientX; ptrY = e.clientY; }, { passive: true });
 
   // Featured GAR mini-canvas: 4 coherent task clusters orbiting cleanly
-  const FEAT_COLS = ["#0369a1", "#d97706", "#be123c", "#047857"];
+  const FEAT_COLS_LIGHT = ["#0369a1", "#d97706", "#be123c", "#047857"];
+  const FEAT_COLS_DARK  = ["#38bdf8", "#fbbf24", "#fb7185", "#34d399"];
   const FEAT_ANGS = [-0.3, 1.25, 2.8, -1.85];
+  function isDarkTheme() {
+    const d = document.documentElement;
+    return d.getAttribute("data-lg-mode") === "dark" || d.getAttribute("data-theme") === "dark";
+  }
+  window.addEventListener("lg:themechange", () => {
+    drawFeaturedPreview(tPhase);
+    drawBgField(tPhase);
+  });
   function drawFeaturedPreview(t) {
     if (!previewCanvas) return;
+    const dark = isDarkTheme();
+    const cols = dark ? FEAT_COLS_DARK : FEAT_COLS_LIGHT;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = previewCanvas.getBoundingClientRect();
     const w = Math.max(260, Math.round(rect.width || 380)), h = 220;
@@ -696,16 +709,16 @@
     }
     const ctx = previewCanvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#fcfbf8"; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = dark ? "#0f1525" : "#fcfbf8"; ctx.fillRect(0, 0, w, h);
 
     const pad = 12, cw = (w - pad * 3) / 2, ch = (h - pad * 3) / 2;
     for (let k = 0; k < 4; k++) {
       const col = k % 2, row = Math.floor(k / 2);
       const x = pad + col * (cw + pad), y = pad + row * (ch + pad);
-      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#e2dfd7"; ctx.lineWidth = 1;
+      ctx.fillStyle = dark ? "#161f36" : "#ffffff"; ctx.strokeStyle = dark ? "rgba(148, 163, 184, 0.22)" : "#e2dfd7"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 10); ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = FEAT_COLS[k]; ctx.font = "700 10px JetBrains Mono, monospace";
+      ctx.fillStyle = cols[k]; ctx.font = "700 10px JetBrains Mono, monospace";
       ctx.fillText(`EXPERT E${k + 1}`, x + 10, y + 17);
 
       const cx = x + cw * 0.5, cy = y + ch * 0.58;
@@ -715,13 +728,13 @@
         const ox = cx + (j - 1.5) * 14, oy = cy + ((j % 2) * 10 - 5);
         const a = baseA + Math.sin(t * 1.4 + j + k) * 0.06;
         const len = 18;
-        ctx.strokeStyle = FEAT_COLS[k]; ctx.lineWidth = 2; ctx.lineCap = "round";
+        ctx.strokeStyle = cols[k]; ctx.lineWidth = 2; ctx.lineCap = "round";
         ctx.beginPath(); ctx.moveTo(ox - Math.cos(a) * len * 0.4, oy - Math.sin(a) * len * 0.4);
         ctx.lineTo(ox + Math.cos(a) * len * 0.6, oy + Math.sin(a) * len * 0.6); ctx.stroke();
       }
       // Subtle resultant pulse halo
       const rLen = 28;
-      ctx.strokeStyle = "rgba(15, 23, 42, 0.22)"; ctx.lineWidth = 4;
+      ctx.strokeStyle = dark ? "rgba(226, 232, 240, 0.28)" : "rgba(15, 23, 42, 0.22)"; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(cx - Math.cos(baseA) * 10, cy - Math.sin(baseA) * 10);
       ctx.lineTo(cx + Math.cos(baseA) * rLen, cy + Math.sin(baseA) * rLen); ctx.stroke();
     }
@@ -729,6 +742,7 @@
 
   let tPhase = 0;
   function drawBgField(t) {
+    const dark = isDarkTheme();
     bgCtx.clearRect(0, 0, bw, bh);
     const step = 64;
     bgCtx.lineWidth = 1.1;
@@ -741,8 +755,10 @@
         const ang = influence > 0.01 ? waveA * (1 - influence * 0.7) + Math.atan2(dy, dx) * (influence * 0.7) : waveA;
         const len = 8 + influence * 7;
         bgCtx.strokeStyle = influence > 0.15
-          ? `rgba(234, 88, 12, ${(0.07 + influence * 0.22).toFixed(3)})`
-          : "rgba(15, 23, 42, 0.055)";
+          ? (dark
+            ? `rgba(167, 139, 250, ${(0.12 + influence * 0.30).toFixed(3)})`
+            : `rgba(234, 88, 12, ${(0.07 + influence * 0.22).toFixed(3)})`)
+          : (dark ? "rgba(148, 163, 184, 0.12)" : "rgba(15, 23, 42, 0.055)");
         bgCtx.beginPath();
         bgCtx.moveTo(x - Math.cos(ang) * len * 0.5, y - Math.sin(ang) * len * 0.5);
         bgCtx.lineTo(x + Math.cos(ang) * len * 0.5, y + Math.sin(ang) * len * 0.5);
@@ -750,6 +766,11 @@
       }
     }
   }
+
+  window.addEventListener("lg:themechange", () => {
+    drawBgField(tPhase);
+    drawFeaturedPreview(tPhase);
+  });
 
   function frame() {
     if (!paused) {

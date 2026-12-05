@@ -9,13 +9,15 @@
   <script defer src="models.js"></script>
   <script defer src="catalog.js"></script>
   <script defer src="app.js"></script>
+  <script>(function(){try{var d=document.documentElement,n="light";d.setAttribute("data-lg-natural-theme",n);var t=localStorage.getItem("vp_theme_mode"),m=(t==="dark"||t==="light"||t==="minimal")?t:n;d.setAttribute("data-theme",m);d.setAttribute("data-lg-mode",m);d.setAttribute("data-lg-theme",m==="dark"?"dark":"light");var s=localStorage.getItem("vp_motion_scale"),r=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(s==="0"||(s===null&&r)){d.setAttribute("data-lg-motion","off");d.style.setProperty("--lg-scale","0");}else if(s==="1"||s==="1.5"||s==="2"){d.style.setProperty("--lg-scale",s);}}catch(_){}})();</script>
   <link rel="stylesheet" href="../assets/liquid-glass.css">
   <script src="../assets/liquid-glass.js" defer></script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141b26'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='800' fill='%2338bdf8'%3EVP%3C/text%3E%3C/svg%3E">
 </head>
 <body>
   <a class="skip" href="#gallery">Skip to live examples</a>
   <header>
-    <div class="topline"><a href="../INDEX.md">Concept Learning</a><button id="motion" type="button" aria-pressed="true">Motion: on</button></div>
+    <div class="topline"><a href="../">Visual Papers</a><button id="motion" type="button" aria-pressed="true">Motion: on</button></div>
     <h1>Different ideas need<br><em>different pictures.</em></h1>
     <p class="intro">An equation is not a building. A queue is not a city. A tensor is not just a cube with a label. Explore thirteen different ways to make an explanation visible.</p>
     <p><a class="read-report" href="README.md">Read the research, tools and Claude skills guide</a></p>

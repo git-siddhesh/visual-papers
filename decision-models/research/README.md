@@ -17,7 +17,7 @@ Scope (user-confirmed 2026-11-20): Decision Transformer family plus RL and offli
 | [08-gap-research-report.md](./08-gap-research-report.md) | Seven gap areas: sequential OPE, imitation, ranking, reward-model feedback, cross-embodiment robotics, five DT variants and six newer offline-RL methods | research-phase snapshot; website verification recorded separately |
 | [critic-1.md](./critic-1.md) | Critic review of 00, 01, 03-07 | applied where marked |
 
-Source clones are outside OneDrive: `~\.copilot\session-state\14c48ac6-7170-4cd0-8c15-8482eb592b94\files\decision-models\repos`.
+Source clones are maintained locally outside cloud-synced folders during verification.
 
 ## Rules the lesson must obey
 

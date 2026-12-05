@@ -65,8 +65,8 @@
         ${[1, 2, 3, 4].map(t => text(55 + t * 52, 282, t, "fine") + text(34, 265 - t * 48, t, "fine")).join("")}
         ${points.map(([x, y], i) => `<circle cx="${60 + x * 52}" cy="${260 - y * 48}" r="${i === chosen ? 10 : 6}" fill="${i === chosen ? "#9c3574" : "#b9c9e6"}"/>${text(74 + x * 52, 264 - y * 48, String.fromCharCode(65 + i), "fine")}`).join("")}
         ${text(365, 60, `Vector ${label}`, "big")}${text(365, 95, "Linked channel values", "fine")}
-        <rect x="365" y="125" width="${a * 43}" height="28" fill="#245aca"/><rect x="365" y="180" width="${b * 43}" height="28" fill="#9c3574"/>
-        ${text(365, 119, `x = ${a}`, "fine")}${text(365, 174, `y = ${b}`, "fine")}${text(365, 250, `‖v‖ = ${Math.hypot(a, b).toFixed(3)}`, "mono")}`, "Selected toy vector linked between a scatter plot, channel bars and its numeric norm");
+        <rect x="365" y="128" width="${a * 43}" height="26" fill="#245aca"/><rect x="365" y="186" width="${b * 43}" height="26" fill="#9c3574"/>
+        ${text(365, 118, `x = ${a}`, "fine")}${text(365, 176, `y = ${b}`, "fine")}${text(365, 250, `‖v‖ = ${Math.hypot(a, b).toFixed(3)}`, "mono")}`, "Selected toy vector linked between a scatter plot, channel bars and its numeric norm");
       readout.textContent = `Selected ${label}: [${a},${b}], norm ${Math.hypot(a, b).toFixed(3)}. Invented vectors, not model activations or causal evidence.`;
     });
   };
@@ -157,7 +157,7 @@
     const scroll = screen.querySelector(".story-screen"), figure = screen.querySelector(".story-figure");
     function update() {
       let visual = "";
-      if (step <= 1) visual = (step === 0 ? scores : weights).map((value, i) => `<rect x="45" y="${55 + i * 73}" width="${step === 0 ? value * 85 + 2 : value * 270}" height="32" fill="${i === 1 ? "#9c3574" : "#245aca"}"/>${text(45, 45 + i * 73, `${String.fromCharCode(65 + i)}: ${value.toFixed(3)}`, "fine")}`).join("");
+      if (step <= 1) visual = (step === 0 ? scores : weights).map((value, i) => `<rect x="45" y="${58 + i * 74}" width="${step === 0 ? value * 85 + 2 : value * 270}" height="28" fill="${i === 1 ? "#9c3574" : "#245aca"}"/>${text(45, 46 + i * 74, `${String.fromCharCode(65 + i)}: ${value.toFixed(3)}`, "fine")}`).join("");
       if (step === 2) visual = weights.map((weight, i) => text(35, 80 + i * 70, `${weight.toFixed(3)} × ${values[i]} = ${(weight * values[i]).toFixed(3)}`, "mono")).join("");
       if (step === 3) visual = text(35, 110, "Σ aᵢvᵢ =", "big") + text(35, 180, result.toFixed(4), "big") + text(35, 250, "One result, three contributions.", "fine");
       figure.innerHTML = `<svg viewBox="0 0 320 320" role="img" aria-label="Narrative-linked attention arithmetic">${visual}</svg>`;

@@ -319,6 +319,7 @@ html[data-paused="true"] * { animation-play-state: paused !important; }
   .diagram-caption { font-size: .65rem; }
 }
 </style>
+  <script>(function(){try{var d=document.documentElement,n="dark";d.setAttribute("data-lg-natural-theme",n);var t=localStorage.getItem("vp_theme_mode"),m=(t==="dark"||t==="light"||t==="minimal")?t:n;d.setAttribute("data-theme",m);d.setAttribute("data-lg-mode",m);d.setAttribute("data-lg-theme",m==="dark"?"dark":"light");var s=localStorage.getItem("vp_motion_scale"),r=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(s==="0"||(s===null&&r)){d.setAttribute("data-lg-motion","off");d.style.setProperty("--lg-scale","0");}else if(s==="1"||s==="1.5"||s==="2"){d.style.setProperty("--lg-scale",s);}}catch(_){}})();</script>
 <link rel="stylesheet" href="../assets/liquid-glass.css">
 <script src="../assets/liquid-glass.js" defer></script>
 </head>
@@ -445,7 +446,7 @@ html[data-paused="true"] * { animation-play-state: paused !important; }
             <div class="table-wrap">
               <table class="data-table"><caption>Path probabilities, not sample counts</caption><thead><tr><th scope="col">Path</th><th scope="col">Logger</th><th scope="col">Target</th><th scope="col">Logged return</th></tr></thead><tbody id="ope-table"></tbody></table>
             </div>
-            <p class="caption">Exact population means in a four-path toy. An individual weighted path can exceed the possible return range; it is a contribution, not a payoff prediction. <a href="research/verification/09_gap_examples_output.json">Calculation receipt</a></p>
+            <p class="caption">Exact population means in a four-path toy. An individual weighted path can exceed the possible return range; it is a contribution, not a payoff prediction. <a href="research/README.md">Verification notes</a></p>
           </div>
           <details class="deep">
             <summary>Equations, fitted values, and choosing a policy</summary>
@@ -597,7 +598,7 @@ html[data-paused="true"] * { animation-play-state: paused !important; }
             </div>
             <div id="dataset-bars" class="dataset-bars" aria-label="Buffer transition counts on a common scale"></div>
             <p id="data-caption" class="caption"></p>
-            <p class="caption">Complete episodes end at terminal or timeout flags; tail transitions are included in file totals but not in complete episode averages. File measurements are not rollout performance. <a href="research/verification/10_d4rl_counts.py">Recount script</a> · <a href="research/verification/10_d4rl_counts_output.json">15-file receipt</a></p>
+            <p class="caption">Complete episodes end at terminal or timeout flags; tail transitions are included in file totals but not in complete episode averages. File measurements are not rollout performance. <a href="research/03-data-config-training.md">D4RL recount notes</a></p>
           </div>
           <div class="panel evidence-panel">
             <div class="panel-head"><div><p class="eyebrow">Versioned evidence</p><h3>Three parameter counts, not one</h3></div><span class="tag real">CPU checked</span></div>
@@ -606,7 +607,7 @@ html[data-paused="true"] * { animation-play-state: paused !important; }
               <tbody><tr><th scope="row">Original Gym DT (Hopper shape)</th><td>11 / 3</td><td>1,000</td><td>727,695</td></tr><tr><th scope="row">Hugging Face 4.49.0 (matched Hopper)</th><td>11 / 3</td><td>1,000</td><td>858,767</td></tr><tr><th scope="row">Hugging Face 4.49.0 (defaults)</th><td>17 / 4</td><td>4,096</td><td>1,256,854</td></tr></tbody>
             </table></div>
             <p>The matched comparison has width 128, 3 layers, 1 head, and K = 20. The matched HF model includes a 1,024 × 128 position table (<strong>131,072</strong> weights). Zero <em>position IDs</em> still add its learned row 0. In the matched-weights CPU check, outputs agreed after zeroing that table—not merely its IDs.</p>
-            <p class="caption">Measured HF Hopper forward, B = 64: state [64,20,11], interleaved [64,60,128], action predictions [64,20,3]. <a href="research/verification/02_hf_dt_inspect_output.txt">Shape receipt</a> · <a href="research/verification/03_official_vs_hf_and_causality_output.txt">Original/matched comparison</a></p>
+            <p class="caption">Measured HF Hopper forward, B = 64: state [64,20,11], interleaved [64,60,128], action predictions [64,20,3]. <a href="research/04-clone-and-run.md">Clone-and-run shape notes</a></p>
             <details class="deep inside"><summary>Released Gym defaults and benchmark cautions</summary><div class="deep-body">
               <p>Released Hopper recipe: batch 64, learning rate 10<sup>−4</sup>, AdamW weight decay 10<sup>−4</sup>, dropout .1, reward scale 1,000, eval targets 3,600 and 1,800 (raw). The CLI defaults to 10,000 warm-up updates; the paper prints 100,000. We don't infer which run setting produced a published table from either alone.</p>
               <p>Atari uses discrete actions and a replay split; don't transfer the continuous action loss or Hopper hyperparameters. D4RL normalized scores use reference returns; transforming a score doesn't fix replay-version, seeds, or evaluation mismatches. Compare models within the same paper table and protocol. <a href="research/03-data-config-training.md">Pinned settings and source-reported results</a></p>

@@ -179,7 +179,7 @@ header p { font-size: 0.82em; color: #aaa; margin-top: 3px; }
   padding: 10px 16px;
   border-top: 1px solid #0f3460;
   font-size: 0.72em;
-  color: #666;
+  color: #9fb3c8;
   text-align: center;
 }
 .sidebar-footer kbd {
@@ -211,7 +211,10 @@ header p { font-size: 0.82em; color: #aaa; margin-top: 3px; }
   border-color: #4fc3f7 !important;
   box-shadow: 0 0 0 2px rgba(79, 195, 247, 0.95), 0 0 14px rgba(79, 195, 247, 0.35);
 }
-.component.dimmed { opacity: 0.25; }
+.component.dimmed {
+  opacity: 1;
+  filter: grayscale(0.72) brightness(0.76);
+}
 .component-title {
   font-size: 9px;
   color: inherit;
@@ -293,7 +296,101 @@ header p { font-size: 0.82em; color: #aaa; margin-top: 3px; }
 .motion-off .flow-arrow.drawing { animation:none !important; stroke-dashoffset:0 !important; }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } .flow-arrow { stroke-dashoffset:0 !important; } }
 @media (max-width:1000px) { body { height:auto; overflow:auto; } .main-content { flex-direction:column; } .sidebar { width:100%; min-width:0; border-top:1px solid #536a84; } .diagram-container { max-height:330px; } }
+
+/* Light & Minimal Theme Overrides for Latent Diffusion Flow Diagram */
+html[data-lg-mode="light"] body,
+html[data-lg-mode="minimal"] body { background: var(--bg, #faf9f6); color: #18202c; }
+html[data-lg-mode="light"] header,
+html[data-lg-mode="minimal"] header,
+html[data-lg-mode="light"] .controls,
+html[data-lg-mode="minimal"] .controls,
+html[data-lg-mode="light"] .sidebar,
+html[data-lg-mode="minimal"] .sidebar,
+html[data-lg-mode="light"] .legend,
+html[data-lg-mode="minimal"] .legend {
+  background: #ffffff;
+  border-color: #d6d2c8;
+  color: #18202c;
+}
+html[data-lg-mode="light"] header h1,
+html[data-lg-mode="minimal"] header h1,
+html[data-lg-mode="light"] .sidebar-header,
+html[data-lg-mode="minimal"] .sidebar-header,
+html[data-lg-mode="light"] .detail-card h3,
+html[data-lg-mode="minimal"] .detail-card h3 { color: #0369a1; border-color: #e2dfd7; }
+html[data-lg-mode="minimal"] header h1,
+html[data-lg-mode="minimal"] .sidebar-header,
+html[data-lg-mode="minimal"] .detail-card h3 { color: #3730a3; }
+html[data-lg-mode="light"] header p,
+html[data-lg-mode="minimal"] header p,
+html[data-lg-mode="light"] .sidebar-empty,
+html[data-lg-mode="minimal"] .sidebar-empty,
+html[data-lg-mode="light"] .sidebar-footer,
+html[data-lg-mode="minimal"] .sidebar-footer,
+html[data-lg-mode="light"] .legend,
+html[data-lg-mode="minimal"] .legend,
+html[data-lg-mode="light"] .legend-item,
+html[data-lg-mode="minimal"] .legend-item { color: #475569; border-color: #e2dfd7; }
+html[data-lg-mode="light"] .legend a,
+html[data-lg-mode="minimal"] .legend a,
+html[data-lg-mode="light"] .detail-card a,
+html[data-lg-mode="minimal"] .detail-card a { color: #0369a1; }
+html[data-lg-mode="minimal"] .legend a,
+html[data-lg-mode="minimal"] .detail-card a { color: #3730a3; }
+html[data-lg-mode="light"] .flow-btn,
+html[data-lg-mode="minimal"] .flow-btn,
+html[data-lg-mode="light"] .controls button:not(.flow-btn),
+html[data-lg-mode="minimal"] .controls button:not(.flow-btn) {
+  background: #ffffff;
+  color: #18202c;
+  border-color: #cbd5e1;
+}
+html[data-lg-mode="light"] .flow-btn:hover,
+html[data-lg-mode="light"] .flow-btn.active {
+  background: #e0f2fe;
+  border-color: #0369a1;
+  color: #0c4a6e;
+}
+html[data-lg-mode="minimal"] .flow-btn:hover,
+html[data-lg-mode="minimal"] .flow-btn.active {
+  background: #eef2ff;
+  border-color: #3730a3;
+  color: #3730a3;
+}
+html[data-lg-mode="light"] .step-item,
+html[data-lg-mode="minimal"] .step-item { color: #475569; }
+html[data-lg-mode="light"] .step-item:hover,
+html[data-lg-mode="minimal"] .step-item:hover { background: #f1f5f9; }
+html[data-lg-mode="light"] .step-item.active,
+html[data-lg-mode="minimal"] .step-item.active {
+  background: #e0f2fe;
+  border-left-color: #0369a1;
+  color: #0f172a;
+}
+html[data-lg-mode="light"] .step-item.active .step-num,
+html[data-lg-mode="minimal"] .step-item.active .step-num { color: #0369a1; }
+html[data-lg-mode="light"] .step-item .step-detail,
+html[data-lg-mode="minimal"] .step-item .step-detail { background: #f8fafc; color: #334155; }
+html[data-lg-mode="light"] .detail-card p,
+html[data-lg-mode="minimal"] .detail-card p { color: #334155; }
+html[data-lg-mode="light"] .detail-card .detail-meta,
+html[data-lg-mode="minimal"] .detail-card .detail-meta { color: #475569; }
+html[data-lg-mode="light"] .sidebar-footer kbd,
+html[data-lg-mode="minimal"] .sidebar-footer kbd { background: #f1f5f9; border-color: #cbd5e1; color: #18202c; }
+html[data-lg-mode="light"] .diagram-background text,
+html[data-lg-mode="minimal"] .diagram-background text { fill: #334155; }
+html[data-lg-mode="light"] .diagram-background .service-outline,
+html[data-lg-mode="minimal"] .diagram-background .service-outline { stroke: #c2410c; }
+html[data-lg-mode="light"] .diagram-background path,
+html[data-lg-mode="minimal"] .diagram-background path { stroke: #cbd5e1; }
+html[data-lg-mode="minimal"] body { height: auto; overflow: auto; }
+html[data-lg-mode="minimal"] .main-content { flex-direction: column; max-width: 740px; width: 100%; margin: 0 auto; overflow: visible; }
+html[data-lg-mode="minimal"] .sidebar { width: 100%; min-width: 0; border-left: 0; border-top: 1px solid #e5e7eb; }
 </style>
+  <script>(function(){try{var d=document.documentElement,n="dark";d.setAttribute("data-lg-natural-theme",n);var t=localStorage.getItem("vp_theme_mode"),m=(t==="dark"||t==="light"||t==="minimal")?t:n;d.setAttribute("data-theme",m);d.setAttribute("data-lg-mode",m);d.setAttribute("data-lg-theme",m==="dark"?"dark":"light");var s=localStorage.getItem("vp_motion_scale"),r=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(s==="0"||(s===null&&r)){d.setAttribute("data-lg-motion","off");d.style.setProperty("--lg-scale","0");}else if(s==="1"||s==="1.5"||s==="2"){d.style.setProperty("--lg-scale",s);}}catch(_){}})();</script>
+<link rel="stylesheet" href="../assets/liquid-glass.css">
+<script src="../assets/liquid-glass.js" defer></script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141b26'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='800' fill='%2338bdf8'%3EVP%3C/text%3E%3C/svg%3E">
 </head>
 <body>
 

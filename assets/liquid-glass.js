@@ -1,6 +1,8 @@
 /* ==========================================================================
-   Visual Papers — Liquid Glass Engine (Theme Detection, Ambient Bubbles,
-   Silky Spring-Damped Smooth Scroll, Scroll-Reveal & Floating Motion Dock)
+   Visual Papers — Liquid Glass Engine
+   Top-Left Back Pill, Top-Right Theme Switcher (Dark | Light | Minimal),
+   Ambient Aurora + Bubbles, Silky Spring-Damped Smooth Scroll,
+   Scroll-Reveal & Bottom-Right Motion Scale Dock
    ========================================================================== */
 (() => {
   "use strict";
@@ -8,13 +10,22 @@
   if (window.__LG_INIT__) return;
   window.__LG_INIT__ = true;
 
-  const STORAGE_KEY = "vp_motion_scale";
-  const VALID_SCALES = [0, 1, 1.5, 2.2];
-  const PRESETS = [
+  const MOTION_STORAGE_KEY = "vp_motion_scale";
+  const THEME_STORAGE_KEY = "vp_theme_mode";
+
+  const VALID_SCALES = [0, 1, 1.5, 2];
+  const MOTION_PRESETS = [
     { scale: 0, label: "Off", title: "Disable ambient motion and smooth scroll" },
     { scale: 1, label: "1\u00d7", title: "Normal animation scale (1x)" },
     { scale: 1.5, label: "1.5\u00d7", title: "Smooth animation scale (1.5x)" },
     { scale: 2, label: "2\u00d7", title: "Liquid slow-motion animation scale (2x)" }
+  ];
+
+  const VALID_MODES = ["dark", "light", "minimal"];
+  const THEME_PRESETS = [
+    { mode: "dark", label: "Dark", title: "Cosmic obsidian dark theme" },
+    { mode: "light", label: "Light", title: "Warm ivory frosted-glass theme" },
+    { mode: "minimal", label: "Minimal", title: "Minimalistic layout with smooth animations" }
   ];
 
   const rootEl = document.documentElement;
@@ -33,17 +44,22 @@
     Boolean(document.querySelector('link[href="./feed.xml"]'));
   rootEl.dataset.lgRoot = isRootPage ? "true" : "false";
 
+  let naturalTheme = "light";
+  let currentMode = "light";
   let currentScale = 1.5;
   let lastNonZeroScale = 1.5;
   let syncingExternal = false;
   let dockButtons = [];
+  let themeButtons = [];
 
   /* ------------------------------------------------------------------------
-     1. Page Luminance Auto-Detection (Light vs Dark)
+     1. Natural Page Luminance Detection (runs before any mode override)
      ------------------------------------------------------------------------ */
   function parseRgb(colorStr) {
     if (!colorStr) return null;
-    const m = colorStr.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+))?\s*\)/i);
+    const m = colorStr.match(
+      /rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+))?\s*\)/i
+    );
     if (!m) return null;
     return {
       r: Number(m[1]),
@@ -53,37 +69,97 @@
     };
   }
 
-  function detectTheme() {
-    const bodyStyle = window.getComputedStyle(document.body);
-    const htmlStyle = window.getComputedStyle(rootEl);
-    let bg = parseRgb(bodyStyle.backgroundColor);
-    if (!bg || bg.a < 0.05) {
-      bg = parseRgb(htmlStyle.backgroundColor);
-    }
-
-    let isDark = false;
-    if (bg && bg.a >= 0.05) {
-      const luminance = (0.2126 * bg.r + 0.7152 * bg.g + 0.0722 * bg.b) / 255;
-      isDark = luminance < 0.45;
+  function detectNaturalTheme() {
+    const presetNatural = rootEl.dataset.lgNaturalTheme;
+    if (presetNatural === "dark" || presetNatural === "light") {
+      naturalTheme = presetNatural;
     } else {
-      const fg = parseRgb(bodyStyle.color);
-      if (fg) {
-        const fgLum = (0.2126 * fg.r + 0.7152 * fg.g + 0.0722 * fg.b) / 255;
-        isDark = fgLum > 0.55;
-      } else {
-        const metaScheme = document.querySelector('meta[name="color-scheme"]');
-        isDark = Boolean(metaScheme && /^\s*dark\b/i.test(metaScheme.content || ""));
+      const bodyStyle = window.getComputedStyle(document.body);
+      const htmlStyle = window.getComputedStyle(rootEl);
+      let bg = parseRgb(bodyStyle.backgroundColor);
+      if (!bg || bg.a < 0.05) {
+        bg = parseRgb(htmlStyle.backgroundColor);
       }
+
+      let isDark = false;
+      if (bg && bg.a >= 0.05) {
+        const luminance = (0.2126 * bg.r + 0.7152 * bg.g + 0.0722 * bg.b) / 255;
+        isDark = luminance < 0.45;
+      } else {
+        const fg = parseRgb(bodyStyle.color);
+        if (fg) {
+          const fgLum = (0.2126 * fg.r + 0.7152 * fg.g + 0.0722 * fg.b) / 255;
+          isDark = fgLum > 0.55;
+        } else {
+          const metaScheme = document.querySelector('meta[name="color-scheme"]');
+          isDark = Boolean(metaScheme && /^\s*dark\b/i.test(metaScheme.content || ""));
+        }
+      }
+
+      naturalTheme = isDark ? "dark" : "light";
+      rootEl.dataset.lgNaturalTheme = naturalTheme;
     }
 
-    rootEl.dataset.lgTheme = isDark ? "dark" : "light";
     if (document.querySelector(".aurora-stage")) {
       rootEl.dataset.lgHasAurora = "true";
+    }
+    return naturalTheme;
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Theme Mode Persistence & Application (Dark | Light | Minimal)
+     ------------------------------------------------------------------------ */
+  function readSavedThemeMode() {
+    try {
+      const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (raw && VALID_MODES.includes(raw)) {
+        return raw;
+      }
+    } catch (_) {
+      // Ignore storage errors (private mode / file:// restrictions)
+    }
+    return naturalTheme;
+  }
+
+  function saveThemeMode(mode) {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, mode);
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
+
+  function applyThemeMode(mode, opts = {}) {
+    const { persist = true, dispatch = true } = opts;
+    const next = VALID_MODES.includes(mode) ? mode : naturalTheme;
+    currentMode = next;
+
+    rootEl.setAttribute("data-lg-mode", next);
+    rootEl.setAttribute("data-theme", next);
+    rootEl.setAttribute("data-lg-theme", next === "dark" ? "dark" : "light");
+
+    themeButtons.forEach(btn => {
+      const isActive = btn.dataset.lgMode === next;
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+
+    if (persist) saveThemeMode(next);
+
+    if (dispatch) {
+      window.dispatchEvent(
+        new CustomEvent("lg:themechange", {
+          detail: {
+            mode: next,
+            theme: next === "dark" ? "dark" : "light",
+            naturalTheme
+          }
+        })
+      );
     }
   }
 
   /* ------------------------------------------------------------------------
-     2. Inject Ambient Liquid-Glass Backdrop (3 Aurora Blobs + 10 Bubbles)
+     3. Inject Ambient Liquid-Glass Backdrop (3 Aurora Blobs + 10 Bubbles)
      ------------------------------------------------------------------------ */
   function injectBackdrop() {
     if (document.querySelector(".lg-backdrop")) return;
@@ -128,14 +204,74 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Sync with Existing Page Pause / Motion Controls
+     4. Top-Left Back Pill (.lg-back-btn) & Top-Right Theme Pill (.lg-theme-pill)
+     ------------------------------------------------------------------------ */
+  function injectTopControls() {
+    if (!document.querySelector(".lg-mobile-bar")) {
+      const bar = document.createElement("div");
+      bar.className = "lg-mobile-bar";
+      bar.setAttribute("aria-hidden", "true");
+      document.body.appendChild(bar);
+    }
+
+    if (!document.querySelector(".lg-back-btn")) {
+      const back = document.createElement("a");
+      back.className = "lg-back-btn";
+
+      if (isRootPage) {
+        back.href = "https://git-siddhesh.github.io/";
+        back.innerHTML =
+          '<span class="lg-back-arrow" aria-hidden="true">&larr;</span>' +
+          '<span class="lg-back-label">Portfolio</span>';
+        back.title = "Return to Siddhesh Dosi's Portfolio";
+        back.setAttribute("aria-label", "Back to Portfolio");
+      } else {
+        back.href = window.location.protocol === "file:" ? "../index.html" : "../";
+        back.innerHTML =
+          '<span class="lg-back-arrow" aria-hidden="true">&larr;</span>' +
+          '<span class="lg-back-label">Visual Papers</span>';
+        back.title = "Return to Visual Papers library";
+        back.setAttribute("aria-label", "Back to Visual Papers");
+      }
+
+      document.body.appendChild(back);
+    }
+
+    if (!document.querySelector(".lg-theme-pill")) {
+      const pill = document.createElement("div");
+      pill.className = "lg-theme-pill";
+      pill.setAttribute("role", "group");
+      pill.setAttribute("aria-label", "Theme mode");
+
+      themeButtons = THEME_PRESETS.map(preset => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lg-theme-btn";
+        btn.dataset.lgMode = preset.mode;
+        btn.textContent = preset.label;
+        btn.title = preset.title;
+        btn.setAttribute("aria-pressed", "false");
+        btn.addEventListener("click", () => {
+          applyThemeMode(preset.mode, { persist: true, dispatch: true });
+        });
+        pill.appendChild(btn);
+        return btn;
+      });
+
+      document.body.appendChild(pill);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Sync with Existing Page Pause / Motion Controls
      ------------------------------------------------------------------------ */
   function getExternalPauseControl() {
     return (
       document.getElementById("global-pause-btn") ||
       document.getElementById("motion-toggle") ||
       document.getElementById("pause-motion") ||
-      document.getElementById("motion")
+      document.getElementById("motion") ||
+      document.getElementById("map-motion")
     );
   }
 
@@ -149,7 +285,11 @@
     }
     if (rootEl.hasAttribute("data-static")) return true;
     if (rootEl.dataset.paused === "true") return true;
-    if (document.body.classList.contains("motion-paused") || document.body.classList.contains("paused")) {
+    if (
+      document.body.classList.contains("motion-paused") ||
+      document.body.classList.contains("motion-off") ||
+      document.body.classList.contains("paused")
+    ) {
       return true;
     }
     if (extBtn) {
@@ -193,14 +333,20 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Scale Persistence & State Application
+     6. Motion Scale Persistence & State Application
      ------------------------------------------------------------------------ */
+  function normalizeScale(rawVal) {
+    const parsed = Number(rawVal);
+    if (parsed === 2.2) return 2;
+    return VALID_SCALES.includes(parsed) ? parsed : null;
+  }
+
   function readSavedScale() {
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = window.localStorage.getItem(MOTION_STORAGE_KEY);
       if (raw !== null) {
-        const parsed = Number(raw);
-        if (VALID_SCALES.includes(parsed)) return parsed;
+        const normalized = normalizeScale(raw);
+        if (normalized !== null) return normalized;
       }
     } catch (_) {
       // Ignore storage access errors (private mode / file:// restrictions)
@@ -210,7 +356,7 @@
 
   function saveScale(scale) {
     try {
-      window.localStorage.setItem(STORAGE_KEY, String(scale));
+      window.localStorage.setItem(MOTION_STORAGE_KEY, String(scale));
     } catch (_) {
       // Ignore storage access errors
     }
@@ -224,7 +370,8 @@
 
   function applyScale(scale, opts = {}) {
     const { persist = true, syncExternal = true } = opts;
-    const next = VALID_SCALES.includes(scale) ? scale : 1.5;
+    const normalized = normalizeScale(scale);
+    const next = normalized !== null ? normalized : 1.5;
     currentScale = next;
     if (next > 0) lastNonZeroScale = next;
 
@@ -246,28 +393,15 @@
   }
 
   /* ------------------------------------------------------------------------
-     5. Floating Liquid-Glass Dock (.lg-dock)
+     7. Bottom-Right Floating Liquid-Glass Motion Dock (.lg-dock)
+        Purely Motion Scale (Back lives cleanly at top-left .lg-back-btn)
      ------------------------------------------------------------------------ */
   function injectDock() {
     if (document.querySelector(".lg-dock")) return;
 
     const dock = document.createElement("aside");
     dock.className = "lg-dock";
-    dock.setAttribute("aria-label", "Visual Papers navigation and motion scale");
-
-    if (!isRootPage) {
-      const home = document.createElement("a");
-      home.className = "lg-home";
-      home.href = window.location.protocol === "file:" ? "../index.html" : "../";
-      home.innerHTML = '<span aria-hidden="true">&larr;</span><span>Visual Papers</span>';
-      home.title = "Return to Visual Papers library";
-      dock.appendChild(home);
-
-      const div = document.createElement("span");
-      div.className = "lg-divider";
-      div.setAttribute("aria-hidden", "true");
-      dock.appendChild(div);
-    }
+    dock.setAttribute("aria-label", "Motion scale control");
 
     const seg = document.createElement("div");
     seg.className = "lg-seg";
@@ -279,7 +413,7 @@
     lbl.textContent = "Motion:";
     seg.appendChild(lbl);
 
-    dockButtons = PRESETS.map(preset => {
+    dockButtons = MOTION_PRESETS.map(preset => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "lg-seg-btn";
@@ -299,7 +433,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. Apple / Android-Style Silky Spring-Damped Smooth Wheel Scrolling
+     8. Apple / Android-Style Silky Spring-Damped Smooth Wheel Scrolling
      ------------------------------------------------------------------------ */
   let smoothTargetY = 0;
   let smoothCurrentY = 0;
@@ -384,7 +518,7 @@
     const dt = smoothLastTs ? Math.min(48, Math.max(4, ts - smoothLastTs)) : 16.667;
     smoothLastTs = ts;
 
-    // Exponential spring damping scaled by --lg-scale (1.5x & 2.2x feel heavier and glass-smooth)
+    // Exponential spring damping scaled by --lg-scale (1.5x & 2x feel heavier and glass-smooth)
     const baseLerp = Math.min(0.28, 0.085 / (currentScale * 0.65));
     const alpha = 1 - Math.pow(1 - baseLerp, dt / 16.667);
 
@@ -473,7 +607,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Below-the-Fold Spring Scroll-Reveal & Subtle Hero Buoyancy
+     9. Below-the-Fold Spring Scroll-Reveal & Subtle Hero Buoyancy
      ------------------------------------------------------------------------ */
   function initRevealsAndFloat() {
     // Subtle floating buoyancy on hero badges/eyebrow pills
@@ -520,7 +654,13 @@
 
     candidates.forEach(el => {
       if (el.classList.contains("reveal") || el.classList.contains("lg-reveal")) return;
-      if (el.closest(".hero, header, .masthead, .topbar, .nav, .lg-dock")) return;
+      if (
+        el.closest(
+          ".hero, header, .masthead, .topbar, .mast, .nav, .lg-dock, .lg-back-btn, .lg-theme-pill"
+        )
+      ) {
+        return;
+      }
       if (el.closest("details:not([open])")) return;
       if (el.parentElement && el.parentElement.closest(".lg-reveal")) return;
 
@@ -555,18 +695,108 @@
   }
 
   /* ------------------------------------------------------------------------
-     8. Boot Sequence
+     10. Cross-Tab Storage Sync & Public Helper API
+     ------------------------------------------------------------------------ */
+  function bindStorageSync() {
+    window.addEventListener("storage", e => {
+      if (e.key === THEME_STORAGE_KEY && e.newValue && VALID_MODES.includes(e.newValue)) {
+        applyThemeMode(e.newValue, { persist: false, dispatch: true });
+      } else if (e.key === MOTION_STORAGE_KEY && e.newValue !== null) {
+        const normalized = normalizeScale(e.newValue);
+        if (normalized !== null) {
+          applyScale(normalized, { persist: false, syncExternal: true });
+        }
+      }
+    });
+  }
+
+  function getPalette() {
+    const isDark = currentMode === "dark";
+    return isDark
+      ? {
+          isDark: true,
+          mode: currentMode,
+          canvasBg: "#0d1324",
+          cardBg: "#131c33",
+          wellBg: "#0b1020",
+          trackBg: "#1e293b",
+          border: "#334155",
+          cardBorder: "#293548",
+          grid: "rgba(148, 163, 184, 0.14)",
+          zero: "rgba(148, 163, 184, 0.42)",
+          text: "#eef2ff",
+          textBody: "#cbd5e1",
+          textDim: "#94a3b8",
+          resultant: "#f8fafc",
+          cyan: "#38bdf8",
+          gar: "#fb923c",
+          garFill: "#f97316",
+          gold: "#fbbf24",
+          goldFill: "#f59e0b",
+          coral: "#fb7185",
+          emerald: "#34d399",
+          violet: "#a78bfa",
+          teal: "#2dd4bf",
+          pink: "#e879f9",
+          sky: "#60a5fa",
+          slate: "#94a3b8"
+        }
+      : {
+          isDark: false,
+          mode: currentMode,
+          canvasBg: "#fcfbf8",
+          cardBg: "#ffffff",
+          wellBg: "#f4f1ea",
+          trackBg: "#e7e5de",
+          border: "#cbd5e1",
+          cardBorder: "#d6d3c9",
+          grid: "rgba(15, 23, 42, 0.08)",
+          zero: "rgba(15, 23, 42, 0.34)",
+          text: "#18202c",
+          textBody: "#2b3545",
+          textDim: "#475569",
+          resultant: "#0f172a",
+          cyan: "#0369a1",
+          gar: "#c2410c",
+          garFill: "#ea580c",
+          gold: "#a14a08",
+          goldFill: "#d97706",
+          coral: "#be123c",
+          emerald: "#047857",
+          violet: "#4f46e5",
+          teal: "#0f766e",
+          pink: "#a21caf",
+          sky: "#1d4ed8",
+          slate: "#64748b"
+        };
+  }
+
+  window.__LG__ = {
+    getMode: () => currentMode,
+    getNaturalTheme: () => naturalTheme,
+    getPalette,
+    setMode: mode => applyThemeMode(mode, { persist: true, dispatch: true }),
+    getScale: () => currentScale,
+    setScale: scale => applyScale(scale, { persist: true, syncExternal: true })
+  };
+
+  /* ------------------------------------------------------------------------
+     11. Boot Sequence
      ------------------------------------------------------------------------ */
   function boot() {
-    detectTheme();
+    detectNaturalTheme();
     injectBackdrop();
+    injectTopControls();
     injectDock();
+
+    const initialMode = readSavedThemeMode();
+    applyThemeMode(initialMode, { persist: false, dispatch: true });
 
     const initialScale = readSavedScale();
     // Apply initial scale; sync external pause button only if user explicitly saved 0
     const hasExplicitSavedOff = (() => {
       try {
-        return window.localStorage.getItem(STORAGE_KEY) === "0";
+        return window.localStorage.getItem(MOTION_STORAGE_KEY) === "0";
       } catch (_) {
         return false;
       }
@@ -574,6 +804,7 @@
 
     applyScale(initialScale, { persist: false, syncExternal: hasExplicitSavedOff });
     bindExternalControlListener();
+    bindStorageSync();
     initSmoothScroll();
 
     // Defer reveal scanning one frame so layout/fonts/dynamic scripts settle
