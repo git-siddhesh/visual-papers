@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "repo": "git-siddhesh/visual-papers",
+  "branch": "main",
+  "slugs": [
+    "home",
+    "inbox",
+    "papers",
+    "routing-in-gradient-space",
+    "hnet",
+    "decision-models",
+    "diffusion-models",
+    "diffusion-models__latent-diffusion-flow-diagram",
+    "serving-systems",
+    "visual-design-atlas",
+    "visual-design-atlas__skill-study"
+  ]
+}

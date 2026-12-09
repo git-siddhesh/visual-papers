@@ -1917,6 +1917,9 @@
   pauseBtn.addEventListener("click", () => {
     window.GLOBAL_PAUSED = !window.GLOBAL_PAUSED;
     syncPauseUI();
+    if (!window.GLOBAL_PAUSED && typeof window.__resumeMainTick === "function") {
+      window.__resumeMainTick();
+    }
   });
 
   // Reading progress bar, nav links & floating chapter rail active state
@@ -3731,24 +3734,35 @@
   }
   renderLab3();
 
-  // Master animation loop (honors GLOBAL_PAUSED for EVERY animation source!)
+  // Master animation loop (demand-driven: stops scheduling rAF when GLOBAL_PAUSED)
+  let mainTickRaf = null;
   function tick() {
-    if (!window.GLOBAL_PAUSED) {
-      heroT += 0.025;
-      drawHero();
-      if (stepLab1Spring()) renderLab1();
-      if (curLab3 === "toy" && toyState && toyState.step < 380) {
-        stepToy();
-        stepToy();
-        stepToy();
-        renderLab3C(toyState.step % 6 === 0 || toyState.step >= 380);
-      }
+    if (window.GLOBAL_PAUSED) {
+      mainTickRaf = null;
+      return;
     }
-    requestAnimationFrame(tick);
+    heroT += 0.025;
+    drawHero();
+    if (stepLab1Spring()) renderLab1();
+    if (curLab3 === "toy" && toyState && toyState.step < 380) {
+      stepToy();
+      stepToy();
+      stepToy();
+      renderLab3C(toyState.step % 6 === 0 || toyState.step >= 380);
+    }
+    mainTickRaf = requestAnimationFrame(tick);
   }
+  window.__resumeMainTick = () => {
+    if (!window.GLOBAL_PAUSED && mainTickRaf === null) {
+      mainTickRaf = requestAnimationFrame(tick);
+    }
+  };
   drawHero();
-  if (window.GLOBAL_PAUSED) { for (let i = 0; i < 380; i++) stepToy(); }
-  requestAnimationFrame(tick);
+  if (window.GLOBAL_PAUSED) {
+    for (let i = 0; i < 380; i++) stepToy();
+  } else {
+    mainTickRaf = requestAnimationFrame(tick);
+  }
 
   function rerenderMainCanvases() {
     syncCanvasTheme();

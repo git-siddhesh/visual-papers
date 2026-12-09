@@ -44,6 +44,31 @@
     Boolean(document.querySelector('link[href="./feed.xml"]'));
   rootEl.dataset.lgRoot = isRootPage ? "true" : "false";
 
+  const assetsPrefix = scriptSrc
+    ? scriptSrc.replace(/liquid-glass\.js(?:\?.*)?$/, "")
+    : isRootPage
+    ? "./assets/"
+    : "../assets/";
+
+  function ensureAnnotatorStylesheet() {
+    if (!document.head) return;
+    if (document.querySelector('link[href*="annotator.css"]')) return;
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = assetsPrefix + "annotator.css";
+    document.head.appendChild(link);
+  }
+  ensureAnnotatorStylesheet();
+
+  function ensureAnnotatorRuntime() {
+    if (window.__VP_ANNOTATOR__ || document.querySelector('script[src*="annotator.js"]')) return;
+    ensureAnnotatorStylesheet();
+    const s = document.createElement("script");
+    s.src = assetsPrefix + "annotator.js";
+    s.defer = true;
+    (document.body || document.head || rootEl).appendChild(s);
+  }
+
   let naturalTheme = "light";
   let currentMode = "light";
   let currentScale = 1.5;
@@ -806,6 +831,7 @@
     bindExternalControlListener();
     bindStorageSync();
     initSmoothScroll();
+    ensureAnnotatorRuntime();
 
     // Defer reveal scanning one frame so layout/fonts/dynamic scripts settle
     window.requestAnimationFrame(() => {

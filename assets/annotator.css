@@ -1,0 +1,819 @@
+/* ==========================================================================
+   Visual Papers — Complete PDF-Style Mouse & PenTablet Annotator Studio
+   Supports:
+   - Multi-color WCAG-safe CSS Custom Highlights (::highlight)
+   - Solid & wavy underlines, sketchy circles, boxes, arrows
+   - Pressure-sensitive PenTablet & Mouse freehand ink + translucent marker
+   - Sticky notes (📝) & Questions to explore (❓) + Notebook drawer
+   - Auto-save (IndexedDB + localStorage) + 1-click GitHub Cloud Save / Load
+   - Full reactivity across Dark | Light | Minimal themes & 1280px / 390px
+   ========================================================================== */
+
+:root {
+  --vp-anno-bg: rgba(255, 255, 255, 0.94);
+  --vp-anno-surface: #f8fafc;
+  --vp-anno-well: #f1f5f9;
+  --vp-anno-border: rgba(15, 23, 42, 0.16);
+  --vp-anno-ink: #0f172a;
+  --vp-anno-muted: #475569;
+  --vp-anno-accent: #1d4ed8;
+  --vp-anno-accent-ink: #ffffff;
+  --vp-anno-danger: #b91c1c;
+  --vp-anno-ok: #047857;
+  --vp-anno-shadow: 0 18px 42px -12px rgba(15, 23, 42, 0.26), 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+html[data-lg-mode="dark"] {
+  --vp-anno-bg: rgba(15, 23, 42, 0.94);
+  --vp-anno-surface: #131c31;
+  --vp-anno-well: #1e293b;
+  --vp-anno-border: rgba(148, 163, 184, 0.26);
+  --vp-anno-ink: #f8fafc;
+  --vp-anno-muted: #cbd5e1;
+  --vp-anno-accent: #38bdf8;
+  --vp-anno-accent-ink: #081226;
+  --vp-anno-danger: #fca5a5;
+  --vp-anno-ok: #34d399;
+  --vp-anno-shadow: 0 20px 46px -12px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(148, 163, 184, 0.18);
+}
+
+html[data-lg-mode="minimal"] {
+  --vp-anno-bg: #ffffff;
+  --vp-anno-surface: #f8fafc;
+  --vp-anno-well: #e2e8f0;
+  --vp-anno-border: #64748b;
+  --vp-anno-ink: #0f172a;
+  --vp-anno-muted: #334155;
+  --vp-anno-accent: #0f172a;
+  --vp-anno-accent-ink: #ffffff;
+  --vp-anno-danger: #991b1b;
+  --vp-anno-ok: #065f46;
+  --vp-anno-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.2);
+}
+
+/* Keep sticky page headers safely above document-anchored SVG ink/shapes (z-index 35) */
+html[data-lg-mode] :where(.topbar, body > .masthead, .mast, .nav, .example-ribbon) {
+  z-index: 90;
+}
+
+/* ==========================================================================
+   1. Zero-DOM Text Highlights (CSS Custom Highlight API) — WCAG AA Tuned
+   ========================================================================== */
+::highlight(vp-hl-gold) {
+  background-color: rgba(250, 204, 21, 0.38);
+  color: #0f172a;
+}
+::highlight(vp-hl-mint) {
+  background-color: rgba(52, 211, 153, 0.34);
+  color: #0f172a;
+}
+::highlight(vp-hl-sky) {
+  background-color: rgba(56, 189, 248, 0.32);
+  color: #0f172a;
+}
+::highlight(vp-hl-coral) {
+  background-color: rgba(251, 113, 133, 0.30);
+  color: #0f172a;
+}
+::highlight(vp-hl-violet) {
+  background-color: rgba(167, 139, 250, 0.32);
+  color: #0f172a;
+}
+
+html[data-lg-mode="dark"] ::highlight(vp-hl-gold) {
+  background-color: rgba(234, 179, 8, 0.36);
+  color: #ffffff;
+}
+html[data-lg-mode="dark"] ::highlight(vp-hl-mint) {
+  background-color: rgba(16, 185, 129, 0.36);
+  color: #ffffff;
+}
+html[data-lg-mode="dark"] ::highlight(vp-hl-sky) {
+  background-color: rgba(14, 165, 233, 0.38);
+  color: #ffffff;
+}
+html[data-lg-mode="dark"] ::highlight(vp-hl-coral) {
+  background-color: rgba(244, 63, 94, 0.36);
+  color: #ffffff;
+}
+html[data-lg-mode="dark"] ::highlight(vp-hl-violet) {
+  background-color: rgba(139, 92, 246, 0.40);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   2. Document SVG Vector Overlay, Pins Layer & Live 240Hz Ink Canvas
+   ========================================================================== */
+.vp-anno-svg-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: visible;
+}
+
+html[data-vp-anno-hidden="true"] .vp-anno-svg-layer,
+html[data-vp-anno-hidden="true"] .vp-anno-pins-layer {
+  display: none !important;
+}
+
+.vp-anno-pins-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 36;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.vp-anno-pin {
+  position: absolute;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  font: 700 11.5px/1 "Inter", "Segoe UI", system-ui, sans-serif;
+  color: #ffffff !important;
+  background: #1d4ed8;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.32);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  user-select: none;
+}
+
+.vp-anno-pin[data-kind="question"] {
+  background: #b45309;
+}
+
+.vp-anno-pin[data-resolved="true"] {
+  background: #047857;
+}
+
+.vp-anno-pin:hover {
+  transform: translate(-50%, -50%) scale(1.12);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.44);
+}
+
+/* Active Viewport Drawing Surface (only captures pointer when drawing tool active) */
+.vp-live-ink-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10030;
+  pointer-events: none;
+  touch-action: auto;
+}
+
+html[data-vp-draw-active="true"] .vp-live-ink-canvas {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+html[data-vp-draw-tool="eraser"][data-vp-draw-active="true"] .vp-live-ink-canvas {
+  cursor: cell;
+}
+
+html[data-vp-draw-tool="note"][data-vp-draw-active="true"] .vp-live-ink-canvas,
+html[data-vp-draw-tool="question"][data-vp-draw-active="true"] .vp-live-ink-canvas {
+  cursor: copy;
+}
+
+html[data-vp-drawing-now="true"],
+html[data-vp-drawing-now="true"] body {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+/* Pulse highlight flash when jumping from Notebook drawer */
+@keyframes vp-anno-pulse {
+  0%   { filter: drop-shadow(0 0 0 rgba(56, 189, 248, 0)); }
+  40%  { filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.95)); }
+  100% { filter: drop-shadow(0 0 0 rgba(56, 189, 248, 0)); }
+}
+
+.vp-anno-flash {
+  animation: vp-anno-pulse 1.1s ease 2;
+}
+
+/* ==========================================================================
+   3. Bottom-Left Compact Launcher Pill (.vp-anno-launcher)
+   ========================================================================== */
+.vp-anno-launcher {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 10042;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 5px;
+  border-radius: 999px;
+  background: var(--vp-anno-bg);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid var(--vp-anno-border);
+  box-shadow: var(--vp-anno-shadow);
+  color: var(--vp-anno-ink);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+html[data-lg-mode="minimal"] .vp-anno-launcher,
+html[data-lg-mode="minimal"] .vp-anno-studio,
+html[data-lg-mode="minimal"] .vp-anno-sel-pop,
+html[data-lg-mode="minimal"] .vp-anno-card-pop,
+html[data-lg-mode="minimal"] .vp-anno-drawer,
+html[data-lg-mode="minimal"] .vp-anno-modal {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.vp-anno-launcher *,
+.vp-anno-studio *,
+.vp-anno-sel-pop *,
+.vp-anno-card-pop *,
+.vp-anno-drawer *,
+.vp-anno-modal * {
+  box-sizing: border-box;
+}
+
+.vp-launch-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0 !important;
+  margin: 0;
+  min-height: 28px !important;
+  padding: 5px 10px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--vp-anno-ink) !important;
+  font: 650 11.5px/1 "Inter", "Segoe UI", system-ui, sans-serif !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease !important;
+}
+
+.vp-launch-btn:hover {
+  background: var(--vp-anno-well) !important;
+}
+
+.vp-launch-btn[aria-pressed="true"] {
+  background: var(--vp-anno-accent) !important;
+  color: var(--vp-anno-accent-ink) !important;
+}
+
+.vp-badge-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--vp-anno-well);
+  color: var(--vp-anno-ink);
+}
+
+.vp-launch-btn[aria-pressed="true"] .vp-badge-cnt {
+  background: rgba(255, 255, 255, 0.24);
+  color: inherit;
+}
+
+html[data-lg-mode="dark"] .vp-launch-btn[aria-pressed="true"] .vp-badge-cnt {
+  background: rgba(8, 18, 38, 0.22);
+}
+
+/* Mobile (390px) clearance: stack cleanly above .lg-dock so 0 horizontal collision */
+@media (max-width: 760px) {
+  .vp-anno-launcher {
+    left: 12px;
+    bottom: 62px;
+    padding: 3px 4px;
+  }
+  .vp-launch-btn {
+    padding: 5px 8.5px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* ==========================================================================
+   4. Expanded PDF Annotator Studio Bar (.vp-anno-studio)
+   ========================================================================== */
+.vp-anno-studio {
+  position: fixed;
+  left: 50%;
+  bottom: 62px;
+  transform: translateX(-50%);
+  z-index: 10044;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  max-width: calc(100vw - 24px);
+  padding: 7px 10px;
+  border-radius: 18px;
+  background: var(--vp-anno-bg);
+  backdrop-filter: blur(22px) saturate(170%);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid var(--vp-anno-border);
+  box-shadow: var(--vp-anno-shadow);
+  color: var(--vp-anno-ink);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  user-select: none;
+}
+
+.vp-anno-studio[hidden] {
+  display: none !important;
+}
+
+.vp-studio-grip {
+  cursor: grab;
+  padding: 4px 5px;
+  color: var(--vp-anno-muted);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  touch-action: none;
+}
+
+.vp-studio-grip:active {
+  cursor: grabbing;
+}
+
+.vp-studio-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 4px;
+  border-radius: 12px;
+  background: var(--vp-anno-well);
+}
+
+.vp-tool-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0 !important;
+  margin: 0;
+  min-height: 30px !important;
+  padding: 5px 8.5px !important;
+  border-radius: 9px !important;
+  background: transparent !important;
+  color: var(--vp-anno-ink) !important;
+  font: 600 11.5px/1 "Inter", "Segoe UI", system-ui, sans-serif !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease !important;
+}
+
+.vp-tool-btn:hover:not(:disabled) {
+  background: rgba(127, 127, 127, 0.16) !important;
+}
+
+.vp-tool-btn:disabled {
+  opacity: 0.42 !important;
+  cursor: not-allowed;
+}
+
+.vp-tool-btn[aria-pressed="true"],
+.vp-tool-btn.is-active {
+  background: var(--vp-anno-accent) !important;
+  color: var(--vp-anno-accent-ink) !important;
+}
+
+/* Color Swatches */
+.vp-swatch-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 0 !important;
+  margin: 0 1px;
+  border-radius: 50% !important;
+  border: 2px solid rgba(15, 23, 42, 0.22) !important;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+html[data-lg-mode="dark"] .vp-swatch-btn {
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+.vp-swatch-btn[aria-pressed="true"] {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 2px var(--vp-anno-bg), 0 0 0 4px var(--vp-anno-accent) !important;
+}
+
+/* Save / Load / Sync Status Pill & Buttons */
+.vp-sync-status {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--vp-anno-muted);
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.vp-sync-status[data-state="saved"],
+.vp-sync-status[data-state="synced"] {
+  color: var(--vp-anno-ok);
+}
+
+.vp-sync-status[data-state="error"] {
+  color: var(--vp-anno-danger);
+}
+
+.vp-cloud-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--vp-anno-border) !important;
+  min-height: 28px !important;
+  padding: 4px 9px !important;
+  border-radius: 9px !important;
+  background: var(--vp-anno-surface) !important;
+  color: var(--vp-anno-ink) !important;
+  font: 650 11.5px/1 "Inter", "Segoe UI", system-ui, sans-serif !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease !important;
+}
+
+.vp-cloud-btn.is-primary {
+  background: var(--vp-anno-accent) !important;
+  color: var(--vp-anno-accent-ink) !important;
+  border-color: transparent !important;
+}
+
+.vp-cloud-btn:hover {
+  filter: brightness(0.96);
+}
+
+@media (max-width: 760px) {
+  .vp-anno-studio {
+    bottom: 106px;
+    padding: 6px 7px;
+    gap: 4px;
+  }
+  .vp-tool-lbl {
+    display: none;
+  }
+  .vp-tool-btn {
+    padding: 5px 7px !important;
+  }
+}
+
+/* ==========================================================================
+   5. Floating Text-Selection Quick Bar & Annotation Inspector Popover
+   ========================================================================== */
+.vp-anno-sel-pop,
+.vp-anno-card-pop {
+  position: fixed;
+  z-index: 10055;
+  background: var(--vp-anno-bg);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid var(--vp-anno-border);
+  box-shadow: var(--vp-anno-shadow);
+  color: var(--vp-anno-ink);
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  border-radius: 14px;
+  padding: 6px 8px;
+}
+
+.vp-anno-sel-pop[hidden],
+.vp-anno-card-pop[hidden] {
+  display: none !important;
+}
+
+.vp-anno-sel-pop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: min(440px, calc(100vw - 20px));
+}
+
+.vp-anno-card-pop {
+  width: min(350px, calc(100vw - 24px));
+  padding: 12px;
+}
+
+.vp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.vp-card-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--vp-anno-ink);
+}
+
+.vp-card-quote {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--vp-anno-muted);
+  background: var(--vp-anno-well);
+  border-left: 3px solid var(--vp-anno-accent);
+  padding: 6px 8px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  max-height: 68px;
+  overflow-y: auto;
+}
+
+.vp-card-textarea {
+  width: 100%;
+  min-height: 74px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--vp-anno-border);
+  background: var(--vp-anno-surface);
+  color: var(--vp-anno-ink);
+  font: 450 12.5px/1.45 "Inter", "Segoe UI", system-ui, sans-serif;
+  resize: vertical;
+  margin-bottom: 8px;
+}
+
+.vp-card-textarea:focus,
+.vp-modal-input:focus {
+  outline: 2px solid var(--vp-anno-accent);
+  outline-offset: 1px;
+}
+
+.vp-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   6. Side Notebook & Open Questions Drawer (.vp-anno-drawer)
+   ========================================================================== */
+.vp-anno-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: min(410px, 100vw);
+  height: 100vh;
+  z-index: 10065;
+  display: flex;
+  flex-direction: column;
+  background: var(--vp-anno-bg);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border-left: 1px solid var(--vp-anno-border);
+  box-shadow: var(--vp-anno-shadow);
+  color: var(--vp-anno-ink);
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+.vp-anno-drawer[hidden] {
+  display: none !important;
+}
+
+.vp-drawer-header {
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid var(--vp-anno-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vp-drawer-title {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--vp-anno-ink);
+  margin: 0;
+}
+
+.vp-drawer-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--vp-anno-border);
+  background: var(--vp-anno-surface);
+}
+
+.vp-drawer-tab {
+  flex: 1;
+  appearance: none;
+  border: 0 !important;
+  padding: 7px 8px !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--vp-anno-muted) !important;
+  font: 650 12px/1 "Inter", "Segoe UI", system-ui, sans-serif !important;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease !important;
+}
+
+.vp-drawer-tab[aria-selected="true"] {
+  background: var(--vp-anno-accent) !important;
+  color: var(--vp-anno-accent-ink) !important;
+}
+
+.vp-drawer-toolbar {
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--vp-anno-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.vp-drawer-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vp-drawer-item {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--vp-anno-surface);
+  border: 1px solid var(--vp-anno-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vp-item-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--vp-anno-muted);
+}
+
+.vp-item-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--vp-anno-well);
+  color: var(--vp-anno-ink);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.vp-item-quote {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--vp-anno-muted);
+  border-left: 3px solid var(--vp-anno-accent);
+  padding-left: 8px;
+}
+
+.vp-item-body {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--vp-anno-ink);
+  white-space: pre-wrap;
+}
+
+.vp-drawer-empty {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--vp-anno-muted);
+}
+
+/* ==========================================================================
+   7. One-Time Cloud Sync Setup Modal & Toast
+   ========================================================================== */
+.vp-anno-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10070;
+  background: rgba(15, 23, 42, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.vp-anno-modal[hidden] {
+  display: none !important;
+}
+
+.vp-modal-box {
+  width: min(460px, 100%);
+  background: var(--vp-anno-bg);
+  border: 1px solid var(--vp-anno-border);
+  box-shadow: var(--vp-anno-shadow);
+  border-radius: 16px;
+  padding: 18px 20px;
+  color: var(--vp-anno-ink);
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+.vp-modal-box h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 750;
+  color: var(--vp-anno-ink);
+}
+
+.vp-modal-box p,
+.vp-modal-box li {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--vp-anno-muted);
+}
+
+.vp-modal-box ol {
+  margin: 8px 0 12px;
+  padding-left: 18px;
+}
+
+.vp-modal-box a {
+  color: var(--vp-anno-accent);
+  font-weight: 650;
+}
+
+.vp-modal-input {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--vp-anno-border);
+  background: var(--vp-anno-surface);
+  color: var(--vp-anno-ink);
+  font: 500 12.5px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  margin-bottom: 10px;
+}
+
+.vp-modal-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--vp-anno-ink);
+  margin: 8px 0 14px;
+  cursor: pointer;
+}
+
+.vp-anno-toast {
+  position: fixed;
+  top: 62px;
+  right: 16px;
+  z-index: 10075;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--vp-anno-bg);
+  border: 1px solid var(--vp-anno-border);
+  box-shadow: var(--vp-anno-shadow);
+  color: var(--vp-anno-ink);
+  font: 650 12px/1.2 "Inter", "Segoe UI", system-ui, sans-serif;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+/* Hide annotator chrome while Research Vault lock-screen is still locked */
+body:has(#lock-screen:not([hidden]):not([style*="display: none"])) .vp-anno-launcher,
+body:has(#lock-screen:not([hidden]):not([style*="display: none"])) .vp-anno-studio {
+  display: none !important;
+}
+
+.vp-anno-toast[hidden] {
+  display: none !important;
+}
